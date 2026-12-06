@@ -1,0 +1,178 @@
+package ec.jat.reproductor
+
+import android.content.ContentValues
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * Ajustes y respaldo.
+ * Regla JAT: todo lo que guarda la app queda también en un archivo que sobrevive si se
+ * desinstala la app: Descargas/AcordesJAT/respaldo_acordes_android.json
+ */
+object Respaldo {
+
+    private const val PREFS = "reproductor"
+    private const val ARCHIVO_WEB = "respaldo_web.json"
+    const val NOMBRE_PUBLICO = "respaldo_acordes_android.json"
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    // ---------- ajustes ----------
+    fun saltarSilencios(ctx: Context) = prefs(ctx).getBoolean("saltarSilencios", false)
+    fun setSaltarSilencios(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean("saltarSilencios", v).apply()
+        guardarPublico(ctx)
+    }
+
+    /** Segundos del fundido entre canciones (0 = apagado). */
+    fun fundido(ctx: Context) = prefs(ctx).getInt("fundido", 8)
+    fun setFundido(ctx: Context, seg: Int) {
+        prefs(ctx).edit().putInt("fundido", seg).apply()
+        guardarPublico(ctx)
+    }
+
+    fun guardarUltima(ctx: Context, mediaId: String, posMs: Long) {
+        prefs(ctx).edit().putString("ultimaId", mediaId).putLong("ultimaPos", posMs).apply()
+    }
+    fun ultimaId(ctx: Context): String? = prefs(ctx).getString("ultimaId", null)
+    fun ultimaPos(ctx: Context): Long = prefs(ctx).getLong("ultimaPos", 0L)
+
+    // ---------- etiquetas del reproductor web (títulos, géneros, ritmo) ----------
+    fun etiquetasWeb(ctx: Context): JSONObject = try {
+        val f = File(ctx.filesDir, ARCHIVO_WEB)
+        if (f.exists()) JSONObject(f.readText()).optJSONObject("etiquetas") ?: JSONObject() else JSONObject()
+    } catch (e: Exception) { JSONObject() }
+
+    /** Favoritas que marcaste con ❤ en el reproductor (nombres de archivo). */
+    fun favoritasWeb(ctx: Context): Set<String> = try {
+        val f = File(ctx.filesDir, ARCHIVO_WEB)
+        val a = if (f.exists()) JSONObject(f.readText()).optJSONArray("favoritas") else null
+        if (a == null) emptySet() else (0 until a.length()).map { a.optString(it) }.toSet()
+    } catch (e: Exception) { emptySet() }
+
+    private fun guardarWeb(ctx: Context, etiquetas: JSONObject, favoritas: org.json.JSONArray?) {
+        val o = JSONObject().put("etiquetas", etiquetas)
+        val fav = favoritas ?: try { JSONObject(File(ctx.filesDir, ARCHIVO_WEB).readText()).optJSONArray("favoritas") } catch (e: Exception) { null }
+        if (fav != null) o.put("favoritas", fav)
+        File(ctx.filesDir, ARCHIVO_WEB).writeText(o.toString())
+    }
+
+    /** Importa un respaldo (del reproductor web o de esta app). Devuelve cuántas canciones trae. */
+    fun importar(ctx: Context, uri: Uri): Int {
+        val texto = ctx.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            ?: throw IllegalArgumentException("No se pudo leer el archivo")
+        val json = JSONObject(texto)
+        val etiquetas = json.optJSONObject("etiquetas") ?: throw IllegalArgumentException("No es un respaldo del reproductor")
+        val previo = etiquetasWeb(ctx)
+        // se juntan: lo nuevo manda, lo anterior se conserva
+        val keys = etiquetas.keys()
+        while (keys.hasNext()) { val k = keys.next(); previo.put(k, etiquetas.get(k)) }
+        guardarWeb(ctx, previo, json.optJSONArray("favoritas"))
+        json.optJSONObject("ajustesAndroid")?.let {
+            prefs(ctx).edit().putBoolean("saltarSilencios", it.optBoolean("saltarSilencios", saltarSilencios(ctx)))
+                .putInt("fundido", it.optInt("fundido", fundido(ctx))).apply()
+        }
+        Biblioteca.sucia = true
+        guardarPublico(ctx)
+        return etiquetas.length()
+    }
+
+    private var ultimoPublicoWeb = 0L
+
+    /** Llega desde el reproductor (pantalla principal) cada vez que cambia algo. */
+    fun sincronizarWeb(ctx: Context, texto: String) {
+        try {
+            val json = JSONObject(texto)
+            val etiquetas = json.optJSONObject("etiquetas") ?: JSONObject()
+            val previo = etiquetasWeb(ctx)
+            val keys = etiquetas.keys()
+            while (keys.hasNext()) { val k = keys.next(); previo.put(k, etiquetas.get(k)) }
+            guardarWeb(ctx, previo, json.optJSONArray("favoritas"))
+            Biblioteca.sucia = true
+            // copia automática en Descargas (máximo una vez por minuto)
+            val ahora = System.currentTimeMillis()
+            if (ahora - ultimoPublicoWeb > 60_000) {
+                ultimoPublicoWeb = ahora
+                escribirPublico(ctx, "uriPublicoWeb", "respaldo_acordes_auto.json", texto.toByteArray())
+            }
+        } catch (e: Exception) {
+        }
+    }
+
+    /** Botón 💾 del reproductor: archivo nuevo en Descargas/AcordesJAT. */
+    fun guardarEnDescargas(ctx: Context, nombre: String, texto: String): Boolean {
+        if (Build.VERSION.SDK_INT < 29) return false
+        return try {
+            val v = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, nombre)
+                put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                put(MediaStore.Downloads.RELATIVE_PATH, "Download/AcordesJAT")
+            }
+            val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return false
+            ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(texto.toByteArray()) }
+            true
+        } catch (e: Exception) { false }
+    }
+
+    private fun escribirPublico(ctx: Context, clave: String, nombre: String, datos: ByteArray) {
+        if (Build.VERSION.SDK_INT < 29) return
+        try {
+            val guardada = prefs(ctx).getString(clave, null)?.let { Uri.parse(it) }
+            if (guardada != null) {
+                try {
+                    ctx.contentResolver.openOutputStream(guardada, "wt")?.use { it.write(datos) }
+                    return
+                } catch (e: Exception) { }
+            }
+            val v = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, nombre)
+                put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                put(MediaStore.Downloads.RELATIVE_PATH, "Download/AcordesJAT")
+            }
+            val nueva = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return
+            ctx.contentResolver.openOutputStream(nueva, "wt")?.use { it.write(datos) }
+            prefs(ctx).edit().putString(clave, nueva.toString()).apply()
+        } catch (e: Exception) {
+        }
+    }
+
+    fun contenido(ctx: Context): String = JSONObject()
+        .put("app", "Acordes JAT Android")
+        .put("version", 1)
+        .put("fecha", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()))
+        .put("etiquetas", etiquetasWeb(ctx))
+        .put("ajustesAndroid", JSONObject().put("saltarSilencios", saltarSilencios(ctx)).put("fundido", fundido(ctx)))
+        .toString(2)
+
+    fun exportar(ctx: Context, uri: Uri) {
+        ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(contenido(ctx).toByteArray()) }
+    }
+
+    /** Copia automática en Descargas/AcordesJAT (queda aunque se desinstale la app). */
+    fun guardarPublico(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 29) return
+        try {
+            val datos = contenido(ctx).toByteArray()
+            val guardada = prefs(ctx).getString("uriPublico", null)?.let { Uri.parse(it) }
+            if (guardada != null) {
+                try {
+                    ctx.contentResolver.openOutputStream(guardada, "wt")?.use { it.write(datos) }
+                    return
+                } catch (e: Exception) { /* la borraron: se crea otra */ }
+            }
+            val v = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, NOMBRE_PUBLICO)
+                put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                put(MediaStore.Downloads.RELATIVE_PATH, "Download/AcordesJAT")
+            }
+            val nueva = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return
+            ctx.contentResolver.openOutputStream(nueva, "wt")?.use { it.write(datos) }
+            prefs(ctx).edit().putString("uriPublico", nueva.toString()).apply()
+        } catch (e: Exception) {
+        }
+    }
+}
