@@ -75,3 +75,9 @@
 
 ## 7 dic 2026 — Proyecto final: video de TikTok
 - Jorge pidió dejar como proyecto final, cuando la app esté lista, un video de TikTok mostrando solo la app, y que se le recuerde. Anotado arriba en MEJORAS.md.
+
+## 7 dic 2026 — Etapa 4: practicar por partes (v1.0.9)
+- acordes.js: parteDeNota / sonaParte (bajo = cuerdas 6-5-4 o nota ≤ Mi3 si no tiene lugar) y pedazoRepetir (n compases de 4 golpes según los golpes medidos, sin pasarse del final).
+- index.html: botones 👍 Solo el bajo / 🎵 Solo la melodía / 🖐 Las dos (acAj.partes, se guarda con los ajustes y su respaldo); 🔁 Repetir 2 / 4 compases (acRep, se borra al cambiar de canción); el bucle se vigila en acBucle.
+- Pruebas duras: 630 combinaciones nota/acorde/cejilla → cada nota en una sola parte; pedazo correcto a 90 golpes (10,7 s), cerca del final, sin golpes medidos y con golpes absurdos; simulación del bucle al 75 %. Pantalla revisada a 393 px de ancho (celular): sin errores.
+- Jorge pidió hacer las cosas en orden: después de esta etapa siguen las partituras (MuseScore/Flat).

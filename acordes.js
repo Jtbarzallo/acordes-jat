@@ -717,6 +717,18 @@ function notasParaSonar(L, tramos, desde, hasta){
   return r;
 }
 
+// ---------- 🖐 Practicar por partes ----------
+// ¿La nota es del pulgar (bajo: cuerdas 6-5-4) o de los dedos (melodía)? l = lugarNota(…) o null; m = nota que suena.
+function parteDeNota(l, m){ return (l ? l.c <= 2 : m <= 52) ? 'bajo' : 'melodia'; }
+function sonaParte(partes, l, m){ return !partes || partes === 'dos' || parteDeNota(l, m) === partes; }
+// Pedazo para repetir: desde un poquito antes de t, n compases de 4 golpes.
+function pedazoRepetir(t, bpm, compases, dur){
+  const b = Math.max(40, Math.min(220, bpm || 90)), largo = compases * 4 * 60 / b;
+  let a = Math.max(0, t - 0.15), z = a + largo;
+  if(dur && z > dur){ z = dur; a = Math.max(0, z - largo); }
+  return [a, z];
+}
+
 function lugarNota(midi, nombre, cej, tr){
   const f = forma(nombre); cej = cej || 0;
   const m = midi + (tr || 0) - cej;                     // altura relativa a la cejilla
@@ -991,6 +1003,6 @@ function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 1
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {tramosConIA, lugarNota, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {tramosConIA, lugarNota, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);

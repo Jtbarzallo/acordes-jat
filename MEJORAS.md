@@ -45,6 +45,9 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 ## 📣 PROYECTO FINAL (recordarle a Jorge cuando todo esté listo)
 - [ ] 🎬 Video para TikTok: solo la app (grabar la pantalla de Acordes JAT), con el sonido de la guitarra de la app (no la grabación original, por derechos de autor), mostrando el pulgar naranja y la melodía azul. Gancho: «Mi app te enseña dónde va cada dedo».
 
+## Hechas (7 dic 2026 — etapa 4, v1.0.9)
+- [x] 🖐 Practicar por partes: 👍 Solo el bajo / 🎵 Solo la melodía / 🖐 Las dos (se guarda). 🔁 Repetir 2 o 4 compases desde donde vas (con la canción o practicando, a cualquier velocidad). Pruebas: pruebas_fingerstyle/prueba_partes.js; pantalla: pantalla_partes.png.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -56,7 +59,6 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] Probar en el Redmi Note 11 y anotar aquí lo que falle.
 - [ ] Ver en el Redmi que «IU del sistema no responde» ya no salga con Voces con WiFi prendido.
 - [ ] Pensar si la separación a mano (🎤/🎸) también debe usar menos núcleos cuando la app queda cerrada.
-- [ ] 🖐 Fingerstyle, etapa 4: practicar por partes (solo bajo / solo melodía / las dos, bucle de 2–4 compases).
 - [ ] 🖐 Fingerstyle: mejorar a tempo lento (70 bpm) y cuando bajo y melodía suenan juntos (pinch); probar con canciones reales de Jorge.
 - [ ] Escuchar en el Redmi si el volumen de las notas sueltas va parejo con el rasgueo (hoy fuerza 2,2).
 - [ ] 🎹 Etapa 5: tocar en guitarra canciones de piano (separar el piano con HT-Demucs de 6 partes, quedarse con bajo + melodía, acomodar octavas al mástil, sugerir tono/cejilla cómodos, mostrarlo como fingerstyle). Canciones de prueba de Jorge: Richard Clayderman. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md §8.
