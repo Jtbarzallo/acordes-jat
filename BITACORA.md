@@ -59,3 +59,6 @@
 ## 7 dic 2026 — Shape of My Heart sale rasgada
 - Diagnóstico: con la canción completa las reglas marcan 38 % como rasgueo (bajo, batería y pinch del fingerstyle); con la guitarra separada solo 7 %. La IA no influye. Detalle y tabla en pruebas_fingerstyle/LLUVIA_IDEAS.md §9. Se usará como canción de prueba de la etapa 2 (el audio no se sube al repositorio).
 
+
+## 7 dic 2026 — Idea: abrir partituras y tablaturas descargadas
+- Jorge propuso usar partituras/tablaturas que ya existen (usa la app MuseScore). No se pueden sacar directo de esas apps; sí abrir los archivos que él descargue (MusicXML, MIDI, Guitar Pro, texto). Anotado en MEJORAS.md.
