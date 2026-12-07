@@ -30,3 +30,10 @@
 - Lluvia de ideas → mediciones → implementación → revisión en Chrome tamaño celular. Detalle en pruebas_notas/BITACORA_NOTAS.md.
 - Arreglos de fondo encontrados en las pruebas: notas ~80 ms adelantadas; rasgueo confundido con arpegio/punteo (36 % → 5–7 %).
 - Respaldo: sin datos nuevos fuera de la canción (respaldo de Descargas/AcordesJAT).
+
+## 7 dic 2026 — «IU del sistema no responde» (Voces con WiFi)
+- Problema: Jorge veía muy seguido «IU del sistema no responde» en el Redmi Note 11, aun con Acordes JAT cerrada.
+- Causa en el código: «📶 Voces con WiFi» separaba en segundo plano la voz de todas las canciones mientras hubiera WiFi, con 4 núcleos y mucha memoria (modelo de IA), aunque el celular se estuviera usando.
+- Arreglo: solo trabaja mientras el celular carga (setRequiresCharging) y con la pantalla apagada; usa 2 núcleos (Separador con parámetro hilos); se pausa si la memoria libre baja del 20 %; si lo usas o desconectas, se pausa sin marcar la canción como fallida y sigue sola después. Se cambia la cola a REPLACE para que la versión nueva aplique sus condiciones.
+- La separación a mano (botones 🎤/🎸) sigue con 4 núcleos (sin cambios).
+- Respaldo: no hay datos nuevos; las voces siguen en Descargas/AcordesJAT/Voces.

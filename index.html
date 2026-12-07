@@ -560,7 +560,7 @@
 
   <div class="card" id="cardVozWifi" style="display:none">
     <h3>📶 Voces con WiFi</h3>
-    <div class="nota">Separa sola la voz de todas tus canciones (favoritas primero) para «🎤 Solo voz + guitarra». Solo trabaja con WiFi y con batería suficiente; sin WiFi se pausa y sigue sola cuando vuelve. Las voces quedan en Descargas/AcordesJAT/Voces.</div>
+    <div class="nota">Separa sola la voz de todas tus canciones (favoritas primero) para «🎤 Solo voz + guitarra». Solo trabaja con WiFi, <b>mientras el celular carga con la pantalla apagada</b> (por ejemplo, de noche) y con memoria libre, para no trabar el celular. Si lo usas o lo desconectas, se pausa y sigue sola después. Las voces quedan en Descargas/AcordesJAT/Voces.</div>
     <button class="vozWifiBtn" style="width:100%;margin-top:10px;font-size:18px;font-weight:800">📶 Separar todas con WiFi: No</button>
     <div class="nota vozWifiTxt" style="margin-top:8px;font-size:17px"></div>
   </div>
@@ -4890,14 +4890,14 @@ function vozWifiPintar(o){
   else if(acAj.vozWifi){
     if(!o){ try{ o = JSON.parse(AndroidJAT.vozWifiEstado()); }catch(e){ o = {}; } }
     t = (o.total ? `Van ${o.hechas || 0} de ${o.total} canciones. ` : '') + (o.titulo ? `Ahora: ${o.titulo} — ` : '') + (o.txt || 'Esperando WiFi…');
-  }else t = 'Toca para que separe sola la voz de todas tus canciones mientras haya WiFi.';
+  }else t = 'Toca para que separe sola la voz de todas tus canciones mientras carga con WiFi y la pantalla apagada.';
   document.querySelectorAll('.vozWifiTxt').forEach(d => d.textContent = t);
 }
 window.vozWifiAviso = o => vozWifiPintar(o);
 document.querySelectorAll('.vozWifiBtn').forEach(b => b.onclick = () => {
   if(!APP) return toast('Funciona en la app del celular');
   acAj.vozWifi = !acAj.vozWifi; acGuardarAj(); vozWifiMandar(); vozWifiPintar();
-  toast(acAj.vozWifi ? '📶 Separará las voces cuando haya WiFi (favoritas primero)' : '📶 Voces con WiFi apagado');
+  toast(acAj.vozWifi ? '📶 Separará las voces con WiFi mientras el celular carga con la pantalla apagada' : '📶 Voces con WiFi apagado');
 });
 if(APP && separarAqui()){ $('cardVozWifi').style.display = ''; setTimeout(() => { if(acAj.vozWifi) vozWifiMandar(); vozWifiPintar(); }, 3000); }
 else { if(acAj && acAj.vozWifi){ acAj.vozWifi = false; try{ acGuardarAj(); }catch(e){} } document.querySelectorAll('.vozWifiBtn, .vozWifiTxt').forEach(b => b.style.display = 'none'); }

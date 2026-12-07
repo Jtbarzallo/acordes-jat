@@ -31,6 +31,9 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] Notas sueltas en su momento real (antes ~80 ms antes): aciertos 80 → 89 % arpegios, 85 → 95 % melodías.
 - [x] Rasgueo ya no se confunde con arpegio/punteo (con la seguridad de la IA): 22 % → 5 % en grabaciones no usadas para ajustar.
 
+## Hechas (7 dic 2026 — no trabar el celular)
+- [x] «📶 Voces con WiFi» ya no traba el celular («IU del sistema no responde»): trabaja solo mientras carga con la pantalla apagada, usa 2 núcleos en vez de 4 y se pausa si queda poca memoria libre.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -40,3 +43,5 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] Sugerir solos los ritmos de 3/4 y 6/8 (la sugerencia hoy mide en 4 tiempos).
 - [ ] Quitar del código las partes del reproductor que Acordes no usa (Mixer DJ, Android Auto, carátulas, décadas) para que la app sea más liviana.
 - [ ] Probar en el Redmi Note 11 y anotar aquí lo que falle.
+- [ ] Ver en el Redmi que «IU del sistema no responde» ya no salga con Voces con WiFi prendido.
+- [ ] Pensar si la separación a mano (🎤/🎸) también debe usar menos núcleos cuando la app queda cerrada.

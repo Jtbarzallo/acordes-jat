@@ -39,7 +39,7 @@ import java.util.concurrent.LinkedBlockingQueue
  * El separador de voz (lo usan el botón de Acordes y la separación con WiFi en segundo plano).
  * JanOceans · JAT – Jorge Andrés Toledo · Cuenca, Ecuador · Dic 2026
  */
-class Separador(private val ctx: Context) {
+class Separador(private val ctx: Context, private val hilos: Int = 4) {
 
     companion object {
         // El modelo se baja una sola vez (67 MB). Primero de la copia en GitHub de Jorge, si no del original (UVR).
@@ -83,7 +83,7 @@ class Separador(private val ctx: Context) {
         paso(0.03, "Preparando…")
         val env = OrtEnvironment.getEnvironment()
         val op = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(4)
+            setIntraOpNumThreads(hilos)
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
         }
         val ses = env.createSession(modelo!!.path, op)
@@ -147,7 +147,7 @@ class Separador(private val ctx: Context) {
         val modelo = asegurarModeloGuitarra { }
         val env = OrtEnvironment.getEnvironment()
         val op = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(4)
+            setIntraOpNumThreads(hilos)
             // sin optimizaciones ni reserva de memoria: así usa ~1,1 GB (optimizado pedía más de 6 GB)
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT)
             setCPUArenaAllocator(false)

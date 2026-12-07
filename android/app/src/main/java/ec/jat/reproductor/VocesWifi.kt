@@ -8,7 +8,9 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.app.ActivityManager
 import android.os.Build
+import android.os.PowerManager
 import android.os.Process
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -25,7 +27,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * 📶 Voces con WiFi: separa en segundo plano la voz de todas las canciones (favoritas primero),
- * solo mientras hay WiFi y la batería no está baja. Sin WiFi se pausa y sigue sola cuando vuelve.
+ * solo mientras hay WiFi, el celular carga con la pantalla apagada y hay memoria libre (usa 2 núcleos). Sin WiFi se pausa y sigue sola cuando vuelve.
  * Las voces quedan en Descargas/AcordesJAT/Voces (respaldo).
  * JanOceans · JAT – Jorge Andrés Toledo · Cuenca, Ecuador · Dic 2026
  */
@@ -55,10 +57,11 @@ class VocesWifi(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
                 .setConstraints(Constraints.Builder()
                     .setRequiredNetworkType(NetworkType.UNMETERED)     // solo WiFi
                     .setRequiresBatteryNotLow(true)
+                    .setRequiresCharging(true)                         // solo mientras carga (no traba el celular en uso)
                     .build())
                 .setBackoffCriteria(BackoffPolicy.LINEAR, 1, TimeUnit.MINUTES)
                 .build()
-            WorkManager.getInstance(c).enqueueUniqueWork(NOMBRE, ExistingWorkPolicy.KEEP, r)
+            WorkManager.getInstance(c).enqueueUniqueWork(NOMBRE, ExistingWorkPolicy.REPLACE, r)   // REPLACE: así las versiones nuevas aplican sus condiciones
         }
 
         /** Para la página: {activo, hechas, total, txt, titulo, p}. */
@@ -94,6 +97,25 @@ class VocesWifi(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
             return Pair(l.count { prefs(c).getBoolean("ok_" + it.clave, false) }, l.size)
         }
 
+        /** La pantalla está encendida = estás usando el celular: no se trabaja para no trabarlo. */
+        fun pantallaEncendida(c: Context): Boolean =
+            try { c.getSystemService(PowerManager::class.java).isInteractive } catch (e: Exception) { false }
+
+        /** Queda poca memoria libre (menos del 20 % o el sistema avisa memoria baja). */
+        fun memoriaBaja(c: Context): Boolean = try {
+            val mi = ActivityManager.MemoryInfo()
+            c.getSystemService(ActivityManager::class.java).getMemoryInfo(mi)
+            mi.lowMemory || mi.availMem < mi.totalMem / 5
+        } catch (e: Exception) { false }
+
+        /** Motivo para pausar (o null si se puede trabajar). */
+        fun motivoPausa(c: Context): String? = when {
+            !hayWifi(c) -> "⏸ En pausa: sin WiFi. Sigue sola cuando vuelva el WiFi."
+            pantallaEncendida(c) -> "⏸ En pausa: trabaja solo con la pantalla apagada y el celular cargando."
+            memoriaBaja(c) -> "⏸ En pausa: poca memoria libre. Sigue sola más tarde."
+            else -> null
+        }
+
         fun hayWifi(c: Context): Boolean {
             val cm = c.getSystemService(ConnectivityManager::class.java)
             val cap = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
@@ -123,8 +145,8 @@ class VocesWifi(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
         try { setForegroundAsync(notif("Preparando…", -1.0)).get() } catch (e: Exception) {}
         while (true) {
             if (isStopped || !prefs(c).getBoolean("activo", false)) return Result.success()
-            if (!hayWifi(c)) {
-                guardarEstado(c, JSONObject().put("txt", "⏸ En pausa: sin WiFi. Sigue sola cuando vuelva el WiFi."))
+            motivoPausa(c)?.let {
+                guardarEstado(c, JSONObject().put("txt", it))
                 return Result.retry()
             }
             // si estás separando una voz a mano (botón de Acordes), espera a que termine
@@ -139,7 +161,7 @@ class VocesWifi(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
             VozService.estados[p.clave] = JSONObject().put("p", 0.0).put("txt", "📶 Con WiFi…").put("titulo", p.titulo)
             var ultimo = 0L
             try {
-                Separador(c).separar(p, { v, txt ->
+                Separador(c, 2).separar(p, { v, txt ->
                     VozService.estados[p.clave]?.put("p", v)?.put("txt", txt)
                     val ahora = System.currentTimeMillis()
                     if (ahora - ultimo > 1500) {
@@ -148,7 +170,7 @@ class VocesWifi(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
                         guardarEstado(c, JSONObject().put("txt", txt).put("titulo", p.titulo).put("clave", p.clave).put("p", v))
                         setForegroundAsync(notif(p.titulo + "\n" + txt, v))
                     }
-                }, { isStopped || VozService.cancelar == p.clave || !prefs(c).getBoolean("activo", false) || !hayWifi(c) })
+                }, { isStopped || VozService.cancelar == p.clave || !prefs(c).getBoolean("activo", false) || motivoPausa(c) != null })
                 prefs(c).edit().putBoolean("ok_" + p.clave, true).apply()
                 VozService.estados.remove(p.clave)
                 VozService.avisar(JSONObject().put("clave", p.clave).put("listo", true).put("auto", true))
@@ -159,9 +181,10 @@ class VocesWifi(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
                     prefs(c).edit().putStringSet("fallidas", fall + p.clave).apply()
                     continue
                 }
-                if (isStopped || !hayWifi(c) || !prefs(c).getBoolean("activo", false)) {
+                val motivo = motivoPausa(c)
+                if (isStopped || motivo != null || !prefs(c).getBoolean("activo", false)) {
                     VozService.avisar(JSONObject().put("clave", p.clave).put("cancelado", true))
-                    guardarEstado(c, JSONObject().put("txt", "⏸ En pausa: sin WiFi. Sigue sola cuando vuelva el WiFi."))
+                    guardarEstado(c, JSONObject().put("txt", motivo ?: "⏸ En pausa: desconectaste el cargador. Sigue sola cuando cargues."))
                     return Result.retry()
                 }
                 if (e is java.io.IOException) return Result.retry()      // no se pudo bajar el modelo: probar más tarde
