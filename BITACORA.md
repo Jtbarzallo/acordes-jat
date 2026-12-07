@@ -55,3 +55,7 @@
 ## 7 dic 2026 — Prueba de piano separado (Ballade pour Adeline)
 - Jorge mandó la canción. Piano separado con HT-Demucs 6 partes: piano 42 % de la energía; la orquesta se cuela en «guitarra» y «bajo». Se le mandó el piano separado para que lo escuche. Detalle en pruebas_fingerstyle/LLUVIA_IDEAS.md. El audio no se sube al repositorio (derechos de autor).
 
+
+## 7 dic 2026 — Shape of My Heart sale rasgada
+- Diagnóstico: con la canción completa las reglas marcan 38 % como rasgueo (bajo, batería y pinch del fingerstyle); con la guitarra separada solo 7 %. La IA no influye. Detalle y tabla en pruebas_fingerstyle/LLUVIA_IDEAS.md §9. Se usará como canción de prueba de la etapa 2 (el audio no se sube al repositorio).
+

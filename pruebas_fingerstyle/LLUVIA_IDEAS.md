@@ -72,3 +72,16 @@ Idea: fingerstyle = bajo grave (cuerdas 4-5-6) en los tiempos fuertes + notas ag
 - Reparto de energía: piano 42 %, «guitarra» 24 %, bajo 23 %, batería 8 %. La canción no tiene guitarra → ese 24 % es orquesta (y algo de piano) mal clasificada.
 - Por tramos el piano va de 23 % a 67 %: sale mejor donde la orquesta baja.
 - Pendiente: que Jorge escuche el piano separado y diga si se entiende la melodía; luego medir notas (Basic Pitch) y cuántas caben en el mástil.
+
+## 9. Caso de prueba clave: Shape of My Heart (Sting) — 7 dic 2026
+Jorge: toda la canción es punteada con arpegios y la app la hace sonar rasgada.
+Diagnóstico (pruebas_fingerstyle/diag.py + diag.js, mismas reglas e IA de la app):
+| Audio | rasgueo | punteo | arpegio |
+|---|---|---|---|
+| Canción completa | 102 s (38 %) | 145 s | 19 s |
+| Guitarra separada | 18 s (7 %) | 185 s | 62 s |
+- La IA de rasgueo no cambió nada (seguridad mediana 0,55 < 0,70): el error viene de las reglas de notas.
+- Con la canción completa, bajo + batería + «pinch» (bajo y nota aguda juntos) parecen golpes de rasgueo.
+- Con la guitarra separada casi todo sale bien como notas sueltas, pero lo llama «punteo» cuando en realidad es fingerstyle (bajo del pulgar + melodía arriba) → justo lo que debe reconocer la etapa 2.
+- Antes de v1.0.7 además se rasgueaba encima del punteo con los ritmos normales: eso ya se arregló.
+- Ideas para la etapa 2: (a) si no hay guitarra separada, sugerir separarla antes de reconocer; (b) no contar como golpe un grupo de 2 notas «bajo + aguda» (pinch); (c) clase fingerstyle cuando hay bajo grave en los tiempos fuertes + notas agudas entre medio.
