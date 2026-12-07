@@ -844,6 +844,13 @@
       <button class="grande" id="acPasBtn">🔍 Reconocer arpegios y escalas</button>
       <div id="acPasLista"></div>
     </div>
+    <div class="acVoz" id="acPtCaja" style="border-color:#22d3ee;background:#0b1d22">
+      <div class="tit">📄 Partitura o tablatura (MusicXML)</div>
+      <div class="nota" id="acPtNota">¿Tienes la partitura de esta canción en MusicXML (de MuseScore, Flat o Guitar Pro)? Ábrela y la app la junta con tu canción: cada nota se enciende a tiempo con su cuerda y su traste exactos.</div>
+      <button class="grande" id="acPtBtn">📂 Abrir partitura (MusicXML)</button>
+      <button class="grande" id="acPtQuitar" style="display:none">🗑 Quitar la partitura</button>
+      <input type="file" id="acPtArch" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml,text/xml" style="display:none">
+    </div>
     <div class="acTit">Acordes de la canción</div>
     <div id="acAcordes"></div>
     <div class="acTit">Toda la canción <span style="font-weight:400;font-size:15px;color:#aab0bd">(toca uno para ir a esa parte)</span></div>
@@ -4426,7 +4433,7 @@ function acRepPintar(){
 function acBucle(){ acRepVigilar(); acTick(false); try{ acNotaVivo(); }catch(e){} acLetraMarcar(); mPintar(); acVolumenCancion(true); acRAF = requestAnimationFrame(acBucle); }
 async function acPreparar(c){
   if(acPr) acPrSalir(); acSchedUlt = null; acMast.fijo = null; acMast.ult = undefined;
-  acCanc = c; acIdx = -2; acCorr = false; acRep = null; try{ acRepPintar(); }catch(e){}
+  acCanc = c; acIdx = -2; acCorr = false; acRep = null; try{ acRepPintar(); }catch(e){} try{ acPtPintar(); }catch(e){}
   acVozPreparar(c);
   acPintarTodo();
   if(!c) return;
@@ -4648,9 +4655,10 @@ function acProgramar(){
   const sinRasgueo = ev => hayNotas && AcordesJAT.enTramoNotas(TRn, ev, 0);
   if(hayNotas){
     const tp = a.tr || 0;
-    for(const [ev, m] of AcordesJAT.notasParaSonar(Ln, TRn, acSchedUlt, hasta)){
+    for(const nn of AcordesJAT.notasParaSonar(Ln, TRn, acSchedUlt, hasta)){
+      const [ev, m] = nn;
       const k = acIndice(a, ev + 0.03), dib = k >= 0 && a.seg[k][1] !== 'N' ? acNom(a, a.seg[k][1]) : null;
-      const l = AcordesJAT.lugarNota(m, dib, cej, tp);
+      const l = nn[2] != null ? {c: nn[2], traste: nn[3], enForma: true} : AcordesJAT.lugarNota(m, dib, cej, tp);   // 📄 la partitura dice la cuerda exacta
       if(!AcordesJAT.sonaParte(acAj.partes, l, m + tp)) continue;   // 🖐 practicar por partes
       g.nota(m + tp, acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, 2.2, l ? l.c : 5);
     }
@@ -4769,6 +4777,78 @@ $('acVoP').onclick = () => { acAj.vol = Math.min(150, acAj.vol + 10); acGuardarA
 const acVel = d => { const t = acTiempo(); acAj.vel = Math.max(40, Math.min(100, acAj.vel + d)); acGuardarAj(); if(acPr){ acPr.t0 = t; acPr.c0 = acCtx.currentTime; acPr.vel = acAj.vel / 100; acSchedUlt = null; } acPintarRasgueo(); };
 $('acVeM').onclick = () => acVel(-5);
 $('acVeP').onclick = () => acVel(5);
+/* ---------- 📄 Partitura o tablatura (MusicXML) ---------- */
+// .mxl = MusicXML comprimido (zip): se abre sin librerías con el descompresor del navegador
+async function acMxlAbrir(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let fin = -1; for(let i = u8.length - 22; i >= Math.max(0, u8.length - 65600); i--) if(dv.getUint32(i, true) === 0x06054b50){ fin = i; break; }
+  if(fin < 0) throw new Error('el .mxl está dañado');
+  const n = dv.getUint16(fin + 10, true); let p = dv.getUint32(fin + 16, true); const arch = {};
+  const dec = new TextDecoder();
+  for(let k = 0; k < n; k++){
+    const met = dv.getUint16(p + 10, true), tam = dv.getUint32(p + 20, true), ln = dv.getUint16(p + 28, true), le = dv.getUint16(p + 30, true), lc = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    arch[dec.decode(u8.subarray(p + 46, p + 46 + ln))] = {met, tam, off}; p += 46 + ln + le + lc;
+  }
+  const leer = async nom => { const a = arch[nom]; if(!a) return null; const ln = dv.getUint16(a.off + 26, true), le = dv.getUint16(a.off + 28, true), d = u8.subarray(a.off + 30 + ln + le, a.off + 30 + ln + le + a.tam);
+    if(a.met === 0) return dec.decode(d);
+    const st = new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return await new Response(st).text(); };
+  let raiz = null; const cont = await leer('META-INF/container.xml');
+  if(cont){ const m = cont.match(/full-path="([^"]+)"/); if(m) raiz = m[1]; }
+  if(!raiz) raiz = Object.keys(arch).find(x => !x.startsWith('META-INF') && /\.(xml|musicxml)$/i.test(x));
+  const t = raiz && await leer(raiz); if(!t) throw new Error('el .mxl no trae la partitura');
+  return t;
+}
+function acPtPintar(){
+  const c = acCanc, a = c && c.acordes, P = a && a.partitura;
+  $('acPtQuitar').style.display = P ? '' : 'none';
+  $('acPtBtn').textContent = P ? '📂 Cambiar la partitura' : '📂 Abrir partitura (MusicXML)';
+  $('acPtNota').innerHTML = P
+    ? `✅ <b>${esc(P.titulo || P.nombre)}</b>: ${P.notas.length} notas${P.tab ? ' con su cuerda y traste' : ''}, juntadas con la canción (${P.junto} % de coincidencia). Ahora toda la canción va nota por nota: el bajo del pulgar en naranja y la melodía en azul.`
+    : '¿Tienes la partitura de esta canción en MusicXML (de MuseScore, Flat o Guitar Pro)? Ábrela y la app la junta con tu canción: cada nota se enciende a tiempo con su cuerda y su traste exactos.';
+}
+$('acPtBtn').onclick = () => {
+  if(!acCanc || !acCanc.acordes) return toast('Abre primero una canción y espera sus acordes');
+  $('acPtArch').value = ''; $('acPtArch').click();
+};
+$('acPtQuitar').onclick = () => {
+  const c = acCanc; if(!c || !c.acordes || !c.acordes.partitura) return;
+  if(!confirm('¿Quitar la partitura de esta canción? Vuelve a usar lo que la app reconoce de oído.')) return;
+  delete c.acordes.partitura; guardarCancion(c); guardarEstado(); acSchedUlt = null; if(acG) acG.callar();
+  acPtPintar(); try{ acTecPintar(); }catch(e){} toast('🗑 Partitura quitada');
+};
+$('acPtArch').onchange = async e => {
+  const f = e.target.files && e.target.files[0], c = acCanc; if(!f || !c || !c.acordes) return;
+  try{
+    toast('📄 Leyendo la partitura…');
+    const buf = await f.arrayBuffer(); let texto;
+    const u = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+    texto = (u[0] === 0x50 && u[1] === 0x4b) ? await acMxlAbrir(buf) : new TextDecoder().decode(buf);
+    if(/<pkg:package|<w:document|%PDF/.test(texto.slice(0, 2000))) throw new Error('este archivo es un PDF o un Word, no MusicXML. En MuseScore o Flat elige «Exportar → MusicXML»');
+    const doc = new DOMParser().parseFromString(texto, 'text/xml');
+    if(doc.getElementsByTagName('parsererror').length) throw new Error('el archivo está dañado o no es MusicXML');
+    const P = AcordesJAT.leerMusicXML(doc);
+    if(P.notas.length < 8) throw new Error('la partitura casi no tiene notas');
+    // las notas que la app oyó en la canción (se guardan al reconocer arpegios y escalas)
+    if(!APP) throw new Error('esto funciona en la app del celular');
+    const r = await fetch('/notas/' + acVozClave(c));
+    if(!r.ok){ toast('Primero toca «🔍 Reconocer arpegios y escalas» y luego vuelve a abrir la partitura'); return; }
+    const b2 = await r.arrayBuffer(), nT = new DataView(b2).getInt32(0, true);
+    const oidas = AcordesJAT.ataquesNotas(new Uint8Array(b2, 4, nT * 88), nT);
+    const al = AcordesJAT.alinearPartitura(P.notas, oidas);
+    const ataques = new Set(P.notas.map(n => n[0])).size, junto = al ? Math.round(al.anclas.length / ataques * 100) : 0;
+    if(!al || junto < 30){
+      toast(`⚠ La partitura no se parece a esta canción (${junto} % de coincidencia). ¿Es la misma canción?`);
+      if(!al || !confirm(`La partitura «${P.titulo || f.name}» casi no coincide con esta canción (${junto} %).\n¿Usarla igual?`)) return;
+    }
+    const seg = b => AcordesJAT.negrasASeg(al.anclas, b);
+    const notas = P.notas.map(n => { const t = seg(n[0]); return [Math.round(t * 1000) / 1000, n[1], n[2], n[3], Math.round((seg(n[0] + n[4]) - t) * 1000) / 1000]; });
+    c.acordes.partitura = {v: 1, nombre: f.name, titulo: P.titulo || '', tab: P.notas.some(n => n[2] != null), junto, notas};
+    guardarCancion(c); guardarEstado();   // va también en el respaldo 💾 (con los acordes de la canción)
+    acSchedUlt = null; if(acG) acG.callar();
+    acPtPintar(); try{ acTecPintar(); }catch(e){}
+    toast(`✅ Partitura juntada: ${notas.length} notas (${junto} % de coincidencia)`);
+  }catch(err){ toast('⚠ ' + (err && err.message || 'No se pudo abrir la partitura')); }
+};
 $('acRep2').onclick = () => acRepPoner(2);
 $('acRep4').onclick = () => acRepPoner(4);
 for(const b of $('acPartes').querySelectorAll('button')) b.onclick = () => {
@@ -5139,6 +5219,9 @@ const acIAHecho = new Set();
 // tramos de técnica corregidos con la IA: arpegio/punteo con golpes "seguros" de la IA vuelven a ser rasgueo
 const acTramosMemo = new WeakMap();
 function acTramos(a){
+  if(a && a.partitura && a.partitura.notas && a.partitura.notas.length){   // 📄 con partitura: nota por nota de principio a fin
+    const L = a.partitura.notas; return [[Math.max(0, L[0][0] - 0.5), L[L.length - 1][0] + 4, 'partitura']];
+  }
   const T = a && a.tecnica; if(!T) return [];
   const g = a.rasgueoIA && a.rasgueoIA.g, m = acTramosMemo.get(T);
   if(m && m.g === g) return m.r;
@@ -5190,6 +5273,7 @@ window.rasgueoAviso = async o => {
    Probado con guitarra real y pruebas duras: pruebas_notas/BITACORA_NOTAS.md */
 const acNotasMemo = new WeakMap();
 function acNotasLista(a){
+  if(a && a.partitura && a.partitura.notas) return a.partitura.notas;   // [segundos, midi, cuerda, traste, duración]
   const P = a && a.pasajes; if(!P) return [];
   let L = acNotasMemo.get(P);
   if(!L){ L = []; for(const p of P.lista) for(const n of p.notas) L.push([n[0], n[1]]); L.sort((x, y) => x[0] - y[0]); acNotasMemo.set(P, L); }
@@ -5204,13 +5288,13 @@ function acNotaVivo(){
   let clave = '', dibujo = '', fondo = '', texto = '';
   if(a && svg && dib && a.tecnica && a.pasajes){
     const t = acTiempo(), TR = acTramos(a), tr = TR.find(x => t >= x[0] - 0.15 && t < x[1]);
-    if(tr && (tr[2] === 'arpegio' || tr[2] === 'punteo' || tr[2] === 'fingerstyle')){
+    if(tr && (tr[2] === 'arpegio' || tr[2] === 'punteo' || tr[2] === 'fingerstyle' || tr[2] === 'partitura')){
       const L = acNotasLista(a); let k = -1;
       for(let i = 0; i < L.length && L[i][0] <= t + 0.03; i++) k = i;
       const cur = k >= 0 && t - L[k][0] < 1.0 && L[k][0] >= tr[0] - 0.2 ? L[k] : null;
       const sig = L[k + 1] && L[k + 1][0] - t < 1.5 && L[k + 1][0] <= tr[1] + 0.2 ? L[k + 1] : null;
       const cej = acCej(a), tp = a.tr || 0, arp = tr[2] === 'arpegio';
-      const lug = n => { if(!n) return null; const l = AcordesJAT.lugarNota(n[1], dib, cej, tp); return !l || (arp && !l.enForma) ? null : l; };
+      const lug = n => { if(!n) return null; if(n[2] != null) return {c: n[2], traste: n[3], enForma: true, dedo: null}; const l = AcordesJAT.lugarNota(n[1], dib, cej, tp); return !l || (arp && !l.enForma) ? null : l; };
       const lc = lug(cur), ls = lug(sig);
       clave = [dib, tr[2], cur && cur[0], sig && sig[0], lc && lc.c].join('|');
       if(clave !== acNotaUlt){
@@ -5222,7 +5306,7 @@ function acNotaVivo(){
         }
         if(lc){
           // 🖐 fingerstyle: bajo del pulgar en naranja (cuerdas 6-5-4), melodía de los dedos en azul
-          const fin = tr[2] === 'fingerstyle', pulgar = fin && lc.c <= 2;
+          const fin = tr[2] === 'fingerstyle' || tr[2] === 'partitura', pulgar = fin && lc.c <= 2;
           const col = arp ? '#f59e0b' : pulgar ? '#ea580c' : '#2563eb', relleno = arp ? '#ffd166' : pulgar ? '#fb923c' : '#3b82f6', letra = arp ? '#111' : '#fff';
           fondo = `<line x1="${X(lc.c)}" y1="70" x2="${X(lc.c)}" y2="240" stroke="${col}" stroke-width="9" stroke-linecap="round"/>`;   // detrás de los dedos
           if(dentro(lc)){
@@ -5256,7 +5340,7 @@ function acNotaVivo(){
 }
 
 /* ---- 🎸 Técnica en vivo: rasgueo (↓↑) / arpegio / punteo, con la guitarra separada (Demucs) + notas (Basic Pitch) ---- */
-const TEC = {rasgueo: {c: '#f59e0b', t: '🎸 Rasgueo'}, arpegio: {c: '#60a5fa', t: '🎶 Arpegio'}, punteo: {c: '#c084fc', t: '🎵 Punteo'}, fingerstyle: {c: '#34d399', t: '🖐 Fingerstyle'}};
+const TEC = {rasgueo: {c: '#f59e0b', t: '🎸 Rasgueo'}, arpegio: {c: '#60a5fa', t: '🎶 Arpegio'}, punteo: {c: '#c084fc', t: '🎵 Punteo'}, fingerstyle: {c: '#34d399', t: '🖐 Fingerstyle'}, partitura: {c: '#22d3ee', t: '📄 Partitura'}};
 function acTecCalcular(c, on, nT, fuente){
   const r = AcordesJAT.tecnicas(on, nT, c.acordes.seg || []);
   c.acordes.tecnica = {v: 2, fuente, tramos: r.tramos, golpes: r.golpes};

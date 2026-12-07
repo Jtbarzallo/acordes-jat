@@ -48,6 +48,10 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 ## Hechas (7 dic 2026 — etapa 4, v1.0.9)
 - [x] 🖐 Practicar por partes: 👍 Solo el bajo / 🎵 Solo la melodía / 🖐 Las dos (se guarda). 🔁 Repetir 2 o 4 compases desde donde vas (con la canción o practicando, a cualquier velocidad). Pruebas: pruebas_fingerstyle/prueba_partes.js; pantalla: pantalla_partes.png.
 
+## Hechas (7 dic 2026 — partituras, v1.0.10)
+- [x] 📄 Abrir partitura o tablatura MusicXML (.musicxml / .xml / .mxl) y juntarla sola con la canción: cuerda y traste exactos si trae tablatura; si no, la nota escrita. Avisa si es un PDF/Word o si no se parece a la canción. Se guarda con la canción y va en el respaldo 💾.
+- [x] Romanza (de la tablatura en PDF de Flat que mandó Jorge) pasada a MusicXML: pruebas_partitura/romanza_tab.musicxml.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -62,4 +66,5 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] 🖐 Fingerstyle: mejorar a tempo lento (70 bpm) y cuando bajo y melodía suenan juntos (pinch); probar con canciones reales de Jorge.
 - [ ] Escuchar en el Redmi si el volumen de las notas sueltas va parejo con el rasgueo (hoy fuerza 2,2).
 - [ ] 🎹 Etapa 5: tocar en guitarra canciones de piano (separar el piano con HT-Demucs de 6 partes, quedarse con bajo + melodía, acomodar octavas al mástil, sugerir tono/cejilla cómodos, mostrarlo como fingerstyle). Canciones de prueba de Jorge: Richard Clayderman. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md §8.
-- [ ] 📄 Abrir partituras/tablaturas que Jorge descargue (MusicXML primero —trae cuerda y traste si la partitura tiene tablatura—, luego MIDI, Guitar Pro y tablatura en texto) y juntarlas con su canción para que cada nota se encienda a tiempo. Apps de Jorge: MuseScore (descarga MusicXML/MIDI; cuenta básica: solo dominio público y «Original», el resto pide PRO; máx. 20 por día) y Flat (exporta MusicXML y MIDI, tiene tablatura de guitarra; plan gratis con límite de 15 partituras y con marca de agua).
+- [ ] 📄 Partituras: Flat cobra (Flat Power) por exportar MusicXML; MuseScore gratis solo dominio público y «Original». Probar con la grabación real de Jorge.
+- [ ] 📄 Partituras con repeticiones (barras de repetición, D.C., al Coda): hoy se leen de corrido, sin repetir.

@@ -702,7 +702,7 @@ function tramosConIA(tramos, golpes, umbral, minimo){
 // Devuelve {c: cuerda 0–5 (0 = 6.ª, la más grave), traste (relativo a la cejilla), enForma, dentro (se ve en el dibujo), dedo}
 // ---------- 🔊 Notas sueltas que suenan (arpegio y punteo) ----------
 // L: [[t, midi], …] ordenadas; tramos: [[t0, t1, 'rasgueo'|'arpegio'|'punteo'], …].
-const TEC_NOTAS = {arpegio: 1, punteo: 1, fingerstyle: 1};
+const TEC_NOTAS = {arpegio: 1, punteo: 1, fingerstyle: 1, partitura: 1};
 function enTramoNotas(tramos, t, margen){
   const m = margen == null ? 0.2 : margen;
   for(const x of tramos || []) if(TEC_NOTAS[x[2]] && t >= x[0] - m && t <= x[1] + m) return true;
@@ -715,6 +715,148 @@ function notasParaSonar(L, tramos, desde, hasta){
   while(lo < hi){ const md = (lo + hi) >> 1; if(L[md][0] <= desde) lo = md + 1; else hi = md; }
   for(let i = lo; i < L.length && L[i][0] <= hasta; i++) if(enTramoNotas(tramos, L[i][0])) r.push(L[i]);
   return r;
+}
+
+// ---------- 📄 Partituras y tablaturas (MusicXML: Flat, MuseScore, Guitar Pro…) ----------
+// leerMusicXML(doc) → {titulo, tempo, notas: [[tiempo en negras, midi que suena, cuerda c (0 = Mi grave) | null, traste | null, duración en negras]]}
+// Usa la tablatura (cuerda y traste) cuando la trae; si no, la nota escrita con su transposición (la guitarra se escribe 1 octava arriba).
+const AFINACION = [40, 45, 50, 55, 59, 64];
+function leerMusicXML(doc){
+  const hijos = (el, nom) => el ? Array.from(el.childNodes || []).filter(x => x.nodeName === nom) : [];
+  const uno = (el, nom) => hijos(el, nom)[0] || null;
+  const txt = (el, nom) => { const x = nom ? uno(el, nom) : el; return x ? (x.textContent || '').trim() : ''; };
+  const num = (el, nom, d) => { const v = parseFloat(txt(el, nom)); return isFinite(v) ? v : d; };
+  const raiz = doc.documentElement;
+  if(!raiz || (raiz.nodeName !== 'score-partwise')) throw new Error(raiz && raiz.nodeName === 'score-timewise' ? 'partitura «timewise»: expórtala como MusicXML normal' : 'no es un archivo MusicXML');
+  const titulo = txt(uno(raiz, 'work'), 'work-title') || txt(raiz, 'movement-title') || '';
+  const partes = hijos(raiz, 'part');
+  if(!partes.length) throw new Error('la partitura no tiene partes');
+  // elegir la parte de guitarra: la que trae tablatura, si no la que tiene más notas
+  const conTab = partes.filter(pt => pt.getElementsByTagName('fret').length > 0);
+  const nombres = {}; for(const sp of Array.from(raiz.getElementsByTagName('score-part'))) nombres[sp.getAttribute('id')] = txt(sp, 'part-name');
+  const cand = conTab.length ? conTab : partes.filter(pt => /guit|gtr|guitarra/i.test(nombres[pt.getAttribute('id')] || '')).concat(partes);
+  const parte = cand.reduce((a, b) => b.getElementsByTagName('note').length > a.getElementsByTagName('note').length && !conTab.length ? b : a, cand[0]);
+  const PASO = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+  let div = 1, oct = 0, cromat = 0, tempo = 0, afin = AFINACION.slice();
+  let t = 0, tAnt = 0; const notas = [], ligadas = new Map();
+  for(const comp of hijos(parte, 'measure')){
+    let tC = t, maxT = t;
+    for(const el of Array.from(comp.childNodes || [])){
+      const n = el.nodeName;
+      if(n === 'attributes'){
+        div = num(el, 'divisions', div);
+        const tr = uno(el, 'transpose'); if(tr){ oct = num(tr, 'octave-change', 0); cromat = num(tr, 'chromatic', 0); }
+        const sd = uno(el, 'staff-details');
+        if(sd){ const ls = hijos(sd, 'staff-tuning'); if(ls.length >= 4){ const L = []; for(const st of ls){ const ln = +st.getAttribute('line'); L[ln - 1] = 12 * (num(st, 'tuning-octave', 4) + 1) + PASO[txt(st, 'tuning-step')] + num(st, 'tuning-alter', 0); } if(L.length === 6 && L.every(isFinite)) afin = L; } }
+      } else if(n === 'direction' || n === 'sound'){
+        const so = n === 'sound' ? el : uno(el, 'sound'); if(so && so.getAttribute('tempo') && !tempo) tempo = +so.getAttribute('tempo');
+        const mt = el.getElementsByTagName && el.getElementsByTagName('per-minute')[0]; if(mt && !tempo) tempo = parseFloat(mt.textContent);
+      } else if(n === 'backup'){ tC -= num(el, 'duration', 0) / div; }
+      else if(n === 'forward'){ tC += num(el, 'duration', 0) / div; maxT = Math.max(maxT, tC); }
+      else if(n === 'note'){
+        const d = num(el, 'duration', 0) / div, acorde = !!uno(el, 'chord'), gracia = !!uno(el, 'grace');
+        if(gracia) continue;
+        const ini = acorde ? tAnt : tC;
+        if(!acorde){ tAnt = tC; tC += d; maxT = Math.max(maxT, tC); }
+        if(uno(el, 'rest')) continue;
+        const pi = uno(el, 'pitch'); let midi = null;
+        if(pi) midi = 12 * (num(pi, 'octave', 4) + 1) + PASO[txt(pi, 'step')] + num(pi, 'alter', 0) + 12 * oct + cromat;
+        let c = null, tr = null;
+        const tec = el.getElementsByTagName('technical')[0];
+        if(tec){ const cs = num(tec, 'string', NaN), fr = num(tec, 'fret', NaN); if(cs >= 1 && cs <= 6 && fr >= 0){ c = 6 - cs; tr = fr; midi = afin[cs <= afin.length ? 6 - cs : 0] + fr; } }
+        if(midi == null) continue;
+        // ligaduras: la nota que continúa no se vuelve a tocar; se alarga la anterior
+        const ties = Array.from(el.getElementsByTagName('tie')).map(x => x.getAttribute('type'));
+        const k = midi + '|' + c;
+        if(ties.includes('stop') && ligadas.has(k)){ const nAnt = ligadas.get(k); nAnt[4] += d; if(!ties.includes('start')) ligadas.delete(k); continue; }
+        const nota = [Math.round(ini * 1e6) / 1e6, midi, c, tr, d]; notas.push(nota);
+        if(ties.includes('start')) ligadas.set(k, nota);
+      }
+    }
+    t = Math.max(maxT, tC);
+  }
+  notas.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return {titulo, tempo: tempo || 0, notas, negras: Math.round(t * 1e6) / 1e6};
+}
+// Juntar la partitura con la grabación: ataques de la partitura (en negras) contra notas oídas [[segundos, midi], …].
+// Alineamiento dinámico (DTW) por nota: premia la misma nota o su octava; el resultado es un mapa monótono negras → segundos.
+function alinearPartitura(P, oidas, opc){
+  opc = opc || {};
+  const A = []; for(const n of P){ const u = A[A.length - 1]; if(u && Math.abs(u[0] - n[0]) < 1e-6) u[1].push(n[1]); else A.push([n[0], [n[1]]]); }
+  const O = []; for(const n of oidas){ const u = O[O.length - 1]; if(u && n[0] - u[0] < 0.045) u[1].push(n[1]); else O.push([n[0], [n[1]]]); }
+  if(A.length < 4 || O.length < 4) return null;
+  const nA = A.length, nO = O.length, INF = 1e9;
+  // costo por grupo: qué parte de las notas coincide (la octava vale poco). Una nota oída de más baja la coincidencia:
+  // así una cuerda que sigue sonando y se «vuelve a oír» con la nota siguiente no engaña.
+  const costo = (a, o) => { let k = 0, extra = 0; for(const x of a[1]){ let m = 0; for(const y of o[1]){ const d = Math.abs(x - y); if(d === 0){ m = 1; break; } if(d % 12 === 0) m = 0.4; } k += m; }
+    for(const y of o[1]) if(!a[1].some(x => x === y || Math.abs(x - y) % 12 === 0)) extra++;
+    return (1 - k / a[1].length) + 0.1 * Math.min(3, extra); };
+  // banda: la grabación puede ir entre la mitad y el doble de rápido que lo escrito
+  const D = new Float32Array((nA + 1) * (nO + 1)).fill(INF), Pq = new Uint8Array((nA + 1) * (nO + 1));
+  const W = nO + 1; D[0] = 0; for(let j = 1; j <= nO; j++){ D[j] = 0.2 * j; Pq[j] = 2; }   // se puede empezar más tarde (introducción)
+  for(let i = 1; i <= nA; i++) for(let j = 1; j <= nO; j++){
+    const c = costo(A[i - 1], O[j - 1]);
+    const m = D[(i - 1) * W + j - 1] + c, s1 = D[(i - 1) * W + j] + 0.7, s2 = D[i * W + j - 1] + 0.35;   // 1 = emparejar, 2 = nota oída de más, 3 = nota de la partitura que no se oyó
+    if(m <= s1 && m <= s2){ D[i * W + j] = m; Pq[i * W + j] = 1; } else if(s2 <= s1){ D[i * W + j] = s2; Pq[i * W + j] = 2; } else { D[i * W + j] = s1; Pq[i * W + j] = 3; }
+  }
+  let j = 1; for(let k = 1; k <= nO; k++) if(D[nA * W + k] < D[nA * W + j]) j = k;   // se puede terminar antes (final)
+  let i = nA; const pares = [];
+  while(i > 0 && j > 0){ const p = Pq[i * W + j]; if(p === 1){ if(costo(A[i - 1], O[j - 1]) < 0.5) pares.push([A[i - 1][0], O[j - 1][0]]); i--; j--; } else if(p === 2) j--; else i--; }
+  pares.reverse();
+  if(pares.length < 4) return null;
+  // limpiar: recta robusta con las vecinas (±5 pares) en tiempo real; el tempo no salta un tresillo de golpe
+  const limpiar = L0 => {
+    const r = [];
+    for(let k = 0; k < L0.length; k++){
+      const xs = [], ys = [];
+      for(let q = Math.max(0, k - 5); q <= Math.min(L0.length - 1, k + 5); q++) if(q !== k){ xs.push(L0[q][0]); ys.push(L0[q][1]); }
+      if(xs.length < 3) continue;
+      const pend = []; for(let u = 0; u < xs.length; u++) for(let w = u + 1; w < xs.length; w++) if(xs[w] - xs[u] > 0.3) pend.push((ys[w] - ys[u]) / (xs[w] - xs[u]));
+      if(!pend.length) continue;
+      pend.sort((x, y) => x - y); const m = pend[pend.length >> 1];
+      if(!(m > 0)) continue;
+      const res = xs.map((x, u) => ys[u] - m * (x - L0[k][0])).sort((x, y) => x - y), pred = res[res.length >> 1];
+      if(Math.abs(L0[k][1] - pred) < 0.06){ const u = r[r.length - 1]; if(!u || (L0[k][0] > u[0] && L0[k][1] > u[1])) r.push([L0[k][0], L0[k][1]]); }
+    }
+    return r;
+  };
+  let an = limpiar(pares);
+  if(an.length < 4) return null;
+  // 2.ª y 3.ª pasada: con el mapa, cada ataque de la partitura busca su nota oída más cercana (±150 ms) y se vuelve a limpiar
+  for(let pasada = 0; pasada < 2; pasada++){
+    const cand = [];
+    for(const a of A){
+      const pr = negrasASeg(an, a[0]); let mejor = null, dm = 0.15;
+      let lo = 0, hi = O.length; while(lo < hi){ const md = (lo + hi) >> 1; if(O[md][0] < pr - 0.15) lo = md + 1; else hi = md; }
+      for(let k = lo; k < O.length && O[k][0] <= pr + 0.15; k++) if(costo(a, O[k]) < 0.5 && Math.abs(O[k][0] - pr) < dm){ dm = Math.abs(O[k][0] - pr); mejor = O[k]; }
+      if(mejor) cand.push([a[0], mejor[0]]);
+    }
+    const nuevas = limpiar(cand);
+    if(nuevas.length >= Math.max(4, an.length * 0.5)) an = nuevas;
+  }
+  // huecos sin anclas (el tempo cambió muy rápido y la recta las descartó): se rellenan con los pares del primer alineamiento
+  // que queden en orden entre los dos extremos y con un tempo razonable (entre la mitad y el doble del general)
+  const g = (an[an.length - 1][1] - an[0][1]) / Math.max(1e-6, an[an.length - 1][0] - an[0][0]), lleno = [];
+  for(let k = 0; k < an.length; k++){
+    lleno.push(an[k]);
+    const b = an[k + 1]; if(!b || b[0] - an[k][0] <= 1.5) continue;
+    let u = an[k];
+    for(const p of pares) if(p[0] > u[0] && p[0] < b[0] && p[1] > u[1] && p[1] < b[1]){
+      const r1 = (p[1] - u[1]) / (p[0] - u[0]), r2 = (b[1] - p[1]) / (b[0] - p[0]);
+      if(r1 > g * 0.5 && r1 < g * 2 && r2 > g * 0.5 && r2 < g * 2){ lleno.push(p); u = p; }
+    }
+  }
+  return {anclas: lleno, emparejadas: lleno.length, de: nA};
+}
+// negras → segundos con las anclas (interpola; fuera de ellas sigue el tempo de los extremos)
+function negrasASeg(an, b){
+  if(!an || !an.length) return b;
+  const n = an.length;
+  const ext = (p, q) => p[1] + (b - p[0]) * (q[1] - p[1]) / (q[0] - p[0]);
+  if(b <= an[0][0]) return n > 1 ? ext(an[0], an[Math.min(n - 1, 4)]) : an[0][1];
+  if(b >= an[n - 1][0]) return n > 1 ? ext(an[Math.max(0, n - 5)], an[n - 1]) : an[n - 1][1];
+  let lo = 0, hi = n - 1; while(hi - lo > 1){ const md = (lo + hi) >> 1; if(an[md][0] <= b) lo = md; else hi = md; }
+  return ext(an[lo], an[hi]);
 }
 
 // ---------- 🖐 Practicar por partes ----------
@@ -916,6 +1058,21 @@ function gruposDedos(on, nT, fuerza){
   });
 }
 // Probado con canciones sintéticas (travis, fingerstyle con melodía, p-i-m-a, rasgueo, melodía) y Shape of My Heart: pruebas_fingerstyle/
+// Todas las notas atacadas (sin los ecos de octava/12.ª del modelo): [[segundos, midi], …] — para juntar con partituras
+function ataquesNotas(on, nT, fuerza){
+  fuerza = fuerza || 110; const ev = [];
+  for(let t = 1; t < nT - 1; t++) for(let f = 0; f < 88; f++){
+    const v = on[t * 88 + f];
+    if(v >= fuerza && v > on[(t - 1) * 88 + f] && v >= on[(t + 1) * 88 + f]) ev.push([t, f + 21, v]);
+  }
+  const r = [];
+  for(let i = 0; i < ev.length; i++){
+    const [t, m, v] = ev[i]; let eco = false;
+    for(let k = i - 12; k <= i + 12 && !eco; k++){ const e = ev[k]; if(!e || e === ev[i] || Math.abs(e[0] - t) > 2) continue; if(e[1] < m && [12, 19, 24].includes(m - e[1]) && e[2] >= v * 0.6) eco = true; }
+    if(!eco) r.push([Math.round(tiempoCuadro(t) * 1000) / 1000, m]);
+  }
+  return r;
+}
 function esFingerstyle(G, t, V){
   let picados = 0, bajos = 0, agudos = 0, todos = 0;
   for(const [tg, k, lo] of G){
@@ -1003,6 +1160,6 @@ function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 1
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {tramosConIA, lugarNota, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {tramosConIA, lugarNota, ataquesNotas, leerMusicXML, alinearPartitura, negrasASeg, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);
