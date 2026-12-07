@@ -8,3 +8,8 @@
 - Carpetas y respaldos pasan a Descargas/AcordesJAT (respaldo_acordes_android.json, respaldo_acordes_auto.json).
 - Actualizador apunta a los Releases de este repositorio (AcordesJAT.apk, etiqueta v1.0.N).
 - Regla JAT: todo tiene respaldo en archivo que sobrevive si se desinstala la app.
+
+## 6 dic 2026 — Rasgueo visible y automático
+- Problema: el sistema de rasgueo (↓↑, franja Rasgueo/Arpegio/Punteo) venía en v1.0 pero no se veía: solo aparecía después de tocar «🔍 Reconocer rasgueo, punteo y arpegios», y la app nueva no trae lo reconocido en el Reproductor.
+- Ahora: el cuadro sale siempre cuando la canción tiene acordes; si no tiene la técnica, la reconoce sola (una vez por canción) y muestra «⏳ Reconociendo… %». Si falla, tocar el cuadro reintenta.
+- Respaldo: la técnica se guarda con la canción (guardarCancion) → entra en el respaldo de Descargas/AcordesJAT.

@@ -4396,13 +4396,14 @@ async function acPreparar(c){
   acVozPreparar(c);
   acPintarTodo();
   if(!c) return;
-  if(c.acordes && c.acordes.seg){ acPintarEstado(''); acAsegurarGolpes(c); return; }
+  if(c.acordes && c.acordes.seg){ acPintarEstado(''); acAsegurarGolpes(c); try{ acTecPintar(); }catch(e){} return; }
   acPintarEstado('🎧 Escuchando la canción para sacar los acordes…', 0);
   try{
     await detectarAcordes(c);
     if(acCanc !== c) return;
     acPintarEstado(''); acPintarTodo();
     toast('🎸 Acordes listos');
+    try{ acTecPintar(); }catch(e){}
   }catch(e){
     if(acCanc === c) acPintarEstado('⚠ No se pudo escuchar esta canción para sacar los acordes. Prueba otra vez con 🔄.');
   }
@@ -5029,9 +5030,9 @@ $('acPasBtn').onclick = () => {
 };
 window.notasAviso = async o => {
   if(!o || o.clave !== acPas.clave) return;
-  if(o.p != null && !o.ok && !o.error){ acPas.p = o.p; acPasPintar(); return; }
+  if(o.p != null && !o.ok && !o.error){ acPas.p = o.p; acPasPintar(); try{ acTecPintar(); }catch(e){} return; }
   acPas.trabajando = false;
-  if(o.error){ acPasPintar(); return toast('⚠ No se pudo reconocer: ' + o.error); }
+  if(o.error){ acPasPintar(); try{ acTecPintar(); }catch(e){} return toast('⚠ No se pudo reconocer: ' + o.error); }
   try{
     const buf = await (await fetch('/notas/' + o.clave)).arrayBuffer();
     const nT = new DataView(buf).getInt32(0, true), on = new Uint8Array(buf, 4, nT * 88);
@@ -5065,10 +5066,36 @@ async function acTecAsegurar(c){
     if(acCanc === c) acTecPintar();
   }catch(e){} finally { acTecEnCurso.delete(c.id); }
 }
+// Dic 2026: el cuadro de rasgueo se ve siempre en el celular; si la canción aún no tiene la técnica, se reconoce sola
+const acTecAutoHecho = new Set();
+function acTecAuto(c){
+  const a = c && c.acordes;
+  if(!APP || !c || !c.mid || !a || !a.seg || a.pasajes || acPas.trabajando || acCanc !== c) return;
+  const k = acVozClave(c); if(acTecAutoHecho.has(k)) return;
+  acTecAutoHecho.add(k);
+  setTimeout(() => { if(acCanc === c && !acPas.trabajando && !c.acordes.pasajes) try{ $('acPasBtn').onclick(); }catch(e){} }, 600);
+}
+function acTecEspera(){
+  const caja = $('acTec'), c = acCanc, a = c && c.acordes;
+  if(!APP || !c || !a || !a.seg){ caja.style.display = 'none'; return; }
+  caja.style.display = '';
+  const k = acVozClave(c);
+  let html;
+  if(acPas.trabajando && acPas.clave === k) html = '⏳ Reconociendo rasgueo<small>arpegio y punteo… ' + Math.round(acPas.p * 100) + ' %</small>';
+  else if(a.pasajes) html = '🎸 Rasgueo<small>preparando…</small>';
+  else html = '🎸 Rasgueo<small>Toca aquí para reconocer rasgueo, arpegio y punteo</small>';
+  if(html !== acTecUlt){ $('acTecAhora').innerHTML = html; acTecUlt = html; }
+  const fr = $('acTecFranja'); if(fr.childElementCount) fr.innerHTML = '';
+  if(!acPas.trabajando) acTecAuto(c);
+}
+$('acTecAhora').onclick = () => {
+  const a = acCanc && acCanc.acordes;
+  if(APP && a && a.seg && !a.tecnica && !acPas.trabajando) try{ $('acPasBtn').onclick(); }catch(e){}
+};
 function acTecPintar(){
   const caja = $('acTec'), T = acCanc && acCanc.acordes && acCanc.acordes.tecnica;
   if(!caja) return;
-  if(!T){ caja.style.display = 'none'; acTecAsegurar(acCanc); return; }
+  if(!T){ acTecEspera(); acTecAsegurar(acCanc); return; }
   caja.style.display = '';
   const dur = (audio.duration && isFinite(audio.duration) && acCanc === lista[actual]) ? audio.duration : (T.tramos.length ? T.tramos[T.tramos.length - 1][1] : 1);
   const fr = $('acTecFranja'); fr.innerHTML = '';
