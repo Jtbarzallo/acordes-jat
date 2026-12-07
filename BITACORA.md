@@ -62,3 +62,4 @@
 
 ## 7 dic 2026 — Idea: abrir partituras y tablaturas descargadas
 - Jorge propuso usar partituras/tablaturas que ya existen (usa la app MuseScore). No se pueden sacar directo de esas apps; sí abrir los archivos que él descargue (MusicXML, MIDI, Guitar Pro, texto). Anotado en MEJORAS.md.
+- Jorge también usa Flat (exporta MusicXML y MIDI, con tablatura); agregado a MEJORAS.md.
