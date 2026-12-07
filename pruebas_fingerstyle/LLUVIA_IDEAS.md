@@ -66,3 +66,9 @@ Idea: fingerstyle = bajo grave (cuerdas 4-5-6) en los tiempos fuertes + notas ag
 - Límite: el piano es la parte que peor separa el modelo, sobre todo con orquesta. Mejor piano solo o piano y voz.
 - Canciones de prueba que eligió Jorge: Richard Clayderman (p. ej. Ballade pour Adeline, Mariage d'amour, Lettre à ma mère). Ojo: varias grabaciones traen orquesta → caso difícil, bueno para medir.
 
+
+### Primera prueba de separación (7 dic 2026) — Ballade pour Adeline (piano y orquesta)
+- HT-Demucs 6 partes en la PC de pruebas (2 núcleos): 158 s de canción en ~2 min.
+- Reparto de energía: piano 42 %, «guitarra» 24 %, bajo 23 %, batería 8 %. La canción no tiene guitarra → ese 24 % es orquesta (y algo de piano) mal clasificada.
+- Por tramos el piano va de 23 % a 67 %: sale mejor donde la orquesta baja.
+- Pendiente: que Jorge escuche el piano separado y diga si se entiende la melodía; luego medir notas (Basic Pitch) y cuántas caben en el mástil.

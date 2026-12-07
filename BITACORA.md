@@ -51,3 +51,7 @@
 
 ## 7 dic 2026 — Idea nueva: piano a guitarra (etapa 5)
 - Jorge pidió poder tocar en guitarra canciones tocadas en piano, para probar con Richard Clayderman. Anotado en MEJORAS.md y en LLUVIA_IDEAS.md §8. Va después del fingerstyle (usa la misma pantalla de pulgar y dedos).
+
+## 7 dic 2026 — Prueba de piano separado (Ballade pour Adeline)
+- Jorge mandó la canción. Piano separado con HT-Demucs 6 partes: piano 42 % de la energía; la orquesta se cuela en «guitarra» y «bajo». Se le mandó el piano separado para que lo escuche. Detalle en pruebas_fingerstyle/LLUVIA_IDEAS.md. El audio no se sube al repositorio (derechos de autor).
+
