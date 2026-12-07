@@ -1,0 +1,56 @@
+# 🖐 Fingerstyle en Acordes JAT — lluvia de ideas (7 dic 2026)
+
+Pedido de Jorge: que suene el punteo (hoy calla) y que la app enseñe fingerstyle.
+Regla JAT: lluvia de ideas → pruebas duras → recién implementar. Pensado para alguien que recién aprende.
+
+## 0. Lo que ya existe (base)
+- Notas sueltas reconocidas (Basic Pitch) con tiempo y nota → `a.pasajes`; lugar en el mástil con `AcordesJAT.lugarNota` (cuerda, traste, dedo).
+- Tramos rasgueo / arpegio / punteo (`a.tecnica`, `acTramos`) + golpes ↓↑ con IA (Klangio).
+- Motor de guitarra con `g.nota(midi, t, fuerza, cuerda)` (no se usa todavía) y `g.rasguear(...)`.
+- Problema: en «⭐ Igual que la canción» se calla en arpegio/punteo; con otros ritmos rasguea encima.
+
+## 1. Que suene el punteo y el arpegio (primero, base de todo)
+- A. En tramos arpegio/punteo programar `g.nota` con cada nota reconocida, en la cuerda que marca el dibujo.
+- B. En esos tramos no rasguear con ningún ritmo.
+- C. Respetar la velocidad de práctica (40–100 %) y el volumen de la guitarra.
+- D. Notas largas: dejarlas sonar hasta la siguiente en la misma cuerda (como guitarra real).
+- Prueba dura: mismas canciones de pruebas_notas; medir desfase (meta < 30 ms) y notas de más/menos.
+
+## 2. Reconocer fingerstyle (cuarta clase)
+Idea: fingerstyle = bajo grave (cuerdas 4-5-6) en los tiempos fuertes + notas agudas (cuerdas 1-2-3) entre medio, todo junto.
+- A. Regla simple: en ventanas de ~2 s, ¿hay notas graves en ≥50 % de los golpes Y notas agudas en otros momentos que no caen todas juntas (no es rasgueo)?
+- B. Patrones conocidos: Travis (bajo alterno 6-4 / 5-4 + melodía), arpegio clásico p-i-m-a, «pinch» (bajo y melodía a la vez).
+- C. Usar la seguridad de la IA de rasgueo: golpes seguros = rasgueo, no fingerstyle.
+- D. Riesgo: dos guitarras (una rasguea y otra puntea) se juntan en la pista separada → puede parecer fingerstyle.
+  Ideas: si hay muchas notas simultáneas en 4+ cuerdas además del bajo → probablemente dos guitarras; marcar «🎸🎸 parecen dos guitarras» en vez de enseñar mal (mejor nada que enseñar mal).
+- Prueba dura: canciones de guitarra sola (fingerstyle real) vs. canciones con dos guitarras vs. rasgueo puro; medir aciertos y falsos fingerstyle (meta: falsos < 10 %).
+
+## 3. Enseñar las dos manos (pantalla)
+- Bajo del pulgar en un color (naranja, «p»), melodía en otro (azul, «i / m / a»), con el nombre del dedo en grande (Jorge ve poco: letra grande).
+- Dedo de la mano derecha: regla clásica → cuerdas 6-5-4 pulgar, 3 índice, 2 medio, 1 anular.
+- Mostrar la nota que viene con borde punteado (como el arpegio actual).
+- Franja de técnica: nuevo color para 🖐 Fingerstyle.
+
+## 4. Practicar
+- Modo lento (ya existe velocidad 40–100 %) solo con la guitarra.
+- «Solo el bajo» / «solo la melodía» / «las dos» → aprender por partes (idea pedagógica clave).
+- Repetir un pedazo (bucle de 2–4 compases).
+- Más adelante: modo paso a paso (espera a que toques la nota) — ya está en Pendientes.
+
+## 5. Cosas que NO hacer (para no enseñar mal)
+- No inventar dedos o cuerdas cuando la nota no calza con la forma: mejor no mostrar.
+- No marcar fingerstyle si la seguridad es baja.
+
+## 6. Orden propuesto
+1) Punteo/arpegio que suene (1.A–D) → pruebas → versión.
+2) Detector de fingerstyle (2) → pruebas duras con canciones de una guitarra y de dos → ajustar.
+3) Pantalla de dos manos (3) → revisión en tamaño celular.
+4) Práctica por partes (4).
+
+## 7. Canciones recomendadas para probar (guitarra sola o casi sola = mejor reconocimiento)
+- Romance anónimo (Romanza) — guitarra sola, bajo + melodía + arpegio.
+- Blackbird — The Beatles — una guitarra y voz.
+- Nothing Else Matters (la intro) — Metallica — arpegio con cuerdas al aire, fácil.
+- Landslide — Fleetwood Mac — Travis picking, guitarra y voz.
+- Dust in the Wind — Kansas — Travis picking (ojo: hay dos guitarras grabadas → sirve para probar el caso difícil).
+- Tears in Heaven — Eric Clapton (versión Unplugged) — fingerstyle con otros instrumentos (caso intermedio).

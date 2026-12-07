@@ -45,3 +45,5 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] Probar en el Redmi Note 11 y anotar aquí lo que falle.
 - [ ] Ver en el Redmi que «IU del sistema no responde» ya no salga con Voces con WiFi prendido.
 - [ ] Pensar si la separación a mano (🎤/🎸) también debe usar menos núcleos cuando la app queda cerrada.
+- [ ] 🔊 Que suene el punteo y el arpegio nota por nota (hoy calla en «Igual que la canción» y rasguea encima con los otros ritmos).
+- [ ] 🖐 Fingerstyle: reconocerlo como cuarta técnica, enseñar pulgar (bajo) y dedos (melodía), y practicar por partes. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md.

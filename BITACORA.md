@@ -37,3 +37,7 @@
 - Arreglo: solo trabaja mientras el celular carga (setRequiresCharging) y con la pantalla apagada; usa 2 núcleos (Separador con parámetro hilos); se pausa si la memoria libre baja del 20 %; si lo usas o desconectas, se pausa sin marcar la canción como fallida y sigue sola después. Se cambia la cola a REPLACE para que la versión nueva aplique sus condiciones.
 - La separación a mano (botones 🎤/🎸) sigue con 4 núcleos (sin cambios).
 - Respaldo: no hay datos nuevos; las voces siguen en Descargas/AcordesJAT/Voces.
+
+## 7 dic 2026 — Lluvia de ideas: punteo que suene y fingerstyle
+- Jorge notó que en el punteo no suena nada. Causa: la guitarra de la app solo rasguea; en «Igual que la canción» calla en arpegio/punteo y con otros ritmos rasguea encima.
+- Pidió que la app enseñe fingerstyle. Lluvia de ideas en pruebas_fingerstyle/LLUVIA_IDEAS.md (orden: punteo que suene → detector de fingerstyle → pantalla de dos manos → práctica por partes). Falta su visto bueno antes de implementar.
