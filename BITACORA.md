@@ -41,3 +41,10 @@
 ## 7 dic 2026 — Lluvia de ideas: punteo que suene y fingerstyle
 - Jorge notó que en el punteo no suena nada. Causa: la guitarra de la app solo rasguea; en «Igual que la canción» calla en arpegio/punteo y con otros ritmos rasguea encima.
 - Pidió que la app enseñe fingerstyle. Lluvia de ideas en pruebas_fingerstyle/LLUVIA_IDEAS.md (orden: punteo que suene → detector de fingerstyle → pantalla de dos manos → práctica por partes). Falta su visto bueno antes de implementar.
+
+## 7 dic 2026 — Etapa 1: el punteo y el arpegio suenan
+- acordes.js: enTramoNotas y notasParaSonar (búsqueda binaria; cada nota sale una sola vez).
+- index.html (acProgramar): en tramos de arpegio/punteo toca cada nota reconocida con g.nota, en la cuerda de lugarNota (la misma que se enciende en el dibujo), con transportar y cejilla; y ahí no rasguea con ningún ritmo.
+- Pruebas duras (pruebas_fingerstyle/prueba_sonar.js): 82/82 notas sin repetir a 100 %, 50 % y 40 % de velocidad y con saltos de reloj; ningún rasgueo dentro del punteo; ninguna nota en partes de rasgueo; transportar +2 con cejilla 2 suena 2 semitonos arriba; 1500 llamadas en 3 ms.
+- Falta escucharlo en el Redmi (volumen de las notas, fuerza 2,2).
+- Respaldo: no hay datos nuevos (las notas ya se guardan con la canción).

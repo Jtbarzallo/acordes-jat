@@ -700,6 +700,23 @@ function tramosConIA(tramos, golpes, umbral, minimo){
 // Dónde se toca una nota (midi como suena en la canción) con la forma que se ve dibujada.
 // nombre = acorde dibujado; cej = cejilla; tr = transportar (la nota se corre igual que los acordes).
 // Devuelve {c: cuerda 0–5 (0 = 6.ª, la más grave), traste (relativo a la cejilla), enForma, dentro (se ve en el dibujo), dedo}
+// ---------- 🔊 Notas sueltas que suenan (arpegio y punteo) ----------
+// L: [[t, midi], …] ordenadas; tramos: [[t0, t1, 'rasgueo'|'arpegio'|'punteo'], …].
+const TEC_NOTAS = {arpegio: 1, punteo: 1};
+function enTramoNotas(tramos, t, margen){
+  const m = margen == null ? 0.2 : margen;
+  for(const x of tramos || []) if(TEC_NOTAS[x[2]] && t >= x[0] - m && t <= x[1] + m) return true;
+  return false;
+}
+// las notas con desde < t <= hasta que caen en un tramo de arpegio o punteo (cada una sale una sola vez)
+function notasParaSonar(L, tramos, desde, hasta){
+  const r = []; if(!L || !L.length) return r;
+  let lo = 0, hi = L.length;
+  while(lo < hi){ const md = (lo + hi) >> 1; if(L[md][0] <= desde) lo = md + 1; else hi = md; }
+  for(let i = lo; i < L.length && L[i][0] <= hasta; i++) if(enTramoNotas(tramos, L[i][0])) r.push(L[i]);
+  return r;
+}
+
 function lugarNota(midi, nombre, cej, tr){
   const f = forma(nombre); cej = cej || 0;
   const m = midi + (tr || 0) - cej;                     // altura relativa a la cejilla
@@ -942,6 +959,6 @@ function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 1
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {tramosConIA, lugarNota, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {tramosConIA, lugarNota, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);

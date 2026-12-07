@@ -34,6 +34,9 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 ## Hechas (7 dic 2026 — no trabar el celular)
 - [x] «📶 Voces con WiFi» ya no traba el celular («IU del sistema no responde»): trabaja solo mientras carga con la pantalla apagada, usa 2 núcleos en vez de 4 y se pausa si queda poca memoria libre.
 
+## Hechas (7 dic 2026 — etapa 1 del fingerstyle)
+- [x] 🔊 El punteo y el arpegio suenan nota por nota, en la cuerda que marca el dibujo (respeta transportar, cejilla y velocidad de práctica). En esas partes ya no se rasguea con ningún ritmo. Prueba: pruebas_fingerstyle/prueba_sonar.js.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -45,5 +48,5 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] Probar en el Redmi Note 11 y anotar aquí lo que falle.
 - [ ] Ver en el Redmi que «IU del sistema no responde» ya no salga con Voces con WiFi prendido.
 - [ ] Pensar si la separación a mano (🎤/🎸) también debe usar menos núcleos cuando la app queda cerrada.
-- [ ] 🔊 Que suene el punteo y el arpegio nota por nota (hoy calla en «Igual que la canción» y rasguea encima con los otros ritmos).
 - [ ] 🖐 Fingerstyle: reconocerlo como cuarta técnica, enseñar pulgar (bajo) y dedos (melodía), y practicar por partes. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md.
+- [ ] Escuchar en el Redmi si el volumen de las notas sueltas va parejo con el rasgueo (hoy fuerza 2,2).

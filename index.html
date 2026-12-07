@@ -4615,6 +4615,17 @@ function acProgramar(){
   if(acSchedUlt == null || t < acSchedUlt - 0.5 || t > acSchedUlt + 1) acSchedUlt = t;
   const pat = AcordesJAT.PATRONES[acAj.pat] || AcordesJAT.PATRONES.balada, golpe = 60 / acBpm(), comp = pat.comp * golpe, cej = acCej(a);
   const G = a.golpes;
+  // 🔊 Arpegio y punteo: suenan nota por nota (en la cuerda que marca el dibujo) y ahí no se rasguea
+  const TRn = acTramos(a), Ln = acNotasLista(a), hayNotas = Ln.length > 0 && TRn.some(x => x[2] === 'arpegio' || x[2] === 'punteo');
+  const sinRasgueo = ev => hayNotas && AcordesJAT.enTramoNotas(TRn, ev, 0);
+  if(hayNotas){
+    const tp = a.tr || 0;
+    for(const [ev, m] of AcordesJAT.notasParaSonar(Ln, TRn, acSchedUlt, hasta)){
+      const k = acIndice(a, ev + 0.03), dib = k >= 0 && a.seg[k][1] !== 'N' ? acNom(a, a.seg[k][1]) : null;
+      const l = AcordesJAT.lugarNota(m, dib, cej, tp);
+      g.nota(m + tp, acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, 2.2, l ? l.c : 5);
+    }
+  }
   // ⭐ Igual que la canción: los golpes ↓↑ reconocidos en la guitarra, uno por uno
   const TG = pat.cancion && acGolpesTec(a);
   if(TG && TG.length){
@@ -4639,6 +4650,7 @@ function acProgramar(){
         if(Math.floor(b) !== pos) continue;
         const ev = G[j] + (b - pos) * dj + aj;
         if(ev <= acSchedUlt || ev > hasta) continue;
+        if(sinRasgueo(ev)) continue;
         const k = acIndice(a, ev + 0.03); if(k < 0 || a.seg[k][1] === 'N') continue;
         g.rasguear(acNom(a, a.seg[k][1]), dir, acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, f, cej, false, (ret || 0) / 1000);
       }
@@ -4654,6 +4666,7 @@ function acProgramar(){
       for(const [b, dir, f, ret] of pat.g){
         const ev = s0 + k * comp + b * golpe;
         if(ev <= acSchedUlt || ev > hasta || ev >= s1 - 0.02) continue;
+        if(sinRasgueo(ev)) continue;
         g.rasguear(n, dir, acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, f, cej, false, (ret || 0) / 1000);
       }
     }
