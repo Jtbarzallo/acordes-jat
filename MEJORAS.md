@@ -42,6 +42,9 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] En fingerstyle el dibujo muestra el bajo del pulgar en naranja y la melodía en azul, con el dedo de la mano derecha; suena nota por nota.
 - [x] Las canciones ya reconocidas se recalculan solas (técnica v2) desde el archivo de notas del celular.
 
+## 📣 PROYECTO FINAL (recordarle a Jorge cuando todo esté listo)
+- [ ] 🎬 Video para TikTok: solo la app (grabar la pantalla de Acordes JAT), con el sonido de la guitarra de la app (no la grabación original, por derechos de autor), mostrando el pulgar naranja y la melodía azul. Gancho: «Mi app te enseña dónde va cada dedo».
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.

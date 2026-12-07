@@ -72,3 +72,6 @@
 - Débil: tempo lento (70 bpm) y pinch (bajo y melodía juntos). Ajuste hecho con sonido sintético: falta probar con canciones reales.
 - Pantalla: franja verde «🖐 Fingerstyle»; pulgar naranja / dedos azul con el nombre del dedo. Técnica v2: canciones viejas se recalculan solas.
 - Respaldo: la técnica se guarda con la canción (respaldo de Descargas/AcordesJAT).
+
+## 7 dic 2026 — Proyecto final: video de TikTok
+- Jorge pidió dejar como proyecto final, cuando la app esté lista, un video de TikTok mostrando solo la app, y que se le recuerde. Anotado arriba en MEJORAS.md.
