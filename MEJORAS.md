@@ -26,7 +26,14 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] Se baja una sola vez (28 MB) desde la rama `modelos`; usa la guitarra separada si existe; iguala el volumen.
 - [x] Flechas en vivo con 🧠 y «Igual que la canción» usan los golpes de la IA; ✕ = apagado.
 
+## Hechas (v1.0.5 — 6 dic 2026)
+- [x] 🎶 Arpegio y 🎵 punteo sobre el dibujo del acorde: cuerda encendida, nota que viene, «Cuerda N / traste o al aire», mano derecha y orden del arpegio. Ver pruebas_notas/BITACORA_NOTAS.md.
+- [x] Notas sueltas en su momento real (antes ~80 ms antes): aciertos 80 → 89 % arpegios, 85 → 95 % melodías.
+- [x] Rasgueo ya no se confunde con arpegio/punteo (con la seguridad de la IA): 22 % → 5 % en grabaciones no usadas para ajustar.
+
 ## Pendientes
+- [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
+- [ ] Modo paso a paso: la canción espera a que toques cada nota.
 - [ ] Medir en el Redmi Note 11 el tiempo del rasgueo con IA y probar con canciones de Jorge.
 - [ ] Usar también los acordes que da la IA (24 mayores/menores) para revisar los acordes detectados.
 - [ ] Probar cada ritmo nuevo con canciones reales y ajustar acentos (sobre todo pasillo, albazo y sanjuanito).

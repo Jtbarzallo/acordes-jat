@@ -422,6 +422,7 @@ function diagrama(n, tam, oscuro){
   if(!f){ s += `<text x="${W/2}" y="140" text-anchor="middle" font-size="18" fill="${suave}">sin dibujo</text></svg>`; return s; }
   const usados = f.t.filter(x => x > 0), mn = usados.length ? Math.min(...usados) : 1, mx = usados.length ? Math.max(...usados) : 1;
   const base = mx <= 4 ? 1 : mn;                  // primer traste que se dibuja
+  s = s.replace('<svg ', `<svg data-base="${base}" `);
   const x0 = 35, x1 = 165, y0 = 70, dy = 34, nT = 5, dx = (x1 - x0) / 5;
   if(base === 1) s += `<rect x="${x0 - 1}" y="${y0 - 6}" width="${x1 - x0 + 2}" height="7" fill="${tinta}"/>`;
   else s += `<text x="${x0 - 10}" y="${y0 + dy * 0.68}" text-anchor="end" font-size="22" font-weight="700" fill="${tinta}">${base}</text>`;
@@ -675,11 +676,47 @@ function golpesIA(buf, umbral){
     if(!bin[k][i] || (i > 0 && bin[k][i - 1])) continue;
     const t = (i + sh[k][i]) / 100, idx = Math.min(nF - 1, Math.round(t * 100));
     let mj = 0, mv = -1; for(let c = 0; c < 24; c++){ const z = u[idx * 27 + 3 + c]; if(z > mv){ mv = z; mj = c; } }
-    res.push([Math.round(t * 1000) / 1000, DIR[k], mj]);
+    res.push([Math.round(t * 1000) / 1000, DIR[k], mj, Math.round(u[i * 27 + k] / 2.55) / 100]);   // 4.º: seguridad del golpe (0–1)
   }
   return res;
 }
 const ACORDES_IA = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].flatMap((n, i, L) => i ? [] : [...L, ...L.map(x => x + 'm')]);
+
+// ---------- 🎶 Arpegio y punteo sobre el dibujo del acorde (dic 2026) ----------
+// Un tramo marcado como arpegio/punteo vuelve a ser rasgueo si los golpes que ve la IA ahí son "seguros" (mediana ≥ 0,70).
+// Probado: en grabaciones reales de solo rasgueo, el tiempo marcado como arpegio/punteo baja de 22 % a 5 %;
+// en arpegios y melodías casi no cambia (ver pruebas_notas/BITACORA_NOTAS.md).
+function tramosConIA(tramos, golpes, umbral, minimo){
+  umbral = umbral == null ? 0.70 : umbral; minimo = minimo || 3;
+  if(!golpes || !golpes.length || golpes[0][3] == null) return tramos;
+  return tramos.map(([a, b, k]) => {
+    if(k !== 'arpegio' && k !== 'punteo') return [a, b, k];
+    const f = golpes.filter(g => g[0] >= a && g[0] <= b).map(g => g[3]).sort((x, y) => x - y);
+    if(f.length < minimo) return [a, b, k];
+    const med = f.length % 2 ? f[f.length >> 1] : (f[f.length / 2 - 1] + f[f.length / 2]) / 2;
+    return [a, b, med >= umbral ? 'rasgueo' : k];
+  });
+}
+// Dónde se toca una nota (midi como suena en la canción) con la forma que se ve dibujada.
+// nombre = acorde dibujado; cej = cejilla; tr = transportar (la nota se corre igual que los acordes).
+// Devuelve {c: cuerda 0–5 (0 = 6.ª, la más grave), traste (relativo a la cejilla), enForma, dentro (se ve en el dibujo), dedo}
+function lugarNota(midi, nombre, cej, tr){
+  const f = forma(nombre); cej = cej || 0;
+  const m = midi + (tr || 0) - cej;                     // altura relativa a la cejilla
+  if(f){
+    for(let c = 0; c < 6; c++) if(f.t[c] >= 0 && CUERDAS[c] + f.t[c] === m) return {c, traste: f.t[c], enForma: true, dentro: true, dedo: f.d ? f.d[c] : 0};
+  }
+  const us = f ? f.t.filter(x => x > 0) : [], mn = us.length ? Math.min(...us) : 1, mx = us.length ? Math.max(...us) : 1;
+  const base = mx <= 4 ? 1 : mn, lo = base === 1 ? 0 : base, hi = base + 4;
+  let mejor = null;
+  for(let c = 0; c < 6; c++){
+    const t = m - CUERDAS[c]; if(t < 0 || t > 15) continue;
+    const dist = t >= lo && t <= hi ? 0 : Math.min(Math.abs(t - lo), Math.abs(t - hi));
+    const costo = dist * 10 + t * 0.1 - (t === 0 ? 0.05 : 0);
+    if(!mejor || costo < mejor.costo) mejor = {c, traste: t, costo, dentro: dist === 0};
+  }
+  return mejor ? {c: mejor.c, traste: mejor.traste, enForma: false, dentro: mejor.dentro, dedo: 0} : null;
+}
 
 // ---------- 🎼 Arpegios y escalas ----------
 // Entrada: los "ataques" de cada nota que da el modelo Basic Pitch (Spotify), 86 cuadros por segundo × 88 notas (0–255).
@@ -710,7 +747,9 @@ function lineaNotas(on, nT){
   for(const g of grupos){
     let b = g[0]; for(const e of g) if(e[2] > b[2]) b = e;
     const fuertes = g.filter(e => e[2] >= 153).length;
-    const t = tiempoCuadro(g[0][0]);
+    // dic 2026: el momento es el de la nota más fuerte (antes era el inicio del grupo y salía ~80 ms antes:
+    // probado con guitarra real, aciertos de 80 % → 89 % en arpegios y 85 % → 95 % en melodías)
+    const t = tiempoCuadro(fuertes >= 6 ? g[0][0] : b[0]);
     if(fuertes >= 6) rasgueos.push(t);
     else if(b[2] >= 153) notas.push([t, b[1] + 21]);
   }
@@ -903,6 +942,6 @@ function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 1
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {tramosConIA, lugarNota, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);

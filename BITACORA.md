@@ -25,3 +25,8 @@
 - Nuevo Rasgueo.kt + /rasgueo/ en MainActivity + AcordesJAT.golpesIA en acordes.js + uso en la pantalla.
 - Resultado: 93 % de golpes acertados (método anterior 24 %). Mejor con la guitarra separada; con batería o canción completa baja a 46–67 %.
 - Respaldo: los golpes se guardan en la canción (acordes.rasgueoIA) → respaldo de Descargas/AcordesJAT.
+
+## 6 dic 2026 — 🎶 Arpegio y punteo sobre el dibujo del acorde (v1.0.5)
+- Lluvia de ideas → mediciones → implementación → revisión en Chrome tamaño celular. Detalle en pruebas_notas/BITACORA_NOTAS.md.
+- Arreglos de fondo encontrados en las pruebas: notas ~80 ms adelantadas; rasgueo confundido con arpegio/punteo (36 % → 5–7 %).
+- Respaldo: sin datos nuevos fuera de la canción (respaldo de Descargas/AcordesJAT).

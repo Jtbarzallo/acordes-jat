@@ -236,6 +236,11 @@
   #acGrande{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
   #acAhora{flex:1.6;background:#fff;color:#111;border-radius:20px;padding:8px 4px 2px;text-align:center;min-height:120px}
   #acAhora svg{width:100%;height:auto;display:block}
+  #acNotaTx{font-size:21px;font-weight:800;color:#111;line-height:1.25;padding:2px 4px 0;min-height:0}
+  #acNotaTx small{display:block;font-size:19px;font-weight:700;color:#555;letter-spacing:1px}
+  #acNotaTx small b{background:#ffd166;color:#111;border-radius:8px;padding:0 6px}
+  #acNotaTx small.ord{color:#111;margin-top:2px}
+  #acNotaTx small.mano{font-size:16px;color:#777}
   #acDesp{flex:1;text-align:center}
   #acDesp .et{font-size:16px;color:#aab0bd;font-weight:700}
   #acSig{background:#1a1d26;border-radius:16px;padding:6px 2px 0;margin-top:4px}
@@ -4374,7 +4379,7 @@ function acTick(forzar){
       const ahora = i >= 0 ? a.seg[i][1] : 'N';
       $('acAhora').dataset.n = ahora === 'N' ? '' : acNom(a, ahora);
       $('acSig').dataset.n = j < a.seg.length ? acNom(a, a.seg[j][1]) : '';
-      $('acAhora').innerHTML = ahora === 'N' ? '<div style="font-size:26px;font-weight:800;padding:60px 0;color:#666">— sin acorde —</div>' : AcordesJAT.diagrama(acNom(a, ahora), 400);
+      acNotaUlt = ''; $('acAhora').innerHTML = ahora === 'N' ? '<div style="font-size:26px;font-weight:800;padding:60px 0;color:#666">— sin acorde —</div>' : AcordesJAT.diagrama(acNom(a, ahora), 400);
       $('acSig').innerHTML = j < a.seg.length ? AcordesJAT.diagrama(acNom(a, a.seg[j][1]), 200, true) : '<div style="padding:30px 0;color:#aab0bd">Fin</div>';
       const bs = $('acHoja').children;
       for(let k = 0; k < bs.length; k++){ bs[k].classList.toggle('act', k === i); bs[k].classList.toggle('ya', k < i); }
@@ -4390,7 +4395,7 @@ function acTick(forzar){
     } else { $('acFalta').textContent = ''; $('acCuenta').firstChild.style.width = '0'; }
   }
 }
-function acBucle(){ acTick(false); acLetraMarcar(); mPintar(); acVolumenCancion(true); acRAF = requestAnimationFrame(acBucle); }
+function acBucle(){ acTick(false); try{ acNotaVivo(); }catch(e){} acLetraMarcar(); mPintar(); acVolumenCancion(true); acRAF = requestAnimationFrame(acBucle); }
 async function acPreparar(c){
   if(acPr) acPrSalir(); acSchedUlt = null; acMast.fijo = null; acMast.ult = undefined;
   acCanc = c; acIdx = -2; acCorr = false;
@@ -4613,7 +4618,7 @@ function acProgramar(){
   // ⭐ Igual que la canción: los golpes ↓↑ reconocidos en la guitarra, uno por uno
   const TG = pat.cancion && acGolpesTec(a);
   if(TG && TG.length){
-    const tr = (a.tecnica && a.tecnica.tramos) || [];
+    const tr = acTramos(a);
     const hayRas = tr.some(x => x[2] === 'rasgueo');
     for(let j = Math.max(0, AcordesJAT.cercano(TG.map(x => x[0]), acSchedUlt) - 1); j < TG.length && TG[j][0] <= hasta; j++){
       const [ev, dir] = TG[j];
@@ -5082,12 +5087,28 @@ window.notasAviso = async o => {
    Se guardan en la canción (acordes.rasgueoIA) → entran en el respaldo de Descargas/AcordesJAT. */
 var acIA = {clave: '', trabajando: false, etapa: '', p: 0};
 const acIAHecho = new Set();
+// tramos de técnica corregidos con la IA: arpegio/punteo con golpes "seguros" de la IA vuelven a ser rasgueo
+const acTramosMemo = new WeakMap();
+function acTramos(a){
+  const T = a && a.tecnica; if(!T) return [];
+  const g = a.rasgueoIA && a.rasgueoIA.g, m = acTramosMemo.get(T);
+  if(m && m.g === g) return m.r;
+  const r = AcordesJAT.tramosConIA(T.tramos, g); acTramosMemo.set(T, {g, r}); return r;
+}
 function acGolpesTec(a){ return a && a.rasgueoIA && a.rasgueoIA.g && a.rasgueoIA.g.length ? a.rasgueoIA.g : (a && a.tecnica && a.tecnica.golpes) || null; }
 function acIAAsegurar(c){
   const a = c && c.acordes;
   if(!APP || !c || !c.mid || !a || !a.seg || acIA.trabajando || acPas.trabajando || acCanc !== c) return;
   const k = acVozClave(c);
   const conG = (() => { try{ return AndroidJAT.hayGuitarra(k); }catch(e){ return false; } })();
+  if(a.rasgueoIA && (a.rasgueoIA.v || 1) < 2 && !acIAHecho.has(k + 'v2')){   // v1 no guardaba la seguridad de cada golpe: se vuelve a leer
+    acIAHecho.add(k + 'v2');
+    fetch('/rasgueo/' + k).then(r => r.ok ? r.arrayBuffer() : null).then(buf => {
+      if(buf){ a.rasgueoIA = {v: 2, fuente: a.rasgueoIA.fuente, g: AcordesJAT.golpesIA(buf)}; guardarCancion(c); guardarEstado(); if(acCanc === c){ acTecPintar(); acPintarRasgueo(); } }
+      else { delete a.rasgueoIA; acIAAsegurar(c); }
+    }).catch(() => {});
+    return;
+  }
   if(a.rasgueoIA && !(a.rasgueoIA.fuente === 'cancion' && conG)) return;     // ya está (o ya se hizo con la guitarra separada)
   const marca = k + (conG ? 'g' : 'c'); if(acIAHecho.has(marca)) return;
   acIAHecho.add(marca);
@@ -5105,13 +5126,83 @@ window.rasgueoAviso = async o => {
     const c = lista.find(x => acVozClave(x) === o.clave);
     if(!c || !c.acordes) return;
     const g = AcordesJAT.golpesIA(buf);
-    c.acordes.rasgueoIA = {v: 1, fuente: o.fuente, g};
+    c.acordes.rasgueoIA = {v: 2, fuente: o.fuente, g};
     guardarCancion(c); guardarEstado();
     const nd = g.filter(x => x[1] === 'D').length, nu = g.filter(x => x[1] === 'U').length;
     toast(`🧠 Rasgueo con IA listo: ${nd} ↓ y ${nu} ↑` + (o.fuente === 'guitarra' ? ' (guitarra separada)' : ''));
     if(acCanc === c){ acSchedUlt = null; acTecPintar(); acPintarRasgueo(); }
   }catch(e){ toast('⚠ No se pudo leer el rasgueo con IA'); }
 };
+
+/* ---- 🎶 Arpegio y punteo sobre el dibujo del acorde (dic 2026) ----
+   La nota que suena se enciende en la cuerda del dibujo (amarillo); la que viene, con borde punteado.
+   Arpegio: solo notas que están en la forma dibujada (si no calza, no se muestra: mejor nada que enseñar mal).
+   Punteo: en azul si cae en los trastes que se ven; siempre el texto «Cuerda N · traste T».
+   Probado con guitarra real y pruebas duras: pruebas_notas/BITACORA_NOTAS.md */
+const acNotasMemo = new WeakMap();
+function acNotasLista(a){
+  const P = a && a.pasajes; if(!P) return [];
+  let L = acNotasMemo.get(P);
+  if(!L){ L = []; for(const p of P.lista) for(const n of p.notas) L.push([n[0], n[1]]); L.sort((x, y) => x[0] - y[0]); acNotasMemo.set(P, L); }
+  return L;
+}
+const DEDO_D = ['pulgar', 'pulgar', 'pulgar', 'índice', 'medio', 'anular'];
+var acNotaUlt = '', acNotaT = 0;
+function acNotaVivo(){
+  const ahoraMs = performance.now(); if(ahoraMs - acNotaT < 40) return; acNotaT = ahoraMs;
+  const caja = $('acAhora'), svg = caja && caja.querySelector('svg');
+  const a = acCanc && acCanc.acordes, dib = caja && caja.dataset.n;
+  let clave = '', dibujo = '', fondo = '', texto = '';
+  if(a && svg && dib && a.tecnica && a.pasajes){
+    const t = acTiempo(), TR = acTramos(a), tr = TR.find(x => t >= x[0] - 0.15 && t < x[1]);
+    if(tr && (tr[2] === 'arpegio' || tr[2] === 'punteo')){
+      const L = acNotasLista(a); let k = -1;
+      for(let i = 0; i < L.length && L[i][0] <= t + 0.03; i++) k = i;
+      const cur = k >= 0 && t - L[k][0] < 1.0 && L[k][0] >= tr[0] - 0.2 ? L[k] : null;
+      const sig = L[k + 1] && L[k + 1][0] - t < 1.5 && L[k + 1][0] <= tr[1] + 0.2 ? L[k + 1] : null;
+      const cej = acCej(a), tp = a.tr || 0, arp = tr[2] === 'arpegio';
+      const lug = n => { if(!n) return null; const l = AcordesJAT.lugarNota(n[1], dib, cej, tp); return !l || (arp && !l.enForma) ? null : l; };
+      const lc = lug(cur), ls = lug(sig);
+      clave = [dib, tr[2], cur && cur[0], sig && sig[0], lc && lc.c].join('|');
+      if(clave !== acNotaUlt){
+        const base = +svg.dataset.base || 1, X = c => 35 + c * 26, Y = tt => 70 + (tt - base + 0.5) * 34;
+        const dentro = l => l && (l.traste === 0 || (l.traste >= base && l.traste <= base + 4));
+        if(ls && dentro(ls)){
+          const y = ls.traste === 0 ? 49 : Y(ls.traste);
+          dibujo += `<circle cx="${X(ls.c)}" cy="${y}" r="17" fill="none" stroke="${arp ? '#f59e0b' : '#2563eb'}" stroke-width="3" stroke-dasharray="5 4"/>`;
+        }
+        if(lc){
+          const col = arp ? '#f59e0b' : '#2563eb', relleno = arp ? '#ffd166' : '#3b82f6', letra = arp ? '#111' : '#fff';
+          fondo = `<line x1="${X(lc.c)}" y1="70" x2="${X(lc.c)}" y2="240" stroke="${col}" stroke-width="9" stroke-linecap="round"/>`;   // detrás de los dedos
+          if(dentro(lc)){
+            if(lc.traste === 0) dibujo += `<circle cx="${X(lc.c)}" cy="49" r="11" fill="${relleno}" stroke="${col}" stroke-width="3"/>`;
+            else dibujo += `<circle cx="${X(lc.c)}" cy="${Y(lc.traste)}" r="16" fill="${relleno}" stroke="${col}" stroke-width="3"/>` +
+              (arp && lc.dedo ? `<text x="${X(lc.c)}" y="${Y(lc.traste) + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="${letra}">${lc.dedo}</text>` : '');
+          }
+          const cuerda = 6 - lc.c, lugar = lc.traste === 0 ? 'al aire' : 'traste ' + lc.traste;
+          texto = `${arp ? '🎶' : '🎵'} Cuerda ${cuerda}<small>${lugar}</small>` + (arp ? `<small class="mano">mano derecha: ${DEDO_D[lc.c]}</small>` : '');
+          if(arp){   // el orden del arpegio: cuerdas de las notas de alrededor
+            const ord = [];
+            for(let i = Math.max(0, k - 2); i <= Math.min(L.length - 1, k + 2); i++){
+              if(L[i][0] < tr[0] - 0.2 || L[i][0] > tr[1] + 0.2) continue;
+              const l = lug(L[i]); if(l) ord.push(i === k ? `<b>${6 - l.c}</b>` : String(6 - l.c));
+            }
+            if(ord.length > 2) texto += `<small class="ord">Cuerdas: ${ord.join(' · ')}</small>`;
+          }
+        }
+      }
+    }
+  }
+  if(clave === acNotaUlt) return;
+  acNotaUlt = clave;
+  let g = svg && svg.querySelector('#acCapa');
+  if(svg && !g){ g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'acCapa'; svg.append(g);
+    const f = document.createElementNS('http://www.w3.org/2000/svg', 'g'); f.id = 'acCapaFondo'; svg.prepend(f); }
+  if(g){ g.innerHTML = dibujo; svg.querySelector('#acCapaFondo').innerHTML = fondo; }
+  let tx = caja && caja.querySelector('#acNotaTx');
+  if(caja && !tx){ tx = document.createElement('div'); tx.id = 'acNotaTx'; caja.append(tx); }
+  if(tx) tx.innerHTML = texto;
+}
 
 /* ---- 🎸 Técnica en vivo: rasgueo (↓↑) / arpegio / punteo, con la guitarra separada (Demucs) + notas (Basic Pitch) ---- */
 const TEC = {rasgueo: {c: '#f59e0b', t: '🎸 Rasgueo'}, arpegio: {c: '#60a5fa', t: '🎶 Arpegio'}, punteo: {c: '#c084fc', t: '🎵 Punteo'}};
@@ -5166,7 +5257,7 @@ function acTecPintar(){
   caja.style.display = '';
   const dur = (audio.duration && isFinite(audio.duration) && acCanc === lista[actual]) ? audio.duration : (T.tramos.length ? T.tramos[T.tramos.length - 1][1] : 1);
   const fr = $('acTecFranja'); fr.innerHTML = '';
-  for(const [t0, t1, tipo] of T.tramos){
+  for(const [t0, t1, tipo] of acTramos(acCanc.acordes)){
     const i = document.createElement('i'); i.style.left = (100 * t0 / dur) + '%'; i.style.width = (100 * (t1 - t0) / dur) + '%'; i.style.background = (TEC[tipo] || {}).c || '#334155';
     fr.append(i);
   }
@@ -5182,8 +5273,8 @@ $('acTecFranja').onclick = ev => {
 var acTecUlt = '';
 function acTecVivo(forzar){
   const T = acCanc && acCanc.acordes && acCanc.acordes.tecnica; if(!T) return;
-  const t = acTiempo();
-  const tr = T.tramos.find(x => t >= x[0] && t < x[1]);
+  const a0 = acCanc.acordes, t = acTiempo();
+  const TR = acTramos(acCanc.acordes), tr = TR.find(x => t >= x[0] && t < x[1]);
   let html;
   if(!tr) html = '<span style="color:#64748b">— la guitarra no suena aquí —</span>';
   else if(tr[2] === 'rasgueo'){
@@ -5192,8 +5283,8 @@ function acTecVivo(forzar){
     const vis = G.slice(Math.max(0, k - 4), k + 4).filter(g => g[0] >= tr[0] - 0.2 && g[0] <= tr[1] + 0.2);
     const fl = vis.map(g => `<span class="fl${g[0] <= t + 0.05 ? ' ya' : ''}">${g[1] === 'U' ? '↑' : g[1] === 'X' ? '✕' : '↓'}</span>`).join('');
     html = TEC.rasgueo.t + (acCanc.acordes.rasgueoIA ? ' 🧠' : '') + `<small>${fl || ''}</small>`;
-  } else html = TEC[tr[2]].t + `<small>${tr[2] === 'arpegio' ? 'nota por nota, del acorde' : 'melodía nota por nota'}</small>`;
-  const sig = T.tramos.find(x => x[0] > t + 0.1);
+  } else html = TEC[tr[2]].t + `<small>${a0.pasajes ? 'mira la cuerda encendida en el acorde 👆' : tr[2] === 'arpegio' ? 'nota por nota, del acorde' : 'melodía nota por nota'}</small>`;
+  const sig = TR.find(x => x[0] > t + 0.1);
   if(sig && (!tr || sig[0] - t < 6)) html += `<small>Luego: ${TEC[sig[2]].t} en ${Math.max(1, Math.round(sig[0] - t))} s</small>`;
   if(acIA.trabajando && acIA.clave === acVozClave(acCanc))
     html += `<small style="color:#60a5fa">🧠 ${acIA.etapa === 'bajando' ? 'Bajando el detector de rasgueo (una sola vez, 28 MB)' : acIA.etapa === 'escuchando' ? 'La IA escucha los golpes ↓↑' : 'Preparando la IA'}… ${Math.round(acIA.p * 100)} %</small>`;
