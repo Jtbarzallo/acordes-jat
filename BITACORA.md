@@ -63,3 +63,12 @@
 ## 7 dic 2026 — Idea: abrir partituras y tablaturas descargadas
 - Jorge propuso usar partituras/tablaturas que ya existen (usa la app MuseScore). No se pueden sacar directo de esas apps; sí abrir los archivos que él descargue (MusicXML, MIDI, Guitar Pro, texto). Anotado en MEJORAS.md.
 - Jorge también usa Flat (exporta MusicXML y MIDI, con tablatura); agregado a MEJORAS.md.
+
+## 7 dic 2026 — Etapas 2 y 3: fingerstyle (v1.0.8)
+- acordes.js: gruposDedos (ataques juntos ≤ 35 ms, sin ecos de octava/12.ª/doble octava) y esFingerstyle (ventana ±1,5 s: ≥ 60 % de grupos con ≤ 3 notas, ≥ 2 bajos ≤ Mi3, ≥ 3 agudos ≥ Sol3, bajos ≥ 15 %). Se revisa antes que el rasgueo.
+- tramosConIA: un tramo de fingerstyle pasa a rasgueo solo si la IA está muy segura (mediana ≥ 0,8; arpegio/punteo siguen con 0,7). Con 0,7 la IA se comía el Travis sintético (74 % → 41 %).
+- Pruebas duras (pruebas_fingerstyle/gen.js + eval.js): 15 canciones sintéticas para ajustar + 15 nuevas para validar (otros tempos, otro rasgueo, otras semillas) + Shape of My Heart con guitarra separada.
+  Validación: total 50,5 % → 78,9 % · rasgueo 99 % → 99 % · Travis 0 → 74 % · fingerstyle con melodía 0 → 58 % · p-i-m-a 73 → 75 % · melodía 90 → 90 % · Sting 23 → 76 %.
+- Débil: tempo lento (70 bpm) y pinch (bajo y melodía juntos). Ajuste hecho con sonido sintético: falta probar con canciones reales.
+- Pantalla: franja verde «🖐 Fingerstyle»; pulgar naranja / dedos azul con el nombre del dedo. Técnica v2: canciones viejas se recalculan solas.
+- Respaldo: la técnica se guarda con la canción (respaldo de Descargas/AcordesJAT).

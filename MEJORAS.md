@@ -37,6 +37,11 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 ## Hechas (7 dic 2026 — etapa 1 del fingerstyle)
 - [x] 🔊 El punteo y el arpegio suenan nota por nota, en la cuerda que marca el dibujo (respeta transportar, cejilla y velocidad de práctica). En esas partes ya no se rasguea con ningún ritmo. Prueba: pruebas_fingerstyle/prueba_sonar.js.
 
+## Hechas (7 dic 2026 — etapas 2 y 3 del fingerstyle, v1.0.8)
+- [x] 🖐 Cuarta técnica «Fingerstyle» (verde en la franja): bajos sueltos del pulgar + notas agudas sueltas. Aciertos en canciones de prueba nuevas: 50 % → 79 %; Shape of My Heart (guitarra separada): 23 % → 76 %; el rasgueo sigue en 99 %.
+- [x] En fingerstyle el dibujo muestra el bajo del pulgar en naranja y la melodía en azul, con el dedo de la mano derecha; suena nota por nota.
+- [x] Las canciones ya reconocidas se recalculan solas (técnica v2) desde el archivo de notas del celular.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -48,7 +53,8 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] Probar en el Redmi Note 11 y anotar aquí lo que falle.
 - [ ] Ver en el Redmi que «IU del sistema no responde» ya no salga con Voces con WiFi prendido.
 - [ ] Pensar si la separación a mano (🎤/🎸) también debe usar menos núcleos cuando la app queda cerrada.
-- [ ] 🖐 Fingerstyle: reconocerlo como cuarta técnica, enseñar pulgar (bajo) y dedos (melodía), y practicar por partes. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md.
+- [ ] 🖐 Fingerstyle, etapa 4: practicar por partes (solo bajo / solo melodía / las dos, bucle de 2–4 compases).
+- [ ] 🖐 Fingerstyle: mejorar a tempo lento (70 bpm) y cuando bajo y melodía suenan juntos (pinch); probar con canciones reales de Jorge.
 - [ ] Escuchar en el Redmi si el volumen de las notas sueltas va parejo con el rasgueo (hoy fuerza 2,2).
 - [ ] 🎹 Etapa 5: tocar en guitarra canciones de piano (separar el piano con HT-Demucs de 6 partes, quedarse con bajo + melodía, acomodar octavas al mástil, sugerir tono/cejilla cómodos, mostrarlo como fingerstyle). Canciones de prueba de Jorge: Richard Clayderman. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md §8.
 - [ ] 📄 Abrir partituras/tablaturas que Jorge descargue (MusicXML primero —trae cuerda y traste si la partitura tiene tablatura—, luego MIDI, Guitar Pro y tablatura en texto) y juntarlas con su canción para que cada nota se encienda a tiempo. Apps de Jorge: MuseScore (descarga MusicXML/MIDI; cuenta básica: solo dominio público y «Original», el resto pide PRO; máx. 20 por día) y Flat (exporta MusicXML y MIDI, tiene tablatura de guitarra; plan gratis con límite de 15 partituras y con marca de agua).

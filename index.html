@@ -776,7 +776,7 @@
     <div id="acTec" style="display:none">
       <div id="acTecAhora"></div>
       <div id="acTecFranja" title="Toca para ir a esa parte"></div>
-      <div id="acTecLey"><span style="--c:#f59e0b">Rasgueo</span><span style="--c:#60a5fa">Arpegio</span><span style="--c:#c084fc">Punteo</span></div>
+      <div id="acTecLey"><span style="--c:#f59e0b">Rasgueo</span><span style="--c:#60a5fa">Arpegio</span><span style="--c:#c084fc">Punteo</span><span style="--c:#34d399">Fingerstyle</span></div>
     </div>
     <div id="acLetra"><div class="cab"><span>🎤 LETRA CON ACORDES</span><span><button id="acLetM">A−</button> <button id="acLetP">A+</button></span></div><div id="acLetTx"></div></div>
     <input id="acBarra" type="range" min="0" max="0" step="0.1" value="0">
@@ -4616,7 +4616,7 @@ function acProgramar(){
   const pat = AcordesJAT.PATRONES[acAj.pat] || AcordesJAT.PATRONES.balada, golpe = 60 / acBpm(), comp = pat.comp * golpe, cej = acCej(a);
   const G = a.golpes;
   // 🔊 Arpegio y punteo: suenan nota por nota (en la cuerda que marca el dibujo) y ahí no se rasguea
-  const TRn = acTramos(a), Ln = acNotasLista(a), hayNotas = Ln.length > 0 && TRn.some(x => x[2] === 'arpegio' || x[2] === 'punteo');
+  const TRn = acTramos(a), Ln = acNotasLista(a), hayNotas = Ln.length > 0 && TRn.some(x => AcordesJAT.enTramoNotas([x], (x[0] + x[1]) / 2, 0));
   const sinRasgueo = ev => hayNotas && AcordesJAT.enTramoNotas(TRn, ev, 0);
   if(hayNotas){
     const tp = a.tr || 0;
@@ -5168,7 +5168,7 @@ function acNotaVivo(){
   let clave = '', dibujo = '', fondo = '', texto = '';
   if(a && svg && dib && a.tecnica && a.pasajes){
     const t = acTiempo(), TR = acTramos(a), tr = TR.find(x => t >= x[0] - 0.15 && t < x[1]);
-    if(tr && (tr[2] === 'arpegio' || tr[2] === 'punteo')){
+    if(tr && (tr[2] === 'arpegio' || tr[2] === 'punteo' || tr[2] === 'fingerstyle')){
       const L = acNotasLista(a); let k = -1;
       for(let i = 0; i < L.length && L[i][0] <= t + 0.03; i++) k = i;
       const cur = k >= 0 && t - L[k][0] < 1.0 && L[k][0] >= tr[0] - 0.2 ? L[k] : null;
@@ -5185,7 +5185,9 @@ function acNotaVivo(){
           dibujo += `<circle cx="${X(ls.c)}" cy="${y}" r="17" fill="none" stroke="${arp ? '#f59e0b' : '#2563eb'}" stroke-width="3" stroke-dasharray="5 4"/>`;
         }
         if(lc){
-          const col = arp ? '#f59e0b' : '#2563eb', relleno = arp ? '#ffd166' : '#3b82f6', letra = arp ? '#111' : '#fff';
+          // 🖐 fingerstyle: bajo del pulgar en naranja (cuerdas 6-5-4), melodía de los dedos en azul
+          const fin = tr[2] === 'fingerstyle', pulgar = fin && lc.c <= 2;
+          const col = arp ? '#f59e0b' : pulgar ? '#ea580c' : '#2563eb', relleno = arp ? '#ffd166' : pulgar ? '#fb923c' : '#3b82f6', letra = arp ? '#111' : '#fff';
           fondo = `<line x1="${X(lc.c)}" y1="70" x2="${X(lc.c)}" y2="240" stroke="${col}" stroke-width="9" stroke-linecap="round"/>`;   // detrás de los dedos
           if(dentro(lc)){
             if(lc.traste === 0) dibujo += `<circle cx="${X(lc.c)}" cy="49" r="11" fill="${relleno}" stroke="${col}" stroke-width="3"/>`;
@@ -5193,7 +5195,7 @@ function acNotaVivo(){
               (arp && lc.dedo ? `<text x="${X(lc.c)}" y="${Y(lc.traste) + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="${letra}">${lc.dedo}</text>` : '');
           }
           const cuerda = 6 - lc.c, lugar = lc.traste === 0 ? 'al aire' : 'traste ' + lc.traste;
-          texto = `${arp ? '🎶' : '🎵'} Cuerda ${cuerda}<small>${lugar}</small>` + (arp ? `<small class="mano">mano derecha: ${DEDO_D[lc.c]}</small>` : '');
+          texto = `${arp ? '🎶' : fin ? '🖐' : '🎵'} Cuerda ${cuerda}<small>${lugar}</small>` + (arp || fin ? `<small class="mano">mano derecha: ${fin ? (pulgar ? '👍 pulgar (bajo)' : DEDO_D[lc.c] + ' (melodía)') : DEDO_D[lc.c]}</small>` : '');
           if(arp){   // el orden del arpegio: cuerdas de las notas de alrededor
             const ord = [];
             for(let i = Math.max(0, k - 2); i <= Math.min(L.length - 1, k + 2); i++){
@@ -5218,15 +5220,15 @@ function acNotaVivo(){
 }
 
 /* ---- 🎸 Técnica en vivo: rasgueo (↓↑) / arpegio / punteo, con la guitarra separada (Demucs) + notas (Basic Pitch) ---- */
-const TEC = {rasgueo: {c: '#f59e0b', t: '🎸 Rasgueo'}, arpegio: {c: '#60a5fa', t: '🎶 Arpegio'}, punteo: {c: '#c084fc', t: '🎵 Punteo'}};
+const TEC = {rasgueo: {c: '#f59e0b', t: '🎸 Rasgueo'}, arpegio: {c: '#60a5fa', t: '🎶 Arpegio'}, punteo: {c: '#c084fc', t: '🎵 Punteo'}, fingerstyle: {c: '#34d399', t: '🖐 Fingerstyle'}};
 function acTecCalcular(c, on, nT, fuente){
   const r = AcordesJAT.tecnicas(on, nT, c.acordes.seg || []);
-  c.acordes.tecnica = {v: 1, fuente, tramos: r.tramos, golpes: r.golpes};
+  c.acordes.tecnica = {v: 2, fuente, tramos: r.tramos, golpes: r.golpes};
 }
 // canciones que se reconocieron antes de tener la técnica: se saca del archivo de notas que ya está en el celular
 const acTecEnCurso = new Set();
 async function acTecAsegurar(c){
-  const a = c && c.acordes; if(!APP || !a || !a.pasajes || a.tecnica || acTecEnCurso.has(c.id)) return;
+  const a = c && c.acordes; if(!APP || !a || !a.pasajes || (a.tecnica && a.tecnica.v >= 2) || acTecEnCurso.has(c.id)) return;   // v2 (dic 2026): se recalcula para reconocer el fingerstyle
   acTecEnCurso.add(c.id);
   try{
     const r = await fetch('/notas/' + acVozClave(c)); if(!r.ok) return;

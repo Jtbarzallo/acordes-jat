@@ -690,11 +690,11 @@ function tramosConIA(tramos, golpes, umbral, minimo){
   umbral = umbral == null ? 0.70 : umbral; minimo = minimo || 3;
   if(!golpes || !golpes.length || golpes[0][3] == null) return tramos;
   return tramos.map(([a, b, k]) => {
-    if(k !== 'arpegio' && k !== 'punteo') return [a, b, k];
+    if(k !== 'arpegio' && k !== 'punteo' && k !== 'fingerstyle') return [a, b, k];
     const f = golpes.filter(g => g[0] >= a && g[0] <= b).map(g => g[3]).sort((x, y) => x - y);
     if(f.length < minimo) return [a, b, k];
     const med = f.length % 2 ? f[f.length >> 1] : (f[f.length / 2 - 1] + f[f.length / 2]) / 2;
-    return [a, b, med >= umbral ? 'rasgueo' : k];
+    return [a, b, med >= (k === 'fingerstyle' ? Math.max(umbral, 0.8) : umbral) ? 'rasgueo' : k];
   });
 }
 // Dónde se toca una nota (midi como suena en la canción) con la forma que se ve dibujada.
@@ -702,7 +702,7 @@ function tramosConIA(tramos, golpes, umbral, minimo){
 // Devuelve {c: cuerda 0–5 (0 = 6.ª, la más grave), traste (relativo a la cejilla), enForma, dentro (se ve en el dibujo), dedo}
 // ---------- 🔊 Notas sueltas que suenan (arpegio y punteo) ----------
 // L: [[t, midi], …] ordenadas; tramos: [[t0, t1, 'rasgueo'|'arpegio'|'punteo'], …].
-const TEC_NOTAS = {arpegio: 1, punteo: 1};
+const TEC_NOTAS = {arpegio: 1, punteo: 1, fingerstyle: 1};
 function enTramoNotas(tramos, t, margen){
   const m = margen == null ? 0.2 : margen;
   for(const x of tramos || []) if(TEC_NOTAS[x[2]] && t >= x[0] - m && t <= x[1] + m) return true;
@@ -886,20 +886,52 @@ function eventosTecnica(on, nT, suave){
   notas.sort((a, b) => a[0] - b[0]);
   return {notas, golpes};
 }
+// 🖐 Fingerstyle: el pulgar toca bajos sueltos y los otros dedos notas agudas sueltas (no todas a la vez como el rasgueo).
+// Junta los ataques en grupos (≤ 35 ms) y quita los "ecos" del modelo (octava, 12.ª, doble octava sobre otra nota del grupo).
+// Devuelve [[t, notasReales, notaMasGrave], …].
+function gruposDedos(on, nT, fuerza){
+  fuerza = fuerza || 120;
+  const ev = [];
+  for(let t = 1; t < nT - 1; t++) for(let f = 0; f < 88; f++){
+    const v = on[t * 88 + f];
+    if(v >= fuerza && v > on[(t - 1) * 88 + f] && v >= on[(t + 1) * 88 + f]) ev.push([t, f + 21]);
+  }
+  const G = [];
+  for(const e of ev){ const g = G[G.length - 1]; if(g && e[0] - g.t1 <= 3) { g.n.push(e[1]); g.t1 = e[0]; } else G.push({t0: e[0], t1: e[0], n: [e[1]]}); }
+  return G.map(g => {
+    const n = [...new Set(g.n)].sort((a, b) => a - b), reales = n.filter(m => !n.some(b => b < m && [12, 19, 24].includes(m - b)));
+    return [tiempoCuadro(g.t0), reales.length, n[0]];
+  });
+}
+// Probado con canciones sintéticas (travis, fingerstyle con melodía, p-i-m-a, rasgueo, melodía) y Shape of My Heart: pruebas_fingerstyle/
+function esFingerstyle(G, t, V){
+  let picados = 0, bajos = 0, agudos = 0, todos = 0;
+  for(const [tg, k, lo] of G){
+    if(tg < t - V) continue; if(tg > t + V) break;
+    todos++;
+    if(k <= 3){ picados++; if(lo <= 52) bajos++; else if(lo >= 55) agudos++; }
+  }
+  if(todos < 5) return false;
+  return picados / todos >= 0.6 && bajos >= 2 && agudos >= 3 && bajos / todos >= 0.15;
+}
+
 function tecnicas(on, nT, seg){
   seg = seg || [];
   const {notas, golpes} = eventosTecnica(on, nT), suave = eventosTecnica(on, nT, true);
   const dur = tiempoCuadro(nT), PASO = 0.25, V = 1.5, et = [];
   const cuenta = (L, t) => { let k = 0; for(const x of L){ if(x[0] > t + V) break; if(x[0] >= t - V) k++; } return k; };
   let iN = 0, iG = 0;
+  const GD = gruposDedos(on, nT); let iD = 0;
   for(let t = 0; t < dur; t += PASO){
+    while(iD < GD.length && GD[iD][0] < t - V) iD++;
     while(iN < notas.length && notas[iN][0] < t - V) iN++;
     while(iG < golpes.length && golpes[iG][0] < t - V) iG++;
     const ns = []; for(let k = iN; k < notas.length && notas[k][0] <= t + V; k++) ns.push(notas[k]);
     let nG = 0; for(let k = iG; k < golpes.length && golpes[k][0] <= t + V; k++) nG++;
     let tipo = '';
     const gS = cuenta(suave.golpes, t), nS = cuenta(suave.notas, t);
-    if(nG >= 2 && (nG >= ns.length * 0.4 || gS >= nS * 1.5)) tipo = 'rasgueo';
+    if(esFingerstyle(GD.slice(iD, iD + 80), t, V)) tipo = 'fingerstyle';
+    else if(nG >= 2 && (nG >= ns.length * 0.4 || gS >= nS * 1.5)) tipo = 'rasgueo';
     else if(ns.length >= 3){
       let pasos = 0, saltos = 0, enAc = 0, conAc = 0;
       for(let k = 1; k < ns.length; k++){ const d0 = Math.abs(ns[k][1] - ns[k - 1][1]) % 12, d = Math.min(d0, 12 - d0); if(d >= 1 && d <= 2) pasos++; else if(d >= 3) saltos++; }
