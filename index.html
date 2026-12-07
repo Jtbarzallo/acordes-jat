@@ -276,6 +276,7 @@
   #acPats,#acSons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   #acSons button{font-size:17px;font-weight:700;padding:11px 12px;border-radius:12px}
   #acPats button{font-size:15px;padding:9px 10px;border-radius:12px}
+  #acPats .grupo{flex-basis:100%;font-size:16px;font-weight:800;color:#ffd166;margin-top:8px}
   #acAhora,#acSig,#acAcordes div{cursor:pointer}
   .acToque{font-size:13px;color:#aab0bd;text-align:center;margin-top:2px}
   .acVoz{background:#0f2a1c;border:2px solid #22c55e;border-radius:18px;padding:12px;margin-top:14px}
@@ -4609,6 +4610,19 @@ function acProgramar(){
   if(acSchedUlt == null || t < acSchedUlt - 0.5 || t > acSchedUlt + 1) acSchedUlt = t;
   const pat = AcordesJAT.PATRONES[acAj.pat] || AcordesJAT.PATRONES.balada, golpe = 60 / acBpm(), comp = pat.comp * golpe, cej = acCej(a);
   const G = a.golpes;
+  // ⭐ Igual que la canción: los golpes ↓↑ reconocidos en la guitarra, uno por uno
+  const TG = pat.cancion && a.tecnica && a.tecnica.golpes;
+  if(TG && TG.length){
+    const tr = a.tecnica.tramos || [];
+    for(let j = Math.max(0, AcordesJAT.cercano(TG.map(x => x[0]), acSchedUlt) - 1); j < TG.length && TG[j][0] <= hasta; j++){
+      const [ev, dir] = TG[j];
+      if(ev <= acSchedUlt) continue;
+      if(!tr.some(x => x[2] === 'rasgueo' && ev >= x[0] - 0.2 && ev <= x[1] + 0.2)) continue;
+      const k = acIndice(a, ev + 0.03); if(k < 0 || a.seg[k][1] === 'N') continue;
+      g.rasguear(acNom(a, a.seg[k][1]), dir === 'U' ? 'U' : 'D', acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, dir === 'U' ? 0.65 : 0.9, cej);
+    }
+    acSchedUlt = hasta; return;
+  }
   if(G && G.length > 8){
     // con los golpes de la canción: cada rasgueo cae justo en su golpe
     const aj = (a.ajg || 0) / 1000;
@@ -4666,9 +4680,15 @@ function acPintarRasgueo(){
     ps.append(b);
   }
   const p = $('acPats'); p.innerHTML = '';
+  const hayTec = !!(a && a.tecnica && a.tecnica.golpes && a.tecnica.golpes.length);
   for(const [k, v] of Object.entries(AcordesJAT.PATRONES)){
-    const b = document.createElement('button'); b.textContent = (a && a.sug === k ? '⭐ ' : '') + v.n; b.classList.toggle('on', acAj.pat === k);
-    b.onclick = () => { acAj.pat = k; acGuardarAj(); acSchedUlt = null; if(acG) acG.callar(); acPintarRasgueo(); acMuestraPatron(); };
+    if(v.grupo){ const h = document.createElement('div'); h.className = 'grupo'; h.textContent = v.grupo; p.append(h); }
+    const b = document.createElement('button');
+    b.textContent = (v.cancion ? (hayTec ? '⭐ ' : '⏳ ') : (a && a.sug === k ? '⭐ ' : '')) + v.n; b.classList.toggle('on', acAj.pat === k);
+    b.onclick = () => {
+      acAj.pat = k; acGuardarAj(); acSchedUlt = null; if(acG) acG.callar(); acPintarRasgueo(); acMuestraPatron();
+      if(v.cancion && !hayTec) toast('⏳ Primero la app tiene que reconocer el rasgueo de esta canción; mientras tanto suena la balada');
+    };
     p.append(b);
   }
   if(acG) acG.salida.gain.value = acAj.vol / 100;
@@ -4678,7 +4698,15 @@ function acMuestraPatron(){
   const a = acCanc && acCanc.acordes; if(!a || acPr || (acAj.con && !audio.paused)) return;
   const i = Math.max(0, acIndice(a, acTiempo())); let n = a.seg[i] ? a.seg[i][1] : 'N';
   if(n === 'N'){ const x = a.seg.find(z => z[1] !== 'N'); n = x ? x[1] : 'N'; } if(n === 'N') return;
-  const g = acGuit(), pat = AcordesJAT.PATRONES[acAj.pat], golpe = 60 / acBpm(), t0 = acCtx.currentTime + 0.05;
+  const g = acGuit(), pat = AcordesJAT.PATRONES[acAj.pat] || AcordesJAT.PATRONES.balada, golpe = 60 / acBpm(), t0 = acCtx.currentTime + 0.05;
+  const TG = pat.cancion && a.tecnica && a.tecnica.golpes;
+  if(TG && TG.length){
+    const ahora = acTiempo(); let j = TG.findIndex(x => x[0] >= ahora); if(j < 0) j = 0;
+    const base = TG[j][0];
+    for(const [ev, dir] of TG.slice(j, j + 12)){ if(ev - base > 3) break; const k = acIndice(a, ev + 0.03); const nn = k >= 0 && a.seg[k][1] !== 'N' ? a.seg[k][1] : n;
+      g.rasguear(acNom(a, nn), dir === 'U' ? 'U' : 'D', t0 + (ev - base), dir === 'U' ? 0.65 : 0.9, acCej(a)); }
+    return;
+  }
   for(const [b, dir, f, ret] of pat.g) g.rasguear(acNom(a, n), dir, t0 + b * golpe, f, acCej(a), false, (ret || 0) / 1000);
 }
 $('acConCancion').onclick = () => {

@@ -13,3 +13,9 @@
 - Problema: el sistema de rasgueo (↓↑, franja Rasgueo/Arpegio/Punteo) venía en v1.0 pero no se veía: solo aparecía después de tocar «🔍 Reconocer rasgueo, punteo y arpegios», y la app nueva no trae lo reconocido en el Reproductor.
 - Ahora: el cuadro sale siempre cuando la canción tiene acordes; si no tiene la técnica, la reconoce sola (una vez por canción) y muestra «⏳ Reconociendo… %». Si falla, tocar el cuadro reintenta.
 - Respaldo: la técnica se guarda con la canción (guardarCancion) → entra en el respaldo de Descargas/AcordesJAT.
+
+## 6 dic 2026 — Más formas de rasguear (v1.0.3)
+- Jorge: la mayoría de canciones tienen ritmos distintos; había solo 10 rasgueos (casi todos pop/rock 4/4).
+- Se agregan 21 ritmos agrupados (Ecuador, Latinos, Más rasgueos) y «⭐ Igual que la canción», que usa los golpes ↓↑ de la técnica en vivo.
+- Los patrones son aproximaciones de enseñanza (la forma más común); cada guitarrista varía.
+- Respaldo: la elección se guarda en los ajustes (acAj.pat), que ya van al respaldo de Descargas/AcordesJAT.

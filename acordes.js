@@ -317,8 +317,9 @@ function compas(gol, seg){
     for(let k = 0; k < 8; k++) perfil[k] /= mx || 1;
     let mejor = -2;
     for(const [k, p] of Object.entries(PATRONES)){
-      if(p.comp !== 4 || k === 'punteo' || p.sinSug) continue;
-      const v = new Float64Array(8); for(const [b, , f] of p.g) v[Math.round(b * 2)] = f;
+      if((p.comp !== 4 && p.comp !== 2) || k === 'punteo' || p.sinSug) continue;
+      const v = new Float64Array(8);
+      for(const [b, , f] of p.g) for(let r = 0; r < 4; r += p.comp){ const x = Math.round((b + r) * 2); if(x < 8) v[x] = Math.max(v[x], f); }
       let nu = 0, na = 0, nb = 0; for(let x = 0; x < 8; x++){ nu += v[x] * perfil[x]; na += v[x] * v[x]; nb += perfil[x] * perfil[x]; }
       const c = nu / Math.sqrt(na * nb || 1) - (k === 'lento' ? 0.1 : 0);
       if(c > mejor){ mejor = c; sug = k; }
@@ -453,7 +454,9 @@ function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt
 // Cada cuerda se arma con el método Karplus-Strong (una cuerda que vibra y se apaga sola).
 const CUERDAS = [40, 45, 50, 55, 59, 64];   // Mi2 La2 Re3 Sol3 Si3 Mi4 al aire
 const PATRONES = {
-  balada:  {n: 'Balada (↓ ↓↑ ↑↓↑)', comp: 4, g: [[0,'D',1],[1,'D',.8],[1.5,'U',.6],[2.5,'U',.6],[3,'D',.8],[3.5,'U',.6]]},
+  // toca exactamente los golpes ↓↑ que se reconocieron en la guitarra de la canción (técnica en vivo)
+  cancion: {grupo: '⭐ De la canción', n: 'Igual que la canción (los ↓↑ que escucha la app)', comp: 4, sinSug: true, cancion: true, g: [[0,'D',1],[1,'D',.8],[1.5,'U',.6],[2.5,'U',.6],[3,'D',.8],[3.5,'U',.6]]},
+  balada:  {grupo: '🎸 Básicos', n: 'Balada (↓ ↓↑ ↑↓↑)', comp: 4, g: [[0,'D',1],[1,'D',.8],[1.5,'U',.6],[2.5,'U',.6],[3,'D',.8],[3.5,'U',.6]]},
   sencillo:{n: 'Sencillo (↓ ↓ ↓ ↓)',  comp: 4, g: [[0,'D',1],[1,'D',.8],[2,'D',.9],[3,'D',.8]]},
   rock:    {n: 'Rock (↓↑ ↓↑ ↓↑ ↓↑)',  comp: 4, g: [[0,'D',1],[.5,'U',.55],[1,'D',.8],[1.5,'U',.55],[2,'D',.9],[2.5,'U',.55],[3,'D',.8],[3.5,'U',.55]]},
   pop:     {n: 'Pop (↓ ↓↑ ↓↑)',       comp: 4, g: [[0,'D',1],[1,'D',.8],[1.5,'U',.6],[2,'D',.9],[3,'D',.8],[3.5,'U',.6]]},
@@ -466,7 +469,32 @@ const PATRONES = {
   rumba:   {n: 'Rumba flamenca (↓ tapa ↑ ↓ ✕ ↑ abanico)', comp: 4, sinSug: true, g: [[0,'F',.95],[.5,'T',.85],[1,'U',.68],[1.5,'F',.82],[2,'M',.75],[2.5,'U',.66],[3,'A',.92]]},
   // fingerstyle (punteo con los dedos): dir = lista de cuerdas (0 = la más grave, 5 = la más aguda) que suenan juntas;
   // el 4.º valor es el retraso en ms entre cuerdas (cada una cae un poco después, como con los dedos)
-  fingerstyle_balada: {n: 'Fingerstyle balada (dedos, cuerda por cuerda)', comp: 4, sinSug: true, g: [[0,[0],.9],[.5,[2],.55],[1,[3,4],.65,14],[1.5,[2],.55],[2,[1],.85],[2.5,[3],.58],[3,[4],.68],[3.5,[2,3],.6,12]]}
+  fingerstyle_balada: {n: 'Fingerstyle balada (dedos, cuerda por cuerda)', comp: 4, sinSug: true, g: [[0,[0],.9],[.5,[2],.55],[1,[3,4],.65,14],[1.5,[2],.55],[2,[1],.85],[2.5,[3],.58],[3,[4],.68],[3.5,[2,3],.6,12]]},
+  // ---- Dic 2026: más ritmos. b en tiempos del compás (.5 = corchea, .25 = semicorchea, 1/3 = tresillo / 6/8).
+  // 'B' bajo (cuerda más grave del acorde), 'B2' bajo alterno (la siguiente cuerda grave)
+  // 🇪🇨 Ecuatorianos
+  pasillo:   {grupo: '🇪🇨 Ecuador', n: 'Pasillo 3/4 (bajo ↓↑ ↓)', comp: 3, g: [[0,'B',.95],[1,'D',.7],[1.5,'U',.5],[2,'D',.75]]},
+  pasillo2:  {n: 'Pasillo con apagado 3/4 (bajo ↓ ✕)', comp: 3, sinSug: true, g: [[0,'B',.95],[.5,'B2',.6],[1,'D',.75],[2,'M',.6]]},
+  sanjuanito:{n: 'Sanjuanito 2/4 (↓ ↓↑ ↓ ↓↑)', comp: 2, g: [[0,'D',.95],[.5,'D',.7],[.75,'U',.6],[1,'D',.9],[1.5,'D',.7],[1.75,'U',.6]]},
+  albazo:    {n: 'Albazo 6/8 (↓ ↑ ↓ ↓↑)', comp: 2, g: [[0,'D',.95],[2/3,'U',.6],[1,'D',.85],[4/3,'D',.6],[5/3,'U',.55]]},
+  tonada:    {n: 'Tonada / pasacalle (bajo ↓↑ bajo ↓↑)', comp: 2, g: [[0,'B',.95],[.5,'D',.65],[.75,'U',.55],[1,'B2',.85],[1.5,'D',.65],[1.75,'U',.55]]},
+  // 🌎 Latinos
+  bolero:    {grupo: '🌎 Latinos', n: 'Bolero (bajo ↓↑↑ ↓ ↓↑)', comp: 4, g: [[0,'B',.9],[1,'D',.75],[1.5,'U',.55],[1.75,'U',.5],[2,'B2',.8],[3,'D',.75],[3.5,'U',.6]]},
+  cumbia:    {n: 'Cumbia (bajo ↓↑ bajo ↓↑)', comp: 4, g: [[0,'B',.95],[1,'D',.7],[1.5,'U',.6],[2,'B2',.9],[3,'D',.7],[3.5,'U',.6]]},
+  ranchera:  {n: 'Ranchera / corrido 2/4 (bajo ↓ bajo ↓)', comp: 2, g: [[0,'B',.95],[.5,'D',.65],[1,'B2',.85],[1.5,'D',.65]]},
+  ranchvals: {n: 'Ranchera valseada 3/4 (bajo ↓ ↓)', comp: 3, g: [[0,'B',.95],[1,'D',.7],[2,'D',.7]]},
+  bachata:   {n: 'Bachata (bajo y dedos)', comp: 4, sinSug: true, g: [[0,[0],.9],[.5,[3,4,5],.55,6],[1,[3,4,5],.55,6],[1.5,[2],.55],[2,[1],.85],[2.5,[3,4,5],.55,6],[3,[3,4,5],.55,6],[3.5,[2],.55]]},
+  huayno:    {n: 'Huayno 2/4 (↓ ↓↑ ↓ ↑)', comp: 2, g: [[0,'D',.95],[.5,'D',.6],[.75,'U',.55],[1,'D',.85],[1.5,'U',.6]]},
+  bossa:     {n: 'Bossa nova (bajo y dedos)', comp: 4, sinSug: true, g: [[0,'B',.85],[0,[2,3,4],.55],[.75,[2,3,4],.5],[1,'B2',.8],[1.5,[2,3,4],.55],[2,'B',.85],[2.5,[2,3,4],.55],[3,'B2',.8],[3.25,[2,3,4],.5]]},
+  reggaeton: {n: 'Reggaetón (↓ . . ↓ . . ↑ .)', comp: 4, g: [[0,'D',.95],[.75,'D',.7],[1.5,'U',.6],[2,'D',.9],[2.75,'D',.7],[3.5,'U',.6]]},
+  // 🎸 Más rasgueos
+  pop2:      {grupo: '🎸 Más rasgueos', n: 'Pop sincopado (↓ ✕↑ ↑↓↑)', comp: 4, g: [[0,'D',1],[1,'M',.7],[1.5,'U',.6],[2.5,'U',.6],[3,'D',.8],[3.5,'U',.6]]},
+  folk:      {n: 'Folk / country (bajo ↓↑ bajo alterno ↓↑)', comp: 4, g: [[0,'B',.95],[1,'D',.7],[1.5,'U',.5],[2,'B2',.9],[3,'D',.7],[3.5,'U',.5]]},
+  reggae:    {n: 'Reggae (golpe corto en 2 y 4)', comp: 4, g: [[1,'D',.8],[1.2,'M',.6],[3,'D',.8],[3.2,'M',.6]]},
+  ska:       {n: 'Ska (↑ en cada contratiempo)', comp: 4, g: [[.5,'U',.75],[.7,'M',.5],[1.5,'U',.75],[1.7,'M',.5],[2.5,'U',.75],[2.7,'M',.5],[3.5,'U',.75],[3.7,'M',.5]]},
+  shuffle:   {n: 'Blues / shuffle (↓ ↑ con swing)', comp: 4, g: [[0,'D',.95],[2/3,'U',.55],[1,'D',.8],[5/3,'U',.55],[2,'D',.9],[8/3,'U',.55],[3,'D',.8],[11/3,'U',.55]]},
+  seisoch:   {n: 'Balada 6/8 (↓ ↓↑ ↓ ↓↑)', comp: 2, g: [[0,'D',.95],[1/3,'D',.55],[2/3,'U',.55],[1,'D',.85],[4/3,'D',.55],[5/3,'U',.55]]},
+  funk:      {n: 'Funk (semicorcheas con apagados)', comp: 4, sinSug: true, g: [[0,'D',.95],[.25,'U',.45],[.5,'M',.5],[.75,'U',.5],[1,'D',.8],[1.5,'M',.55],[1.75,'U',.5],[2,'D',.9],[2.25,'U',.45],[2.5,'M',.5],[3,'D',.8],[3.5,'M',.55],[3.75,'U',.5]]}
 };
 
 // Una cuerda pulsada (Karplus-Strong mejorado): más brillante, afinada exacto y con su propio color por cuerda
@@ -595,6 +623,7 @@ function Guitarra(ctx){
     const usadas = [0, 1, 2, 3, 4, 5].filter(c => fo.t[c] >= 0);
     const toca = (c, cuando, f) => pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), cuando, f);
     if(dir === 'B'){ toca(usadas[0], t, fuerza); return; }
+    if(dir === 'B2'){ toca(usadas[Math.min(1, usadas.length - 1)], t, fuerza); return; }   // bajo alterno
     if(Array.isArray(dir)){ let k = 0; for(const i of dir){ const c = usadas[Math.min(i, usadas.length - 1)]; if(c != null) toca(c, t + k * (retraso || 0), fuerza * (0.95 + azar() * 0.1)); k++; } return; } // fingerstyle: cuerdas con los dedos
     const barrido = (cuerdas, cuando, paso, f, apagada) => { let dt = 0; for(const c of cuerdas){ pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), cuando + dt, f * (0.9 + azar() * 0.2), apagada); dt += paso; } };
     const agudas = usadas.slice(-4);

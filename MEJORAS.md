@@ -15,6 +15,14 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 ## Hechas (v1.0.2 — 6 dic 2026)
 - [x] Cuadro 🎸 Rasgueo (↓↑ + franja Rasgueo/Arpegio/Punteo) visible siempre bajo el acorde; se reconoce solo al tener los acordes (antes quedaba escondido hasta tocar «Reconocer» abajo). Muestra el avance en %; si falla, tocar el cuadro reintenta.
 
+## Hechas (v1.0.3 — 6 dic 2026)
+- [x] 21 rasgueos nuevos por grupos: 🇪🇨 pasillo (2), sanjuanito, albazo, tonada/pasacalle; 🌎 bolero, cumbia, ranchera 2/4 y valseada, bachata, huayno, bossa nova, reggaetón; 🎸 pop sincopado, folk, reggae, ska, blues shuffle, balada 6/8, funk.
+- [x] ⭐ «Igual que la canción»: toca los ↓↑ exactos reconocidos en la guitarra de cada canción.
+- [x] Golpe nuevo «bajo alterno» (B2) y compases de 2, 3 y 6/8 (tresillos).
+- [x] La sugerencia automática también considera ritmos de 2 tiempos.
+
 ## Pendientes
+- [ ] Probar cada ritmo nuevo con canciones reales y ajustar acentos (sobre todo pasillo, albazo y sanjuanito).
+- [ ] Sugerir solos los ritmos de 3/4 y 6/8 (la sugerencia hoy mide en 4 tiempos).
 - [ ] Quitar del código las partes del reproductor que Acordes no usa (Mixer DJ, Android Auto, carátulas, décadas) para que la app sea más liviana.
 - [ ] Probar en el Redmi Note 11 y anotar aquí lo que falle.
