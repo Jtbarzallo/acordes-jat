@@ -233,7 +233,7 @@ class Separador(private val ctx: Context) {
     fun asegurarModelo(prog: (Double) -> Unit): File = synchronized(Separador::class.java) { bajarModelo(prog, "voz_kim2.onnx", URLS_MODELO, TAM_MODELO, SHA_MODELO) }
     fun asegurarModeloGuitarra(prog: (Double) -> Unit): File = synchronized(Separador::class.java) { bajarModelo(prog, "guitarra_htdemucs6s.onnx", URLS_GUITARRA, TAM_GUITARRA, SHA_GUITARRA) }
 
-    private fun bajarModelo(prog: (Double) -> Unit, nombre: String, URLS: List<String>, TAM: Long, SHA: String): File {
+    fun bajarModelo(prog: (Double) -> Unit, nombre: String, URLS: List<String>, TAM: Long, SHA: String): File {
         val dir = File(ctx.filesDir, "modelos").apply { mkdirs() }
         val f = File(dir, nombre)
         if (f.length() == TAM) return f

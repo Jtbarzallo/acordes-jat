@@ -98,6 +98,11 @@ class MainActivity : Activity() {
                 val f = Notas.archivo(this, ruta.trim('/'))
                 if (f.exists()) WebResourceResponse("application/octet-stream", null, f.inputStream()) else null
             })
+            // 🧠 golpes ↓↑ con IA (Rasgueo.kt)
+            .addPathHandler("/rasgueo/", WebViewAssetLoader.PathHandler { ruta ->
+                val f = Rasgueo.archivo(this, ruta.trim('/'))
+                if (f.exists()) WebResourceResponse("application/octet-stream", null, f.inputStream()) else null
+            })
             .build()
 
         web = WebView(this)
@@ -326,6 +331,13 @@ class MainActivity : Activity() {
         fun notasAnalizar(mid: String, clave: String) {
             val id = mid.toLongOrNull() ?: return
             Notas.analizar(this@MainActivity, id, clave) { json -> main.post { web.evaluateJavascript("window.notasAviso && notasAviso($json)", null) } }
+        }
+
+        /** 🧠 Rasgueo con IA: golpes ↓ ↑ ✕ y acordes (modelo de Klangio). Avisa en window.rasgueoAviso. */
+        @JavascriptInterface
+        fun rasgueoAnalizar(mid: String, clave: String) {
+            val id = mid.toLongOrNull() ?: return
+            Rasgueo.analizar(this@MainActivity, id, clave) { json -> main.post { web.evaluateJavascript("window.rasgueoAviso && rasgueoAviso($json)", null) } }
         }
 
         @JavascriptInterface

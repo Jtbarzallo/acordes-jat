@@ -19,3 +19,9 @@
 - Se agregan 21 ritmos agrupados (Ecuador, Latinos, Más rasgueos) y «⭐ Igual que la canción», que usa los golpes ↓↑ de la técnica en vivo.
 - Los patrones son aproximaciones de enseñanza (la forma más común); cada guitarrista varía.
 - Respaldo: la elección se guarda en los ajustes (acAj.pat), que ya van al respaldo de Descargas/AcordesJAT.
+
+## 6 dic 2026 — 🧠 Rasgueo con IA (v1.0.4)
+- Jorge pidió hacerlo con calma, con bitácora y pruebas duras. Detalle completo y tablas en pruebas_rasgueo/BITACORA_RASGUEO.md.
+- Nuevo Rasgueo.kt + /rasgueo/ en MainActivity + AcordesJAT.golpesIA en acordes.js + uso en la pantalla.
+- Resultado: 93 % de golpes acertados (método anterior 24 %). Mejor con la guitarra separada; con batería o canción completa baja a 46–67 %.
+- Respaldo: los golpes se guardan en la canción (acordes.rasgueoIA) → respaldo de Descargas/AcordesJAT.

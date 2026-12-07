@@ -4611,15 +4611,16 @@ function acProgramar(){
   const pat = AcordesJAT.PATRONES[acAj.pat] || AcordesJAT.PATRONES.balada, golpe = 60 / acBpm(), comp = pat.comp * golpe, cej = acCej(a);
   const G = a.golpes;
   // ⭐ Igual que la canción: los golpes ↓↑ reconocidos en la guitarra, uno por uno
-  const TG = pat.cancion && a.tecnica && a.tecnica.golpes;
+  const TG = pat.cancion && acGolpesTec(a);
   if(TG && TG.length){
-    const tr = a.tecnica.tramos || [];
+    const tr = (a.tecnica && a.tecnica.tramos) || [];
+    const hayRas = tr.some(x => x[2] === 'rasgueo');
     for(let j = Math.max(0, AcordesJAT.cercano(TG.map(x => x[0]), acSchedUlt) - 1); j < TG.length && TG[j][0] <= hasta; j++){
       const [ev, dir] = TG[j];
       if(ev <= acSchedUlt) continue;
-      if(!tr.some(x => x[2] === 'rasgueo' && ev >= x[0] - 0.2 && ev <= x[1] + 0.2)) continue;
+      if(hayRas && !tr.some(x => x[2] === 'rasgueo' && ev >= x[0] - 0.2 && ev <= x[1] + 0.2)) continue;
       const k = acIndice(a, ev + 0.03); if(k < 0 || a.seg[k][1] === 'N') continue;
-      g.rasguear(acNom(a, a.seg[k][1]), dir === 'U' ? 'U' : 'D', acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, dir === 'U' ? 0.65 : 0.9, cej);
+      g.rasguear(acNom(a, a.seg[k][1]), dir === 'U' ? 'U' : dir === 'X' ? 'M' : 'D', acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, dir === 'U' ? 0.65 : 0.9, cej);
     }
     acSchedUlt = hasta; return;
   }
@@ -4680,7 +4681,7 @@ function acPintarRasgueo(){
     ps.append(b);
   }
   const p = $('acPats'); p.innerHTML = '';
-  const hayTec = !!(a && a.tecnica && a.tecnica.golpes && a.tecnica.golpes.length);
+  const hayTec = !!(acGolpesTec(a) || []).length;
   for(const [k, v] of Object.entries(AcordesJAT.PATRONES)){
     if(v.grupo){ const h = document.createElement('div'); h.className = 'grupo'; h.textContent = v.grupo; p.append(h); }
     const b = document.createElement('button');
@@ -4699,12 +4700,12 @@ function acMuestraPatron(){
   const i = Math.max(0, acIndice(a, acTiempo())); let n = a.seg[i] ? a.seg[i][1] : 'N';
   if(n === 'N'){ const x = a.seg.find(z => z[1] !== 'N'); n = x ? x[1] : 'N'; } if(n === 'N') return;
   const g = acGuit(), pat = AcordesJAT.PATRONES[acAj.pat] || AcordesJAT.PATRONES.balada, golpe = 60 / acBpm(), t0 = acCtx.currentTime + 0.05;
-  const TG = pat.cancion && a.tecnica && a.tecnica.golpes;
+  const TG = pat.cancion && acGolpesTec(a);
   if(TG && TG.length){
     const ahora = acTiempo(); let j = TG.findIndex(x => x[0] >= ahora); if(j < 0) j = 0;
     const base = TG[j][0];
     for(const [ev, dir] of TG.slice(j, j + 12)){ if(ev - base > 3) break; const k = acIndice(a, ev + 0.03); const nn = k >= 0 && a.seg[k][1] !== 'N' ? a.seg[k][1] : n;
-      g.rasguear(acNom(a, nn), dir === 'U' ? 'U' : 'D', t0 + (ev - base), dir === 'U' ? 0.65 : 0.9, acCej(a)); }
+      g.rasguear(acNom(a, nn), dir === 'U' ? 'U' : dir === 'X' ? 'M' : 'D', t0 + (ev - base), dir === 'U' ? 0.65 : 0.9, acCej(a)); }
     return;
   }
   for(const [b, dir, f, ret] of pat.g) g.rasguear(acNom(a, n), dir, t0 + b * golpe, f, acCej(a), false, (ret || 0) / 1000);
@@ -5060,7 +5061,7 @@ window.notasAviso = async o => {
   if(!o || o.clave !== acPas.clave) return;
   if(o.p != null && !o.ok && !o.error){ acPas.p = o.p; acPasPintar(); try{ acTecPintar(); }catch(e){} return; }
   acPas.trabajando = false;
-  if(o.error){ acPasPintar(); try{ acTecPintar(); }catch(e){} return toast('⚠ No se pudo reconocer: ' + o.error); }
+  if(o.error){ acPasPintar(); try{ acTecPintar(); }catch(e){} setTimeout(() => { try{ acIAAsegurar(acCanc); }catch(e){} }, 500); return toast('⚠ No se pudo reconocer: ' + o.error); }
   try{
     const buf = await (await fetch('/notas/' + o.clave)).arrayBuffer();
     const nT = new DataView(buf).getInt32(0, true), on = new Uint8Array(buf, 4, nT * 88);
@@ -5074,7 +5075,44 @@ window.notasAviso = async o => {
     toast(lis.length ? `🎼 Encontré ${lis.length} parte${lis.length > 1 ? 's' : ''} nota por nota` : '🎼 No encontré partes nota por nota');
   }catch(e){ toast('⚠ No se pudo leer el resultado'); }
   acPasPintar(); acTecPintar();
+  try{ acIAAsegurar(acCanc); }catch(e){}
 };
+/* ---- 🧠 Rasgueo con IA (modelo de Klangio, ISMIR 2025, Apache-2.0): golpes ↓ ↑ ✕ más exactos ----
+   El celular corre el modelo (Rasgueo.kt) con la guitarra separada si existe; aquí se sacan los golpes (AcordesJAT.golpesIA).
+   Se guardan en la canción (acordes.rasgueoIA) → entran en el respaldo de Descargas/AcordesJAT. */
+var acIA = {clave: '', trabajando: false, etapa: '', p: 0};
+const acIAHecho = new Set();
+function acGolpesTec(a){ return a && a.rasgueoIA && a.rasgueoIA.g && a.rasgueoIA.g.length ? a.rasgueoIA.g : (a && a.tecnica && a.tecnica.golpes) || null; }
+function acIAAsegurar(c){
+  const a = c && c.acordes;
+  if(!APP || !c || !c.mid || !a || !a.seg || acIA.trabajando || acPas.trabajando || acCanc !== c) return;
+  const k = acVozClave(c);
+  const conG = (() => { try{ return AndroidJAT.hayGuitarra(k); }catch(e){ return false; } })();
+  if(a.rasgueoIA && !(a.rasgueoIA.fuente === 'cancion' && conG)) return;     // ya está (o ya se hizo con la guitarra separada)
+  const marca = k + (conG ? 'g' : 'c'); if(acIAHecho.has(marca)) return;
+  acIAHecho.add(marca);
+  acIA = {clave: k, trabajando: true, etapa: 'empezando', p: 0};
+  try{ AndroidJAT.rasgueoAnalizar(String(c.mid), k); }
+  catch(e){ acIA.trabajando = false; }    // versión vieja de la app: se queda con el método anterior
+}
+window.rasgueoAviso = async o => {
+  if(!o || o.clave !== acIA.clave) return;
+  if(!o.ok && !o.error){ acIA.etapa = o.etapa || acIA.etapa; acIA.p = o.p || 0; return; }
+  acIA.trabajando = false;
+  if(o.error){ toast('⚠ Rasgueo con IA: ' + o.error); return; }
+  try{
+    const buf = await (await fetch('/rasgueo/' + o.clave)).arrayBuffer();
+    const c = lista.find(x => acVozClave(x) === o.clave);
+    if(!c || !c.acordes) return;
+    const g = AcordesJAT.golpesIA(buf);
+    c.acordes.rasgueoIA = {v: 1, fuente: o.fuente, g};
+    guardarCancion(c); guardarEstado();
+    const nd = g.filter(x => x[1] === 'D').length, nu = g.filter(x => x[1] === 'U').length;
+    toast(`🧠 Rasgueo con IA listo: ${nd} ↓ y ${nu} ↑` + (o.fuente === 'guitarra' ? ' (guitarra separada)' : ''));
+    if(acCanc === c){ acSchedUlt = null; acTecPintar(); acPintarRasgueo(); }
+  }catch(e){ toast('⚠ No se pudo leer el rasgueo con IA'); }
+};
+
 /* ---- 🎸 Técnica en vivo: rasgueo (↓↑) / arpegio / punteo, con la guitarra separada (Demucs) + notas (Basic Pitch) ---- */
 const TEC = {rasgueo: {c: '#f59e0b', t: '🎸 Rasgueo'}, arpegio: {c: '#60a5fa', t: '🎶 Arpegio'}, punteo: {c: '#c084fc', t: '🎵 Punteo'}};
 function acTecCalcular(c, on, nT, fuente){
@@ -5123,7 +5161,8 @@ $('acTecAhora').onclick = () => {
 function acTecPintar(){
   const caja = $('acTec'), T = acCanc && acCanc.acordes && acCanc.acordes.tecnica;
   if(!caja) return;
-  if(!T){ acTecEspera(); acTecAsegurar(acCanc); return; }
+  if(!T){ acTecEspera(); acTecAsegurar(acCanc); if(!acPas.trabajando && acCanc && acCanc.acordes && acCanc.acordes.pasajes) acIAAsegurar(acCanc); return; }
+  acIAAsegurar(acCanc);
   caja.style.display = '';
   const dur = (audio.duration && isFinite(audio.duration) && acCanc === lista[actual]) ? audio.duration : (T.tramos.length ? T.tramos[T.tramos.length - 1][1] : 1);
   const fr = $('acTecFranja'); fr.innerHTML = '';
@@ -5149,13 +5188,15 @@ function acTecVivo(forzar){
   if(!tr) html = '<span style="color:#64748b">— la guitarra no suena aquí —</span>';
   else if(tr[2] === 'rasgueo'){
     // los últimos golpes y los que vienen: ↓ abajo, ↑ arriba (el que acaba de sonar, en amarillo)
-    const G = T.golpes; let k = 0; while(k < G.length && G[k][0] <= t + 0.05) k++;
+    const G = acGolpesTec(acCanc.acordes) || T.golpes; let k = 0; while(k < G.length && G[k][0] <= t + 0.05) k++;
     const vis = G.slice(Math.max(0, k - 4), k + 4).filter(g => g[0] >= tr[0] - 0.2 && g[0] <= tr[1] + 0.2);
-    const fl = vis.map(g => `<span class="fl${g[0] <= t + 0.05 ? ' ya' : ''}">${g[1] === 'U' ? '↑' : '↓'}</span>`).join('');
-    html = TEC.rasgueo.t + `<small>${fl || ''}</small>`;
+    const fl = vis.map(g => `<span class="fl${g[0] <= t + 0.05 ? ' ya' : ''}">${g[1] === 'U' ? '↑' : g[1] === 'X' ? '✕' : '↓'}</span>`).join('');
+    html = TEC.rasgueo.t + (acCanc.acordes.rasgueoIA ? ' 🧠' : '') + `<small>${fl || ''}</small>`;
   } else html = TEC[tr[2]].t + `<small>${tr[2] === 'arpegio' ? 'nota por nota, del acorde' : 'melodía nota por nota'}</small>`;
   const sig = T.tramos.find(x => x[0] > t + 0.1);
   if(sig && (!tr || sig[0] - t < 6)) html += `<small>Luego: ${TEC[sig[2]].t} en ${Math.max(1, Math.round(sig[0] - t))} s</small>`;
+  if(acIA.trabajando && acIA.clave === acVozClave(acCanc))
+    html += `<small style="color:#60a5fa">🧠 ${acIA.etapa === 'bajando' ? 'Bajando el detector de rasgueo (una sola vez, 28 MB)' : acIA.etapa === 'escuchando' ? 'La IA escucha los golpes ↓↑' : 'Preparando la IA'}… ${Math.round(acIA.p * 100)} %</small>`;
   if(forzar || html !== acTecUlt){ $('acTecAhora').innerHTML = html; acTecUlt = html; }
   const fr = $('acTecFranja'), b = fr.lastElementChild, dur = +fr.dataset.dur || 1;
   if(b && b.tagName === 'B') b.style.left = `calc(${(100 * t / dur).toFixed(2)}% - 2px)`;

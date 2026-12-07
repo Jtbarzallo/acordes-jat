@@ -650,6 +650,37 @@ function Guitarra(ctx){
   return {nota: (midi, t, f, c) => pulsar(c == null ? 5 : c, midi, Math.max(t, ctx.currentTime), (f == null ? 1 : f) * 0.3), rasguear, cuerda, callar, preparar, salida, ctx, sonido, tipo: () => (muestras ? tipo : 'sintetica')};
 }
 
+// ---------- 🧠 Rasgueo con IA (modelo de Klangio, ISMIR 2025, Apache-2.0) ----------
+// El celular corre el modelo y deja un archivo: int32 cuadros + por cuadro (10 ms) 27 bytes 0–255:
+// [↓, ↑, apagado, 24 acordes (12 mayores Do…Si, 12 menores)]. Aquí se sacan los golpes, igual que el código original
+// (umbral 0,3, vecinos monótonos de 2 cuadros, corrimiento fino entre cuadros). Salida: [[t, 'D'|'U'|'X', acorde 0–23], …]
+function golpesIA(buf, umbral){
+  umbral = umbral == null ? 0.3 : umbral;
+  const dv = new DataView(buf), nF = dv.getInt32(0, true), u = new Uint8Array(buf, 4, nF * 27), NB = 2;
+  const v = (n, k) => u[n * 27 + k] / 255;
+  const bin = [new Uint8Array(nF), new Uint8Array(nF), new Uint8Array(nF)], sh = [new Float32Array(nF), new Float32Array(nF), new Float32Array(nF)];
+  for(let k = 0; k < 3; k++){
+    for(let n = NB; n < nF - NB; n++){
+      const x = v(n, k); if(!(x > umbral)) continue;
+      let mono = true;
+      for(let i = 0; i < NB; i++){ if(v(n - i, k) < v(n - i - 1, k)) mono = false; if(v(n + i, k) < v(n + i + 1, k)) mono = false; }
+      if(!mono) continue;
+      bin[k][n] = 1;
+      const a = v(n - 1, k), b = v(n + 1, k);
+      sh[k][n] = a > b ? (b - a) / (x - b) / 2 : (b - a) / (x - a) / 2;
+    }
+  }
+  const res = [], DIR = ['D', 'U', 'X'];
+  for(let i = 0; i < nF; i++) for(let k = 0; k < 3; k++){
+    if(!bin[k][i] || (i > 0 && bin[k][i - 1])) continue;
+    const t = (i + sh[k][i]) / 100, idx = Math.min(nF - 1, Math.round(t * 100));
+    let mj = 0, mv = -1; for(let c = 0; c < 24; c++){ const z = u[idx * 27 + 3 + c]; if(z > mv){ mv = z; mj = c; } }
+    res.push([Math.round(t * 1000) / 1000, DIR[k], mj]);
+  }
+  return res;
+}
+const ACORDES_IA = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].flatMap((n, i, L) => i ? [] : [...L, ...L.map(x => x + 'm')]);
+
 // ---------- 🎼 Arpegios y escalas ----------
 // Entrada: los "ataques" de cada nota que da el modelo Basic Pitch (Spotify), 86 cuadros por segundo × 88 notas (0–255).
 // Salida: pasajes {t0, t1, tipo: 'escala'|'arpegio'|'punteo', nombre, notas: [[t, midi], …]}.
@@ -872,6 +903,6 @@ function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 1
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);

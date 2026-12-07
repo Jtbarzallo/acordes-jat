@@ -21,7 +21,14 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] Golpe nuevo «bajo alterno» (B2) y compases de 2, 3 y 6/8 (tresillos).
 - [x] La sugerencia automática también considera ritmos de 2 tiempos.
 
+## Hechas (v1.0.4 — 6 dic 2026)
+- [x] 🧠 Rasgueo con IA (modelo Klangio, Apache-2.0): golpes ↓ ↑ ✕ cada 10 ms; 93 % de aciertos contra 24 % del método anterior. Ver pruebas_rasgueo/BITACORA_RASGUEO.md.
+- [x] Se baja una sola vez (28 MB) desde la rama `modelos`; usa la guitarra separada si existe; iguala el volumen.
+- [x] Flechas en vivo con 🧠 y «Igual que la canción» usan los golpes de la IA; ✕ = apagado.
+
 ## Pendientes
+- [ ] Medir en el Redmi Note 11 el tiempo del rasgueo con IA y probar con canciones de Jorge.
+- [ ] Usar también los acordes que da la IA (24 mayores/menores) para revisar los acordes detectados.
 - [ ] Probar cada ritmo nuevo con canciones reales y ajustar acentos (sobre todo pasillo, albazo y sanjuanito).
 - [ ] Sugerir solos los ritmos de 3/4 y 6/8 (la sugerencia hoy mide en 4 tiempos).
 - [ ] Quitar del código las partes del reproductor que Acordes no usa (Mixer DJ, Android Auto, carátulas, décadas) para que la app sea más liviana.

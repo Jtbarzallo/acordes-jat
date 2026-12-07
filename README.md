@@ -7,6 +7,7 @@ App Android para tocar guitarra con tus canciones del celular. Salió del Reprod
 - Letra con los acordes encima, estrofa por estrofa.
 - 🎤 Solo voz + guitarra y 🎸 Guitarra original (separación dentro de esta app).
 - 🎼 Arpegios y escalas, y técnica en vivo (rasgueo ↓↑ / arpegio / punteo).
+- 🧠 Rasgueo con IA: reconoce cada golpe ↓ ↑ ✕ de la guitarra (modelo de Klangio, ISMIR 2025, licencia Apache-2.0; se baja una vez, 28 MB).
 - ⬇ Actualizar desde GitHub (menú ⋮).
 - 💾 Respaldo en `Descargas/AcordesJAT` (queda aunque se desinstale la app).
 
