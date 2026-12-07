@@ -54,3 +54,15 @@ Idea: fingerstyle = bajo grave (cuerdas 4-5-6) en los tiempos fuertes + notas ag
 - Landslide — Fleetwood Mac — Travis picking, guitarra y voz.
 - Dust in the Wind — Kansas — Travis picking (ojo: hay dos guitarras grabadas → sirve para probar el caso difícil).
 - Tears in Heaven — Eric Clapton (versión Unplugged) — fingerstyle con otros instrumentos (caso intermedio).
+
+## 8. Etapa 5 (pedida por Jorge): canciones de piano tocadas en guitarra
+- Idea: mano izquierda del piano = pulgar (bajos); mano derecha = índice/medio/anular (melodía) → sale como fingerstyle.
+- Ya existe: acordes del audio (sirven para piano), HT-Demucs de 6 partes (trae la parte de piano), Basic Pitch (notas).
+- A. Separar el piano y reconocer sus notas.
+- B. Reducir: quedarse con el bajo (nota más grave) y la melodía (nota más aguda); quitar relleno; máximo 2–3 notas a la vez.
+- C. Acomodar al mástil: subir/bajar octavas lo que no alcanza (guitarra Mi2–Si5 aprox.); evitar saltos imposibles para la mano izquierda.
+- D. Tono cómodo: probar los 12 tonos y cejillas y elegir el que deja más cuerdas al aire y formas fáciles.
+- E. Mostrar y hacer sonar igual que el fingerstyle (pulgar naranja, dedos azul).
+- Límite: el piano es la parte que peor separa el modelo, sobre todo con orquesta. Mejor piano solo o piano y voz.
+- Canciones de prueba que eligió Jorge: Richard Clayderman (p. ej. Ballade pour Adeline, Mariage d'amour, Lettre à ma mère). Ojo: varias grabaciones traen orquesta → caso difícil, bueno para medir.
+

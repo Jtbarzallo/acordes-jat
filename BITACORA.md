@@ -48,3 +48,6 @@
 - Pruebas duras (pruebas_fingerstyle/prueba_sonar.js): 82/82 notas sin repetir a 100 %, 50 % y 40 % de velocidad y con saltos de reloj; ningún rasgueo dentro del punteo; ninguna nota en partes de rasgueo; transportar +2 con cejilla 2 suena 2 semitonos arriba; 1500 llamadas en 3 ms.
 - Falta escucharlo en el Redmi (volumen de las notas, fuerza 2,2).
 - Respaldo: no hay datos nuevos (las notas ya se guardan con la canción).
+
+## 7 dic 2026 — Idea nueva: piano a guitarra (etapa 5)
+- Jorge pidió poder tocar en guitarra canciones tocadas en piano, para probar con Richard Clayderman. Anotado en MEJORAS.md y en LLUVIA_IDEAS.md §8. Va después del fingerstyle (usa la misma pantalla de pulgar y dedos).

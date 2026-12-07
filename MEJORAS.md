@@ -50,3 +50,4 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] Pensar si la separación a mano (🎤/🎸) también debe usar menos núcleos cuando la app queda cerrada.
 - [ ] 🖐 Fingerstyle: reconocerlo como cuarta técnica, enseñar pulgar (bajo) y dedos (melodía), y practicar por partes. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md.
 - [ ] Escuchar en el Redmi si el volumen de las notas sueltas va parejo con el rasgueo (hoy fuerza 2,2).
+- [ ] 🎹 Etapa 5: tocar en guitarra canciones de piano (separar el piano con HT-Demucs de 6 partes, quedarse con bajo + melodía, acomodar octavas al mástil, sugerir tono/cejilla cómodos, mostrarlo como fingerstyle). Canciones de prueba de Jorge: Richard Clayderman. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md §8.
