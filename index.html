@@ -4576,7 +4576,7 @@ function acElegirCancion(op){
       if(++n > 80) break;
       const b = document.createElement('button'); b.className = 'op';
       b.textContent = (i === mejor ? '⭐ ' : c.acordes ? '🎸 ' : '🎵 ') + titulo(c) + (c.artista ? ' — ' + c.artista : '');
-      if(i === mejor) b.style.cssText = 'font-weight:800;background:#123524';
+      if(i === mejor) b.style.cssText = 'font-weight:800;background:#bbf7d0;color:#052e16';
       b.onclick = () => { cerrarHoja(); op ? op.onElegir(i) : acAbrirCon(i); };
       cont.append(b);
     }
@@ -4630,7 +4630,7 @@ $('acPtMidi').onclick = () => {
   L.slice(0, 60).forEach((m, k) => {
     const b = document.createElement('button'); b.className = 'op';
     b.textContent = (k === 0 && m.s > 0 ? '⭐ ' : '🎹 ') + m.n.replace(/\.(mid|midi|kar|rmi)$/i, '').replace(/_/g, ' ') + (m.c ? '  · ' + m.c : '');
-    if(k === 0 && m.s > 0) b.style.cssText = 'font-weight:800;background:#123524';
+    if(k === 0 && m.s > 0) b.style.cssText = 'font-weight:800;background:#bbf7d0;color:#052e16';
     b.onclick = () => { cerrarHoja(); let r = ''; try{ r = AndroidJAT.midiLeer(m.id); }catch(e){}
       if(!r) return toast('⚠ No pude leer ese MIDI'); const o = JSON.parse(r); acPtAplicar(c, o.n, acB64(o.b)); };
     cont.append(b);

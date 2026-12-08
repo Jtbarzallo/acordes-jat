@@ -111,5 +111,6 @@
 - Jorge: «No reconoce midi». Causas encontradas: (1) Android guarda los .mid como audio, así que salían en la lista de canciones y al tocarlos no sonaban; (2) «Abrir con» los trataba como canción; (3) si la canción no tenía las notas escuchadas, la app rechazaba el MIDI y pedía tocar «Reconocer» y volver a abrirlo.
 - Biblioteca.kt (SIN_VOCES): fuera .mid/.midi/.kar/.rmi de todas las listas de canciones. MainActivity.kt: recibir() reconoce MIDI (tipo o nombre) y lo manda a la página (midiPendiente → revisarMidi); midisBuscar() y midiLeer(id) para la lista de MIDI del celular (Música y Descargas). Manifiesto: application/x-midi y application/midi en «Abrir con».
 - index.html: acPtAplicar (junta partitura/MIDI con una canción); acPtPend espera las notas y se junta solo al terminar (acPtSeguir si estaba escuchando otra); acMidiLlega pregunta la canción con ⭐ sugerida (acPalabras/acParecido, sin palabras de relleno como lyrics, trascrizione, by); botón 🎹 Buscar MIDI en el celular.
+- La sugerencia ⭐ tenía letra oscura sobre verde oscuro (no se leía): ahora fondo verde claro y letra oscura.
 - Pruebas duras: pruebas_partitura/prueba_midi_llega.py (10 ✔), prueba_midi.js, prueba_autopista.py: todo bien.
 - Respaldo: el MIDI juntado se guarda en la canción (partitura) → va en el respaldo de Descargas/AcordesJAT.
