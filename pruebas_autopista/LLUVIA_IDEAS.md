@@ -26,7 +26,7 @@ lenta o sobra; luego pruebas duras; siempre innovar.
 | 10 | Zoom: −/+ (cuántos segundos se ven: 2,5 / 4 / 6) | Más lento = más espacio entre notas | ✅ |
 | 11 | Funciona con todo lo que ya existe: velocidad de práctica, solo bajo/solo melodía (las fichas de la parte que no suena se ven apagadas), repetir 2/4 compases, transportar y cejilla | Nada nuevo que aprender | ✅ |
 | 12 | Tocar la autopista para pausar/seguir | Manos ocupadas con la guitarra: un toque grande | ✅ |
-| 13 | Cuenta regresiva 3-2-1 al dar play practicando | Prepararse | ⏭ |
+| 13 | Cuenta regresiva 3-2-1 al dar play practicando | Prepararse | ✅ (v1.0.14, opcional, apagada por defecto) |
 | 14 | **Modo espera**: la autopista se detiene en cada nota hasta que el micrófono la escucha | Aprender sin presión | ⏭ (ya en Pendientes) |
 | 15 | **Puntaje con micrófono** (acierto / tarde / temprano por nota) y mapa de las partes difíciles | Innovación: saber qué practicar | ⏭ |
 | 16 | Velocidad que sube sola 5 % cada vez que repites el pedazo sin fallar | Práctica progresiva (como los profesores) | ⏭ |

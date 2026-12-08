@@ -237,6 +237,7 @@
   #acAutoBar{display:flex;gap:8px;margin-top:10px;align-items:center}
   #acAutoBar button{font-size:18px;font-weight:800;padding:12px 14px;border-radius:14px;border:2px solid #22d3ee;background:#0b1d22;color:#e8fbff}
   #acAutoBtn{flex:1}
+#acCuentaNum{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;font-weight:900;color:#ffd166;background:rgba(0,0,0,.5);z-index:60;pointer-events:none}
   #acAutoZm{display:none;gap:6px}
   #acordesP.autopista #acAutoZm{display:flex}
   #acAuto{display:none;width:100%;height:280px;margin-top:10px;border-radius:18px;background:#0b1220;touch-action:manipulation}
@@ -782,6 +783,7 @@
     <div id="acEstado"><span id="acEstTx"></span><div class="bar"><i id="acEstBar"></i></div></div>
     <div id="acAutoBar"><button id="acAutoBtn">🛣 Ver como autopista</button><span id="acAutoZm"><button id="acAutoZM" title="Ver menos tiempo (notas más separadas)">🔍+</button><button id="acAutoZP" title="Ver más tiempo">🔍−</button></span></div>
     <canvas id="acAuto" title="Toca para pausar o seguir"></canvas>
+    <div id="acCuentaNum"></div>
     <div id="acGrande">
       <div id="acAhora"></div>
       <div id="acDesp"><div class="et">SIGUE</div><div id="acSig"></div><div id="acFalta"></div><div id="acCuenta"><i></i></div></div>
@@ -843,6 +845,7 @@
       <div id="acPartes"><button data-p="bajo">👍 Solo el bajo</button><button data-p="melodia">🎵 Solo la melodía</button><button data-p="dos">🖐 Las dos</button></div>
       <div id="acRepFila"><button class="grande" id="acRep2">🔁 Repetir 2 compases</button><button class="grande" id="acRep4">🔁 Repetir 4 compases</button></div>
       <div class="acToque" id="acRepTxt" style="font-size:16px;color:#ffd166"></div>
+      <button class="grande" id="acCuentaBtn">⏱ Cuenta 3-2-1 al practicar: No</button>
       <button class="grande" id="acMastilBtn">🖐 Toca tú (mástil en la pantalla)</button>
       <button class="grande" id="acLetBtn">🎤 Letra con acordes: Sí</button>
       <div class="acToque">👆 Toca cualquier dibujo de acorde para escuchar cómo suena</div>
@@ -4668,7 +4671,7 @@ function acCorregir(i){
 
 /* ---- 🎸 Guitarra que suena: tocar un dibujo, rasgueo con la canción y práctica ---- */
 let acG = null, acCtx = null, acPr = null, acSchedUlt = null, acSchedTimer = 0;
-var acAj = {pat: 'balada', vol: 40, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100, vozWifi: false, son: 'acero', modoG: '', volGt: 100, partes: 'dos'};
+var acAj = {pat: 'balada', vol: 40, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100, vozWifi: false, son: 'acero', modoG: '', volGt: 100, partes: 'dos', cuenta: false};
 try{ Object.assign(acAj, JSON.parse(localStorage.getItem('reproductorJAT_acAj') || '{}')); }catch(e){}
 // Balance (5 dic 2026): el rasgueo quedaba muy por encima de la canción. Se baja una sola vez.
 try{ if(localStorage.getItem('reproductorJAT_acAj_v') !== '2'){ acAj.vol = Math.min(acAj.vol, 40); localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acAj_v', '2'); } }catch(e){}
@@ -4846,7 +4849,18 @@ $('acConCancion').onclick = () => {
   if(acAj.con){ acGuit(); acBpmMedir(); }
   acPintarRasgueo(); toast(acAj.con ? '🎸 La guitarra rasguea junto con la canción' : 'Rasgueo apagado');
 };
-$('acPractica').onclick = () => { if(acPr) acPrSalir(); else { acBpmMedir(); acPrEntrar(); } };
+$('acPractica').onclick = () => { if(acPr) acPrSalir(); else { acBpmMedir(); acPrEntrar(); if(acAj.cuenta && acPr){ acPrPausar(); acContar(acPrSeguir); } } };
+// ⏱ Cuenta regresiva 3-2-1 antes de sonar al practicar (pruebas_autopista/LLUVIA_IDEAS.md, idea 13)
+var acCuentaEn = false;
+function acContar(fn){
+  if(acCuentaEn) return;
+  acCuentaEn = true; const el = $('acCuentaNum'); let n = 3; el.style.display = 'flex';
+  const paso = () => { if(n > 0){ el.textContent = n; n--; setTimeout(paso, 1000); } else { el.style.display = 'none'; acCuentaEn = false; fn(); } };
+  paso();
+}
+function acCuentaPintar(){ const b = $('acCuentaBtn'); if(!b) return; b.textContent = '⏱ Cuenta 3-2-1 al practicar: ' + (acAj.cuenta ? 'Sí' : 'No'); b.classList.toggle('on', !!acAj.cuenta); }
+$('acCuentaBtn').onclick = () => { acAj.cuenta = !acAj.cuenta; acGuardarAj(); acCuentaPintar(); toast(acAj.cuenta ? '⏱ Al practicar, cuenta 3-2-1 antes de sonar' : '⏱ Sin cuenta regresiva'); };
+acCuentaPintar();
 $('acVoM').onclick = () => { acAj.vol = Math.max(10, acAj.vol - 10); acGuardarAj(); acPintarRasgueo(); acSonar($('acAhora').dataset.n); };
 $('acVoP').onclick = () => { acAj.vol = Math.min(150, acAj.vol + 10); acGuardarAj(); acPintarRasgueo(); acSonar($('acAhora').dataset.n); };
 const acVel = d => { const t = acTiempo(); acAj.vel = Math.max(40, Math.min(100, acAj.vel + d)); acGuardarAj(); if(acPr){ acPr.t0 = t; acPr.c0 = acCtx.currentTime; acPr.vel = acAj.vel / 100; acSchedUlt = null; } acPintarRasgueo(); };
@@ -5894,7 +5908,7 @@ $('acCerrar').onclick = () => { if(SOLO_ACORDES) acElegirCancion(); else cerrarA
 if(SOLO_ACORDES) $('acCerrar').style.display = 'none';
 $('acCambiar').onclick = acElegirCancion;
 $('acPlay').onclick = () => {
-  if(acPr){ acPr.pausa ? acPrSeguir() : acPrPausar(); return; }
+  if(acPr){ if(acPr.pausa && acAj.cuenta) return acContar(acPrSeguir); acPr.pausa ? acPrSeguir() : acPrPausar(); return; }
   if(acCanc && acCanc !== lista[actual]){ const i = lista.indexOf(acCanc); if(i >= 0) return cargar(i); }
   acGuit(); play();
 };

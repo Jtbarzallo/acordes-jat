@@ -81,6 +81,7 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] 🎹 Etapa 5: tocar en guitarra canciones de piano (separar el piano con HT-Demucs de 6 partes, quedarse con bajo + melodía, acomodar octavas al mástil, sugerir tono/cejilla cómodos, mostrarlo como fingerstyle). Canciones de prueba de Jorge: Richard Clayderman. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md §8.
 - [ ] 📄 Partituras: Flat cobra (Flat Power) por exportar MusicXML; MuseScore gratis solo dominio público y «Original». Probar con la grabación real de Jorge.
 - [ ] 🎹 MIDI: dejar escoger a mano la pista si el MIDI trae varias guitarras (hoy junta todas las de guitarra).
-- [ ] 🛣 Autopista, siguientes: cuenta regresiva 3-2-1; modo espera con micrófono; puntaje por nota con micrófono y mapa de partes difíciles; velocidad que sube sola al repetir sin fallar; rasgueos (↓↑) en la autopista; modo zurdo. Ver pruebas_autopista/LLUVIA_IDEAS.md.
+- [x] ⏱ Cuenta regresiva 3-2-1 al practicar (botón en «Escuchar la guitarra», apagada por defecto). Prueba: pruebas_autopista/prueba_cuenta.py (11 ✔).
+- [ ] 🛣 Autopista, siguientes: modo espera con micrófono; puntaje por nota con micrófono y mapa de partes difíciles; velocidad que sube sola al repetir sin fallar; rasgueos (↓↑) en la autopista; modo zurdo. Ver pruebas_autopista/LLUVIA_IDEAS.md.
 - [ ] 🛣 Probar la autopista en el Redmi Note 11 (fluidez y que la ficha cruce la línea cuando se oye la nota).
 - [ ] 📄 Partituras con repeticiones (barras de repetición, D.C., al Coda): hoy se leen de corrido, sin repetir.

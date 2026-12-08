@@ -114,3 +114,9 @@
 - La sugerencia ⭐ tenía letra oscura sobre verde oscuro (no se leía): ahora fondo verde claro y letra oscura.
 - Pruebas duras: pruebas_partitura/prueba_midi_llega.py (10 ✔), prueba_midi.js, prueba_autopista.py: todo bien.
 - Respaldo: el MIDI juntado se guarda en la canción (partitura) → va en el respaldo de Descargas/AcordesJAT.
+
+## 7 dic 2026 — Cuenta regresiva 3-2-1 al practicar (v1.0.14)
+- Idea 13 de pruebas_autopista/LLUVIA_IDEAS.md. Al dar play practicando (o al empezar la práctica), aparece 3-2-1 en pantalla grande y luego suena. Apagada por defecto; botón «⏱ Cuenta 3-2-1 al practicar» en «Escuchar la guitarra».
+- index.html: acContar(fn) (3 s, ignora toques repetidos durante la cuenta), acCuentaPintar, acAj.cuenta (se guarda con los ajustes y su respaldo), #acCuentaNum. Si se sale de la práctica durante la cuenta, no suena nada (acPrSeguir revisa que la práctica siga activa).
+- Pruebas duras: pruebas_autopista/prueba_cuenta.py (11 ✔): secuencia 3-2-1 y se oculta, la acción a los 3,0 s, doble toque = una sola vez, el botón enciende/apaga y se guarda, sin errores de página a 393 px.
+- Pendiente (lluvia de ideas, ⏭): modo espera con micrófono. Requiere detector de la nota esperada y permiso de micrófono en Android; se hará con su propia lluvia de ideas y pruebas.
