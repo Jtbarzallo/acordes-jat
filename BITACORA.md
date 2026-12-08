@@ -95,3 +95,7 @@
 - Pruebas duras: prueba_midi.js (12 ✔: running status, fuerza 0, 96 y 480 ticks, RIFF, sin guitarra → piano, pistas repetidas, PDF, solo batería, archivo cortado); con el MIDI de Jorge: 884 notas de la guitarra nylon, tempo 86. prueba_midi_alinear.js con 4 grabaciones sintéticas (70–92 bpm, rubato hasta 25 %, intro 0,5–5 s, 5–15 % de notas sin tocar, ruido): coincidencia 75–88 %, error mediano 7–9 ms, 91–100 % a tiempo. Pantalla a 393 px: sin errores.
 - El MIDI no se sube al repositorio (derechos de autor).
 - Respaldo: la partitura del MIDI se guarda con los acordes de la canción (va en el respaldo 💾 de Descargas/AcordesJAT).
+
+## 7 dic 2026 — Idea: tablatura que corre («autopista»)
+- Jorge mandó una captura de una app de guitarra con las cuerdas acostadas, fichas de colores con el traste que se acercan a una línea y una bolita que salta marcando el tiempo; dijo que es la mejor manera de aprender. Anotado en MEJORAS.md; falta lluvia de ideas y su visto bueno antes de implementar.
+- v1.0.11 (MIDI) compilada sin errores en GitHub Actions.
