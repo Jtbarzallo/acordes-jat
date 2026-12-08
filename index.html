@@ -234,6 +234,14 @@
   #acEstado .bar{height:10px;background:#232631;border-radius:6px;margin-top:8px;overflow:hidden}
   #acEstado .bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .3s}
   #acGrande{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+  #acAutoBar{display:flex;gap:8px;margin-top:10px;align-items:center}
+  #acAutoBar button{font-size:18px;font-weight:800;padding:12px 14px;border-radius:14px;border:2px solid #22d3ee;background:#0b1d22;color:#e8fbff}
+  #acAutoBtn{flex:1}
+  #acAutoZm{display:none;gap:6px}
+  #acordesP.autopista #acAutoZm{display:flex}
+  #acAuto{display:none;width:100%;height:280px;margin-top:10px;border-radius:18px;background:#0b1220;touch-action:manipulation}
+  #acordesP.autopista #acAuto{display:block}
+  #acordesP.autopista #acGrande{display:none}
   #acAhora{flex:1.6;background:#fff;color:#111;border-radius:20px;padding:8px 4px 2px;text-align:center;min-height:120px}
   #acAhora svg{width:100%;height:auto;display:block}
   #acNotaTx{font-size:21px;font-weight:800;color:#111;line-height:1.25;padding:2px 4px 0;min-height:0}
@@ -247,7 +255,7 @@
   #acSig svg{width:100%;height:auto;display:block}
   #acFalta{font-size:26px;font-weight:800;color:#ffd166;margin-top:6px}
   #acCuenta{height:12px;background:#232631;border-radius:7px;overflow:hidden;margin-top:6px}
-  #acCuenta i{display:block;height:100%;background:#ffd166;width:0}
+  #acCuenta i{display:block;height:100%;background:#ffd166;width:100%;transform:scaleX(0);transform-origin:left;will-change:transform}
   #acBarra{margin-top:12px;accent-color:#22c55e}
   #acTiempos{display:flex;justify-content:space-between;color:#aab0bd;font-size:16px}
   .acCtrl{display:flex;justify-content:center;gap:16px;align-items:center;margin:6px 0 4px}
@@ -772,6 +780,8 @@
     <div id="acArt"></div>
     <div id="acInfo"></div>
     <div id="acEstado"><span id="acEstTx"></span><div class="bar"><i id="acEstBar"></i></div></div>
+    <div id="acAutoBar"><button id="acAutoBtn">🛣 Ver como autopista</button><span id="acAutoZm"><button id="acAutoZM" title="Ver menos tiempo (notas más separadas)">🔍+</button><button id="acAutoZP" title="Ver más tiempo">🔍−</button></span></div>
+    <canvas id="acAuto" title="Toca para pausar o seguir"></canvas>
     <div id="acGrande">
       <div id="acAhora"></div>
       <div id="acDesp"><div class="et">SIGUE</div><div id="acSig"></div><div id="acFalta"></div><div id="acCuenta"><i></i></div></div>
@@ -4375,15 +4385,20 @@ function acPintarTodo(){
 }
 function mmss(t){ t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
 function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+var acTickV = {};
 function acTick(forzar){
+  if(forzar) acTickV = {};
   if(!$('acordesP').classList.contains('ver')) return;
   const c = lista[actual];
   if(c && c !== acCanc) acPreparar(c);
   const sonando = acPr ? !acPr.pausa : !audio.paused;
   if(acPlayIco !== sonando){ acPlayIco = sonando; $('acPlay').innerHTML = ico(sonando ? 'pause' : 'play'); }
   const t = acTiempo(), dur = audio.duration || (acCanc && acCanc.acordes ? acCanc.acordes.dur : 0) || 0;
-  if(!acArrastra){ $('acBarra').max = dur; $('acBarra').value = t; }
-  $('acTA').textContent = mmss(t); $('acTT').textContent = mmss(dur);
+  // ⚡ solo se escribe lo que cambió: escribir 60 veces por segundo obligaba a repintar toda la pantalla (medido: 4-5× más trabajo)
+  const V = acTickV;
+  if(!acArrastra){ if(V.dur !== dur){ V.dur = dur; $('acBarra').max = dur; } const q = Math.round(t * 4) / 4; if(V.barra !== q){ V.barra = q; $('acBarra').value = t; } }
+  const ta = mmss(t), tt = mmss(dur);
+  if(V.ta !== ta){ V.ta = ta; $('acTA').textContent = ta; } if(V.tt !== tt){ V.tt = tt; $('acTT').textContent = tt; }
   const a = acCanc && acCanc === c && acCanc.acordes;
   if(a && a.seg){
     const i = acIndice(a, t);
@@ -4404,9 +4419,11 @@ function acTick(forzar){
     }
     if(j < a.seg.length){
       const ini = i >= 0 ? a.seg[i][0] : 0, fin = a.seg[j][0], falta = Math.max(0, fin - t);
-      $('acFalta').textContent = falta < 10 ? falta.toFixed(1) + ' s' : Math.round(falta) + ' s';
-      $('acCuenta').firstChild.style.width = Math.min(100, 100 * (t - ini) / Math.max(0.1, fin - ini)) + '%';
-    } else { $('acFalta').textContent = ''; $('acCuenta').firstChild.style.width = '0'; }
+      const fx = falta < 10 ? falta.toFixed(1) + ' s' : Math.round(falta) + ' s';
+      if(V.falta !== fx){ V.falta = fx; $('acFalta').textContent = fx; }
+      const w = Math.round(Math.min(100, 100 * (t - ini) / Math.max(0.1, fin - ini)));
+      if(V.cuenta !== w){ V.cuenta = w; $('acCuenta').firstChild.style.transform = `scaleX(${w / 100})`; }
+    } else { if(V.falta !== ''){ V.falta = ''; $('acFalta').textContent = ''; } if(V.cuenta !== 0){ V.cuenta = 0; $('acCuenta').firstChild.style.transform = 'scaleX(0)'; } }
   }
 }
 // 🔁 Repetir un pedazo: al llegar al final vuelve al inicio (con la canción o practicando)
@@ -4429,8 +4446,9 @@ function acRepPintar(){
     b.textContent = on ? '⏹ Dejar de repetir' : `🔁 Repetir ${n} compases`; b.classList.toggle('on', on); }
   const tx = $('acRepTxt'); if(tx) tx.textContent = acRep ? `🔁 Repitiendo ${acMinSeg(acRep[0])} → ${acMinSeg(acRep[1])}. Toca «Dejar de repetir» para seguir la canción.` : '';
   const pa = $('acPartes'); if(pa) for(const b of pa.querySelectorAll('button')) b.classList.toggle('on', b.dataset.p === (acAj.partes || 'dos'));
+  try{ acAuto.forzar = true; }catch(e){}
 }
-function acBucle(){ acRepVigilar(); acTick(false); try{ acNotaVivo(); }catch(e){} acLetraMarcar(); mPintar(); acVolumenCancion(true); acRAF = requestAnimationFrame(acBucle); }
+function acBucle(){ acRepVigilar(); acTick(false); try{ if(acAj.auto) acAutoPintar(); else acNotaVivo(); }catch(e){} acLetraMarcar(); mPintar(); acVolumenCancion(true); acRAF = requestAnimationFrame(acBucle); }
 async function acPreparar(c){
   if(acPr) acPrSalir(); acSchedUlt = null; acMast.fijo = null; acMast.ult = undefined;
   acCanc = c; acIdx = -2; acCorr = false; acRep = null; try{ acRepPintar(); }catch(e){} try{ acPtPintar(); }catch(e){}
@@ -5294,8 +5312,8 @@ function acNotaVivo(){
   if(a && svg && dib && a.tecnica && a.pasajes){
     const t = acTiempo(), TR = acTramos(a), tr = TR.find(x => t >= x[0] - 0.15 && t < x[1]);
     if(tr && (tr[2] === 'arpegio' || tr[2] === 'punteo' || tr[2] === 'fingerstyle' || tr[2] === 'partitura')){
-      const L = acNotasLista(a); let k = -1;
-      for(let i = 0; i < L.length && L[i][0] <= t + 0.03; i++) k = i;
+      const L = acNotasLista(a); let lo = 0, hi = L.length;
+      while(lo < hi){ const md = (lo + hi) >> 1; if(L[md][0] <= t + 0.03) lo = md + 1; else hi = md; } const k = lo - 1;
       const cur = k >= 0 && t - L[k][0] < 1.0 && L[k][0] >= tr[0] - 0.2 ? L[k] : null;
       const sig = L[k + 1] && L[k + 1][0] - t < 1.5 && L[k + 1][0] <= tr[1] + 0.2 ? L[k + 1] : null;
       const cej = acCej(a), tp = a.tr || 0, arp = tr[2] === 'arpegio';
@@ -5411,6 +5429,139 @@ $('acTecFranja').onclick = ev => {
   acIr(Math.max(0, Math.min(dur, (ev.clientX - r.left) / r.width * dur)));
 };
 var acTecUlt = '';
+/* ---- 🛣 Autopista: tablatura que corre (dic 2026) ----
+   Las 6 cuerdas acostadas (la 6.ª abajo); cada nota llega como ficha con el traste hacia la línea; una bolita salta de nota en nota.
+   Un solo <canvas>; cuerda/traste se calculan una vez por canción/transporte/cejilla; cada cuadro solo dibuja la ventana visible.
+   Ideas y mediciones: pruebas_autopista/LLUVIA_IDEAS.md */
+const AUTO_COL = tr => tr === 0 ? '#6b7280' : tr <= 2 ? '#ef4444' : tr <= 4 ? '#f97316' : tr <= 6 ? '#eab308' : tr <= 8 ? '#22c55e' : tr <= 10 ? '#0ea5e9' : '#a855f7';
+var acAuto = {clave: null, N: [], A: [], w: 0, h: 0, dpr: 1, tUlt: null, forzar: true};
+function acAutoNotas(a){
+  // [t, duración, cuerda (0 = 6.ª), traste, bajo?] ordenadas por tiempo; A = momentos de ataque distintos [t, cuerda]
+  const L = acNotasLista(a), cej = acCej(a), tp = a.tr || 0, clave = cej + '|' + tp + '|' + L.length;
+  if(acAuto.clave === clave && acAuto.L === L && acAuto.seg === a.seg) return acAuto;
+  const N = [];
+  for(const n of L){
+    let l = null;
+    if(n[2] != null) l = {c: n[2], traste: n[3]};
+    else { const k = acIndice(a, n[0] + 0.03), dib = k >= 0 && a.seg[k][1] !== 'N' ? acNom(a, a.seg[k][1]) : null; l = AcordesJAT.lugarNota(n[1], dib, cej, tp); }
+    if(!l) continue;
+    N.push([n[0], n[4] || 0, l.c, l.traste, AcordesJAT.parteDeNota(l, n[1]) === 'bajo']);
+  }
+  N.sort((x, y) => x[0] - y[0] || x[2] - y[2]);
+  const A = []; for(const n of N){ const u = A[A.length - 1]; if(u && n[0] - u[0] < 0.04){ if(n[2] > u[1]) u[1] = n[2]; } else A.push([n[0], n[2]]); }   // la bolita cae en la cuerda más aguda
+  // siguiente nota en la misma cuerda (para que las fichas no se monten) y separación típica entre notas (para el zoom automático)
+  const sigC = new Array(6).fill(Infinity); for(let i = N.length - 1; i >= 0; i--){ N[i][5] = sigC[N[i][2]]; sigC[N[i][2]] = N[i][0]; }
+  const gaps = []; for(let i = 1; i < A.length; i++) gaps.push(A[i][0] - A[i - 1][0]); gaps.sort((x, y) => x - y);
+  const gap = gaps.length ? gaps[Math.floor(gaps.length * 0.2)] : 0.5;   // las notas rápidas (percentil 20) deciden
+  Object.assign(acAuto, {clave, L, seg: a.seg, N, A, gap, forzar: true});
+  return acAuto;
+}
+function acAutoBuscar(L, t){ let lo = 0, hi = L.length; while(lo < hi){ const m = (lo + hi) >> 1; if((L[m][0] !== undefined ? L[m][0] : L[m]) < t) lo = m + 1; else hi = m; } return lo; }
+// ⚡ dibujo rápido: el fondo (cuerdas, línea) se dibuja una vez y se copia; cada ficha es una figurita ya dibujada (traste + color);
+// sin sombras (en el celular son lo más caro); los puntos y las líneas del pulso van en un solo trazo
+function acAutoFondo(w, h, dpr, y0, y1, Y, hitX){
+  const k = [w, h, dpr].join('|'); if(acAuto.fondoK === k) return acAuto.fondo;
+  const c = document.createElement('canvas'); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const fo = g.createLinearGradient(0, 0, 0, h); fo.addColorStop(0, '#0f2a24'); fo.addColorStop(0.3, '#0b1220'); fo.addColorStop(1, '#0b1220');
+  g.fillStyle = fo; g.fillRect(0, 0, w, h);
+  for(let q = 0; q < 6; q++){ g.strokeStyle = q <= 2 ? '#c9a46a' : '#d9dde5'; g.lineWidth = 3.4 - q * 0.45; g.beginPath(); g.moveTo(0, Y(q)); g.lineTo(w, Y(q)); g.stroke(); }
+  g.font = '800 13px system-ui'; g.fillStyle = '#7b8494'; for(let q = 0; q < 6; q++) g.fillText(String(6 - q), 4, Y(q) - 5);
+  g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(hitX - 2, y0 - 22, 4, y1 - y0 + 44);
+  acAuto.fondoK = k; acAuto.fondo = c; acAuto.fichas = {}; return c;
+}
+function acAutoFicha(tr, bajo, dpr){
+  const k = tr + (bajo ? 'b' : 'm'), F = acAuto.fichas || (acAuto.fichas = {}); if(F[k]) return F[k];
+  const W = 40, H = 34, c = document.createElement('canvas'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = AUTO_COL(tr); g.beginPath(); g.roundRect(2, 2, W - 4, H - 4, 15); g.fill();
+  g.lineWidth = 3.5; g.strokeStyle = bajo ? '#fb923c' : '#60a5fa'; g.stroke();
+  g.font = '900 22px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,0.55)'; g.strokeText(String(tr), W / 2, H / 2 + 1); g.fillStyle = '#fff'; g.fillText(String(tr), W / 2, H / 2 + 1);
+  return F[k] = c;
+}
+function acAutoPintar(){
+  if(!acAj.auto || !$('acordesP').classList.contains('ver')) return;
+  const cv = $('acAuto'), a = acCanc && acCanc.acordes;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = acAuto.wCss || cv.clientWidth, h = 280;
+  if(!w) return;
+  if(acAuto.w !== w || acAuto.dpr !== dpr){ acAuto.w = w; acAuto.dpr = dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); acAuto.forzar = true; }
+  // lo que se ve va con lo que se oye: se resta el atraso de salida del sonido (parlante/Bluetooth) que corresponde
+  const cxS = acPr ? acCtx : (typeof ctxA !== 'undefined' ? ctxA : null), lat = cxS ? Math.min(0.3, (cxS.baseLatency || 0) + (cxS.outputLatency || 0)) : 0;
+  const t = Math.max(0, acTiempo() - lat * (acPr ? acPr.vel : 1));
+  const firma = t + '|' + (a ? [a.seg && a.seg.length, a.tr, a.cej, acAj.partes, acAj.autoZoom, a.partitura ? 1 : 0, acNotasLista(a).length].join(',') : '');
+  if(!acAuto.forzar && acAuto.tUlt === firma) return;   // quieta y sin cambios: no se vuelve a dibujar
+  acAuto.forzar = false; acAuto.tUlt = firma;
+  const g = cv.getContext('2d', {alpha: false}); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const y0 = 92, y1 = h - 26, Y = c => y1 - c * (y1 - y0) / 5, hitX = Math.round(w * 0.22);
+  g.drawImage(acAutoFondo(w, h, dpr, y0, y1, Y, hitX), 0, 0, w, h);
+  if(!a || !a.seg){ g.fillStyle = '#aab0bd'; g.font = '700 18px system-ui'; g.textAlign = 'center'; g.fillText('Elige una canción', w / 2, 60); return; }
+  const M = acNotasLista(a).length ? acAutoNotas(a) : null, verAuto = M ? Math.max(2.5, Math.min(8, (w - hitX) * M.gap / 46)) : 4;
+  const ver = acAj.autoZoom || verAuto; acAuto.ver = ver;
+  const pps = (w - hitX) / ver, X = tt => hitX + (tt - t) * pps, desde = t - hitX / pps - 0.5, hasta = t + ver + 0.2;
+  // golpes (líneas del pulso), un solo trazo
+  const G = a.golpes;
+  if(G && G.length){ const aj = (a.ajg || 0) / 1000; g.beginPath();
+    for(let i = acAutoBuscar(G, desde - aj); i < G.length && G[i] + aj <= hasta; i++){ const x = X(G[i] + aj); g.moveTo(x, y0 - 14); g.lineTo(x, y1 + 14); }
+    g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 2; g.stroke(); }
+  // acordes arriba, en su momento
+  g.textAlign = 'left'; g.font = '800 22px system-ui';
+  const kAhora = acIndice(a, t);
+  for(let k = Math.max(0, acIndice(a, desde)); k < a.seg.length && a.seg[k][0] <= hasta; k++){
+    const nm = a.seg[k][1]; if(nm === 'N' || (k > 0 && a.seg[k - 1][1] === nm && k !== kAhora)) continue; const x = Math.max(X(a.seg[k][0]), k === kAhora ? 4 : -999);
+    g.fillStyle = 'rgba(255,209,102,0.35)'; g.fillRect(X(a.seg[k][0]), 6, 2, 26);
+    g.fillStyle = k === kAhora ? '#ffd166' : '#e8eaf0'; g.fillText(acNom(a, nm), x + 4, 26);
+  }
+  if(!M || !M.N.length){
+    g.fillStyle = '#aab0bd'; g.font = '700 17px system-ui'; g.textAlign = 'center';
+    g.fillText('Sin notas sueltas todavía: toca «🔍 Reconocer arpegios', w / 2, (y0 + y1) / 2 - 10);
+    g.fillText('y escalas» o abre una partitura / MIDI', w / 2, (y0 + y1) / 2 + 14); return;
+  }
+  const N = M.N, A = M.A, partes = acAj.partes || 'dos';
+  // camino de la bolita (puntos) hacia las notas que vienen, un solo trazo
+  const ia = acAutoBuscar(A, t + 0.0001);
+  g.beginPath();
+  for(let k = Math.max(0, ia - 1); k < A.length - 1 && A[k][0] <= hasta; k++){
+    const xa = X(A[k][0]), xb = X(A[k + 1][0]), ya = Y(A[k][1]) - 18, yb = Y(A[k + 1][1]) - 18, alto = Math.min(60, 18 + (xb - xa) * 0.35);
+    const pasos = Math.max(3, Math.min(14, (xb - xa) / 9 | 0));
+    for(let s2 = 1; s2 < pasos; s2++){ const u = s2 / pasos, x = xa + (xb - xa) * u; if(x < hitX) continue; const y = ya + (yb - ya) * u - Math.sin(Math.PI * u) * alto; g.moveTo(x + 2.2, y); g.arc(x, y, 2.2, 0, 6.2832); }
+  }
+  g.fillStyle = 'rgba(255,255,255,0.75)'; g.fill();
+  // fichas: cola (cuánto dura) + figurita con el traste
+  const i0 = acAutoBuscar(N, desde - 4);
+  for(let i = i0; i < N.length && N[i][0] <= hasta; i++){
+    const [tn, d, c, tr, bajo, tSig] = N[i], x = X(tn), largo = Math.max(30, Math.min(Math.max(38, d * pps), (tSig - tn) * pps - 4, ver * pps));
+    if(x + largo < 0) continue;
+    const callada = !(partes === 'dos' || (partes === 'bajo') === bajo), suena = t >= tn - 0.02 && t < tn + Math.max(0.18, d), paso = tn + Math.max(0.18, d) <= t;
+    g.globalAlpha = callada ? 0.22 : paso ? 0.35 : 1;
+    const y = Y(c), col = AUTO_COL(tr);
+    if(suena && !callada){ g.fillStyle = col; g.globalAlpha = 0.35; g.beginPath(); g.roundRect(x - 27, y - 24, largo + 16, 48, 24); g.fill(); g.globalAlpha = 1; }   // brillo
+    if(largo > 40){ g.fillStyle = col; g.beginPath(); g.roundRect(x, y - 11, largo - 20, 22, 11); g.fill(); }
+    g.drawImage(acAutoFicha(tr, bajo, dpr), x - 20, y - 17, 40, 34);
+    g.globalAlpha = 1;
+    if(suena && !callada){ const u = Math.min(1, (t - tn) / 0.45); g.strokeStyle = `rgba(255,255,255,${0.6 * (1 - u)})`; g.lineWidth = 3; g.beginPath(); g.arc(hitX, y, 20 + u * 34, 0, 6.2832); g.stroke(); }
+  }
+  // bolita: salta de la nota anterior a la siguiente, sobre la línea
+  const prev = A[ia - 1], sig = A[ia];
+  let by;
+  if(prev && sig){ const u = Math.max(0, Math.min(1, (t - prev[0]) / Math.max(0.05, sig[0] - prev[0]))), alto = Math.min(60, 18 + (sig[0] - prev[0]) * pps * 0.35);
+    by = Y(prev[1]) - 18 + (Y(sig[1]) - Y(prev[1])) * u - Math.sin(Math.PI * u) * alto; }
+  else by = (sig ? Y(sig[1]) : prev ? Y(prev[1]) : y0) - 18;
+  g.fillStyle = 'rgba(34,197,94,0.3)'; g.beginPath(); g.arc(hitX, by, 17, 0, 6.2832); g.fill();
+  g.fillStyle = '#22c55e'; g.beginPath(); g.arc(hitX, by, 11, 0, 6.2832); g.fill();
+}
+function acAutoAplicar(){
+  const on = !!acAj.auto; $('acordesP').classList.toggle('autopista', on);
+  $('acAutoBtn').textContent = on ? '🎸 Ver el dibujo del acorde' : '🛣 Ver como autopista';
+  acAuto.forzar = true; acAuto.wCss = 0;
+  if(on) requestAnimationFrame(() => { acAuto.wCss = $('acAuto').clientWidth; acAuto.forzar = true; acAutoPintar(); });
+}
+$('acAutoBtn').onclick = () => { acAj.auto = !acAj.auto; acGuardarAj(); acAutoAplicar(); toast(acAj.auto ? '🛣 Autopista: las notas vienen hacia la línea; tócala para pausar' : '🎸 Dibujo del acorde'); };
+$('acAutoZM').onclick = () => { acAj.autoZoom = Math.max(2, Math.round((acAuto.ver || 4) - 1)); acGuardarAj(); acAuto.forzar = true; toast(`🔍 Se ven ${acAj.autoZoom} s`); };
+$('acAutoZP').onclick = () => { acAj.autoZoom = Math.min(10, Math.round((acAuto.ver || 4) + 1)); acGuardarAj(); acAuto.forzar = true; toast(`🔍 Se ven ${acAj.autoZoom} s`); };
+$('acAuto').onclick = () => $('acPlay').click();
+try{ new ResizeObserver(() => { acAuto.wCss = $('acAuto').clientWidth; acAuto.forzar = true; }).observe($('acAuto')); }catch(e){}
+setTimeout(acAutoAplicar, 0);
 function acTecVivo(forzar){
   const T = acCanc && acCanc.acordes && acCanc.acordes.tecnica; if(!T) return;
   const a0 = acCanc.acordes, t = acTiempo();
@@ -5647,7 +5798,7 @@ function acLetraPintar(){
 function acLetraMarcar(){
   if(!acLet.lineas.length || !$('acLetra').classList.contains('ver')) return;
   const t = acTiempo() + 0.3;
-  let i = -1; for(let k = 0; k < acLet.lineas.length; k++){ if(acLet.lineas[k].t <= t) i = k; else break; }
+  const Ls = acLet.lineas; let lo = 0, hi = Ls.length; while(lo < hi){ const md = (lo + hi) >> 1; if(Ls[md].t <= t) lo = md + 1; else hi = md; } const i = lo - 1;
   if(i === acLet.act) return;
   acLet.act = i;
   acLet.lineas.forEach((l, k) => { l.el.classList.toggle('act', k === i); l.el.classList.toggle('ya', k < i); });
@@ -5669,7 +5820,7 @@ $('acPlay').onclick = () => {
 };
 $('acAtr').onclick = () => acIr(Math.max(0, acTiempo() - 5));
 $('acAde').onclick = () => acIr(Math.min(audio.duration || 1e9, acTiempo() + 5));
-$('acBarra').oninput = () => { acArrastra = true; $('acTA').textContent = mmss(+$('acBarra').value); };
+$('acBarra').oninput = () => { acArrastra = true; acTickV.ta = null; $('acTA').textContent = mmss(+$('acBarra').value); };
 $('acBarra').onchange = () => { acIr(+$('acBarra').value); acArrastra = false; };
 const acCambio = f => { const a = acCanc && acCanc.acordes; if(!a) return; f(a); guardarCancion(acCanc); guardarEstado(); acPintarTodo(); };
 $('acTrM').onclick = () => acCambio(a => { a.tr = Math.max(-11, (a.tr || 0) - 1); });

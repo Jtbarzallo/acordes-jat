@@ -55,6 +55,10 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 ## Hechas (7 dic 2026 — MIDI, v1.0.11)
 - [x] 🎹 Abrir también archivos MIDI (.mid / .midi / .kar) en la caja «📄 Partitura, tablatura o MIDI»: usa la pista de guitarra (si no hay, la principal; nunca batería ni bajo), la junta sola con la canción y la toca nota por nota; la cuerda y el traste los elige la app. Pruebas: pruebas_partitura/prueba_midi.js y prueba_midi_alinear.js.
 
+## Hechas (7 dic 2026 — autopista y app más liviana, v1.0.12)
+- [x] 🛣 Autopista (idea de Jorge): botón «🛣 Ver como autopista» cambia el dibujo del acorde por la tablatura que corre: 6 cuerdas acostadas (6.ª abajo), fichas con el traste grande y un color por traste, borde naranja = pulgar y azul = dedos, cola = cuánto dura, línea donde se toca con brillo y ondas, bolita que salta de nota en nota con su camino de puntos, acordes arriba, pulso de fondo. Zoom automático y −/+. Tocarla = pausar/seguir. Funciona con partitura/MIDI y con las notas oídas, velocidad de práctica, solo bajo/melodía, repetir, transportar y cejilla. Se guarda.
+- [x] ⚡ La pantalla de acordes gasta la mitad: ya no reescribe reloj, barra y cuenta 60 veces por segundo; búsquedas binarias en notas y letra.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -71,5 +75,6 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] 🎹 Etapa 5: tocar en guitarra canciones de piano (separar el piano con HT-Demucs de 6 partes, quedarse con bajo + melodía, acomodar octavas al mástil, sugerir tono/cejilla cómodos, mostrarlo como fingerstyle). Canciones de prueba de Jorge: Richard Clayderman. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md §8.
 - [ ] 📄 Partituras: Flat cobra (Flat Power) por exportar MusicXML; MuseScore gratis solo dominio público y «Original». Probar con la grabación real de Jorge.
 - [ ] 🎹 MIDI: dejar escoger a mano la pista si el MIDI trae varias guitarras (hoy junta todas las de guitarra).
-- [ ] 🛣 Idea de Jorge (7 dic 2026): pantalla «autopista» de tablatura, que él considera la mejor manera de aprender: las 6 cuerdas acostadas, cada nota llega como una ficha con el número de traste (un color por traste) hacia una línea fija, una bolita salta de nota en nota marcando el tiempo y la nota que se está tocando brilla. Usar las notas de la partitura/MIDI o las oídas. Falta lluvia de ideas y su visto bueno.
+- [ ] 🛣 Autopista, siguientes: cuenta regresiva 3-2-1; modo espera con micrófono; puntaje por nota con micrófono y mapa de partes difíciles; velocidad que sube sola al repetir sin fallar; rasgueos (↓↑) en la autopista; modo zurdo. Ver pruebas_autopista/LLUVIA_IDEAS.md.
+- [ ] 🛣 Probar la autopista en el Redmi Note 11 (fluidez y que la ficha cruce la línea cuando se oye la nota).
 - [ ] 📄 Partituras con repeticiones (barras de repetición, D.C., al Coda): hoy se leen de corrido, sin repetir.

@@ -99,3 +99,10 @@
 ## 7 dic 2026 — Idea: tablatura que corre («autopista»)
 - Jorge mandó una captura de una app de guitarra con las cuerdas acostadas, fichas de colores con el traste que se acercan a una línea y una bolita que salta marcando el tiempo; dijo que es la mejor manera de aprender. Anotado en MEJORAS.md; falta lluvia de ideas y su visto bueno antes de implementar.
 - v1.0.11 (MIDI) compilada sin errores en GitHub Actions.
+
+## 7 dic 2026 — Autopista + app más liviana (v1.0.12)
+- Jorge pidió siempre: lluvia de ideas primero (sacar lo mejor y encontrar lo lento o innecesario), luego pruebas duras, siempre innovando. Lluvia de ideas, mediciones y resultados: pruebas_autopista/LLUVIA_IDEAS.md.
+- Lentitud encontrada (Chromium a tamaño de celular, CPU 6×): acTick reescribía reloj, barra, «faltan X s» y la cuenta 60 veces por segundo → repintaba toda la pantalla. Ahora solo escribe lo que cambió y la cuenta usa transform: de 346–402 a 173–252 ms ocupados por segundo. acNotaVivo y acLetraMarcar: búsqueda binaria. Los temporizadores del Mixer que sobran casi no gastan (se quitarán con el resto del Mixer, en Pendientes).
+- index.html: 🛣 Autopista (acAutoNotas, acAutoPintar, acAutoFondo, acAutoFicha; acAj.auto y acAj.autoZoom). Primera versión se trababa (36 cuadros/s); versión final 60 cuadros/s con fondo copiado, fichas como figuritas, sin sombras.
+- Pruebas duras: pruebas_autopista/prueba_autopista.py (15 ✔) y medir.py; pruebas de partitura, MIDI, sonar y partes siguen bien.
+- Respaldo: acAj.auto y acAj.autoZoom van con los ajustes (respaldo de Descargas/AcordesJAT). No hay datos nuevos de canciones.
