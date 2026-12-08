@@ -845,11 +845,11 @@
       <div id="acPasLista"></div>
     </div>
     <div class="acVoz" id="acPtCaja" style="border-color:#22d3ee;background:#0b1d22">
-      <div class="tit">📄 Partitura o tablatura (MusicXML)</div>
-      <div class="nota" id="acPtNota">¿Tienes la partitura de esta canción en MusicXML (de MuseScore, Flat o Guitar Pro)? Ábrela y la app la junta con tu canción: cada nota se enciende a tiempo con su cuerda y su traste exactos.</div>
-      <button class="grande" id="acPtBtn">📂 Abrir partitura (MusicXML)</button>
+      <div class="tit">📄 Partitura, tablatura o MIDI</div>
+      <div class="nota" id="acPtNota">¿Tienes la partitura de esta canción en MusicXML o MIDI (.mid) (de MuseScore, Flat o Guitar Pro)? Ábrela y la app la junta con tu canción: cada nota se enciende y suena a tiempo en su cuerda y su traste.</div>
+      <button class="grande" id="acPtBtn">📂 Abrir partitura (MusicXML o MIDI)</button>
       <button class="grande" id="acPtQuitar" style="display:none">🗑 Quitar la partitura</button>
-      <input type="file" id="acPtArch" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml,text/xml" style="display:none">
+      <input type="file" id="acPtArch" accept=".musicxml,.xml,.mxl,.mid,.midi,.kar,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml,text/xml,audio/midi,audio/x-midi" style="display:none">
     </div>
     <div class="acTit">Acordes de la canción</div>
     <div id="acAcordes"></div>
@@ -4777,7 +4777,7 @@ $('acVoP').onclick = () => { acAj.vol = Math.min(150, acAj.vol + 10); acGuardarA
 const acVel = d => { const t = acTiempo(); acAj.vel = Math.max(40, Math.min(100, acAj.vel + d)); acGuardarAj(); if(acPr){ acPr.t0 = t; acPr.c0 = acCtx.currentTime; acPr.vel = acAj.vel / 100; acSchedUlt = null; } acPintarRasgueo(); };
 $('acVeM').onclick = () => acVel(-5);
 $('acVeP').onclick = () => acVel(5);
-/* ---------- 📄 Partitura o tablatura (MusicXML) ---------- */
+/* ---------- 📄 Partitura o tablatura (MusicXML o MIDI) ---------- */
 // .mxl = MusicXML comprimido (zip): se abre sin librerías con el descompresor del navegador
 async function acMxlAbrir(buf){
   const u8 = new Uint8Array(buf), dv = new DataView(buf);
@@ -4801,10 +4801,10 @@ async function acMxlAbrir(buf){
 function acPtPintar(){
   const c = acCanc, a = c && c.acordes, P = a && a.partitura;
   $('acPtQuitar').style.display = P ? '' : 'none';
-  $('acPtBtn').textContent = P ? '📂 Cambiar la partitura' : '📂 Abrir partitura (MusicXML)';
+  $('acPtBtn').textContent = P ? '📂 Cambiar la partitura' : '📂 Abrir partitura (MusicXML o MIDI)';
   $('acPtNota').innerHTML = P
-    ? `✅ <b>${esc(P.titulo || P.nombre)}</b>: ${P.notas.length} notas${P.tab ? ' con su cuerda y traste' : ''}, juntadas con la canción (${P.junto} % de coincidencia). Ahora toda la canción va nota por nota: el bajo del pulgar en naranja y la melodía en azul.`
-    : '¿Tienes la partitura de esta canción en MusicXML (de MuseScore, Flat o Guitar Pro)? Ábrela y la app la junta con tu canción: cada nota se enciende a tiempo con su cuerda y su traste exactos.';
+    ? `✅ <b>${esc(P.titulo || P.nombre)}</b>${P.midi ? ' (MIDI' + (P.pista ? ', pista: ' + esc(P.pista) : '') + ')' : ''}: ${P.notas.length} notas${P.tab ? ' con su cuerda y traste' : P.midi ? ' (la app elige la cuerda y el traste más cómodos)' : ''}, juntadas con la canción (${P.junto} % de coincidencia). Ahora toda la canción va nota por nota: el bajo del pulgar en naranja y la melodía en azul.`
+    : '¿Tienes la partitura de esta canción en MusicXML o MIDI (.mid) (de MuseScore, Flat o Guitar Pro)? Ábrela y la app la junta con tu canción: cada nota se enciende y suena a tiempo en su cuerda y su traste.';
 }
 $('acPtBtn').onclick = () => {
   if(!acCanc || !acCanc.acordes) return toast('Abre primero una canción y espera sus acordes');
@@ -4820,13 +4820,18 @@ $('acPtArch').onchange = async e => {
   const f = e.target.files && e.target.files[0], c = acCanc; if(!f || !c || !c.acordes) return;
   try{
     toast('📄 Leyendo la partitura…');
-    const buf = await f.arrayBuffer(); let texto;
-    const u = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
-    texto = (u[0] === 0x50 && u[1] === 0x4b) ? await acMxlAbrir(buf) : new TextDecoder().decode(buf);
-    if(/<pkg:package|<w:document|%PDF/.test(texto.slice(0, 2000))) throw new Error('este archivo es un PDF o un Word, no MusicXML. En MuseScore o Flat elige «Exportar → MusicXML»');
-    const doc = new DOMParser().parseFromString(texto, 'text/xml');
-    if(doc.getElementsByTagName('parsererror').length) throw new Error('el archivo está dañado o no es MusicXML');
-    const P = AcordesJAT.leerMusicXML(doc);
+    const buf = await f.arrayBuffer(); let P;
+    const u = new Uint8Array(buf, 0, Math.min(4, buf.byteLength)), cab = String.fromCharCode(...u);
+    const esMidi = cab === 'MThd' || cab === 'RIFF' || /\.(mid|midi|kar)$/i.test(f.name);
+    if(esMidi){
+      P = AcordesJAT.leerMIDI(new Uint8Array(buf));   // 🎹 MIDI: pistas de guitarra (o la principal), sin batería
+    } else {
+      const texto = (u[0] === 0x50 && u[1] === 0x4b) ? await acMxlAbrir(buf) : new TextDecoder().decode(buf);
+      if(/<pkg:package|<w:document|%PDF/.test(texto.slice(0, 2000))) throw new Error('este archivo es un PDF o un Word, no MusicXML ni MIDI. En MuseScore o Flat elige «Exportar → MusicXML» o «MIDI»');
+      const doc = new DOMParser().parseFromString(texto, 'text/xml');
+      if(doc.getElementsByTagName('parsererror').length) throw new Error('el archivo está dañado o no es MusicXML ni MIDI');
+      P = AcordesJAT.leerMusicXML(doc);
+    }
     if(P.notas.length < 8) throw new Error('la partitura casi no tiene notas');
     // las notas que la app oyó en la canción (se guardan al reconocer arpegios y escalas)
     if(!APP) throw new Error('esto funciona en la app del celular');
@@ -4842,11 +4847,11 @@ $('acPtArch').onchange = async e => {
     }
     const seg = b => AcordesJAT.negrasASeg(al.anclas, b);
     const notas = P.notas.map(n => { const t = seg(n[0]); return [Math.round(t * 1000) / 1000, n[1], n[2], n[3], Math.round((seg(n[0] + n[4]) - t) * 1000) / 1000]; });
-    c.acordes.partitura = {v: 1, nombre: f.name, titulo: P.titulo || '', tab: P.notas.some(n => n[2] != null), junto, notas};
+    c.acordes.partitura = {v: 1, nombre: f.name, titulo: P.titulo || '', tab: P.notas.some(n => n[2] != null), midi: esMidi || undefined, pista: esMidi ? P.elegida : undefined, junto, notas};
     guardarCancion(c); guardarEstado();   // va también en el respaldo 💾 (con los acordes de la canción)
     acSchedUlt = null; if(acG) acG.callar();
     acPtPintar(); try{ acTecPintar(); }catch(e){}
-    toast(`✅ Partitura juntada: ${notas.length} notas (${junto} % de coincidencia)`);
+    toast(`✅ ${esMidi ? 'MIDI' : 'Partitura'} juntado${esMidi ? '' : 'a'}: ${notas.length} notas (${junto} % de coincidencia)`);
   }catch(err){ toast('⚠ ' + (err && err.message || 'No se pudo abrir la partitura')); }
 };
 $('acRep2').onclick = () => acRepPoner(2);

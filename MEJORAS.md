@@ -52,6 +52,9 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] 📄 Abrir partitura o tablatura MusicXML (.musicxml / .xml / .mxl) y juntarla sola con la canción: cuerda y traste exactos si trae tablatura; si no, la nota escrita. Avisa si es un PDF/Word o si no se parece a la canción. Se guarda con la canción y va en el respaldo 💾.
 - [x] Romanza (de la tablatura en PDF de Flat que mandó Jorge) pasada a MusicXML: pruebas_partitura/romanza_tab.musicxml.
 
+## Hechas (7 dic 2026 — MIDI, v1.0.11)
+- [x] 🎹 Abrir también archivos MIDI (.mid / .midi / .kar) en la caja «📄 Partitura, tablatura o MIDI»: usa la pista de guitarra (si no hay, la principal; nunca batería ni bajo), la junta sola con la canción y la toca nota por nota; la cuerda y el traste los elige la app. Pruebas: pruebas_partitura/prueba_midi.js y prueba_midi_alinear.js.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -67,4 +70,5 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] Escuchar en el Redmi si el volumen de las notas sueltas va parejo con el rasgueo (hoy fuerza 2,2).
 - [ ] 🎹 Etapa 5: tocar en guitarra canciones de piano (separar el piano con HT-Demucs de 6 partes, quedarse con bajo + melodía, acomodar octavas al mástil, sugerir tono/cejilla cómodos, mostrarlo como fingerstyle). Canciones de prueba de Jorge: Richard Clayderman. Ver pruebas_fingerstyle/LLUVIA_IDEAS.md §8.
 - [ ] 📄 Partituras: Flat cobra (Flat Power) por exportar MusicXML; MuseScore gratis solo dominio público y «Original». Probar con la grabación real de Jorge.
+- [ ] 🎹 MIDI: dejar escoger a mano la pista si el MIDI trae varias guitarras (hoy junta todas las de guitarra).
 - [ ] 📄 Partituras con repeticiones (barras de repetición, D.C., al Coda): hoy se leen de corrido, sin repetir.

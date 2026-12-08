@@ -778,6 +778,73 @@ function leerMusicXML(doc){
   notas.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   return {titulo, tempo: tempo || 0, notas, negras: Math.round(t * 1e6) / 1e6};
 }
+// ---------- 🎹 MIDI (.mid / .midi: MuseScore, Flat, Guitar Pro, páginas de MIDI) ----------
+// leerMIDI(bytes) → igual que leerMusicXML: {titulo, tempo, notas: [[negras, midi, null, null, duración en negras]], negras, pistas, elegida}
+// El MIDI no trae cuerda ni traste: la app los elige con lugarNota. Se usan las pistas de guitarra (programas 25–32);
+// si no hay, la que se llama guitarra; si no, la pista con más notas que no sea batería (canal 10) ni bajo.
+function leerMIDI(u8){
+  if(!(u8 instanceof Uint8Array)) u8 = new Uint8Array(u8);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), dec = new TextDecoder('latin1');
+  const cad = (i, n) => String.fromCharCode(u8[i], u8[i + 1], u8[i + 2], u8[i + 3]);
+  let p = 0;
+  // algunos .mid vienen envueltos en RIFF (RMID)
+  if(cad(0) === 'RIFF' && u8.length > 20){ for(let i = 12; i + 8 <= u8.length; ){ const id = cad(i), tam = dv.getUint32(i + 4, true); if(id === 'data'){ p = i + 8; break; } i += 8 + tam + (tam & 1); } }
+  if(u8.length < p + 14 || cad(p) !== 'MThd') throw new Error('no es un archivo MIDI');
+  const nPistas = dv.getUint16(p + 10), division = dv.getUint16(p + 12);
+  if(division & 0x8000) throw new Error('MIDI con tiempo SMPTE: expórtalo de nuevo como MIDI normal');
+  const tpb = division || 480;
+  p += 8 + dv.getUint32(p + 4);
+  const grupos = new Map(), nombres = [], tempos = []; let titulo = '';
+  for(let k = 0; k < nPistas && p + 8 <= u8.length; k++){
+    if(cad(p) !== 'MTrk'){ p += 8 + dv.getUint32(p + 4); k--; continue; }
+    const fin = Math.min(u8.length, p + 8 + dv.getUint32(p + 4)); let i = p + 8, t = 0, run = 0;
+    const prog = new Array(16).fill(0), abiertas = new Map();
+    const vlq = () => { let v = 0, b; do{ b = u8[i++]; v = (v << 7) | (b & 0x7f); }while(b & 0x80 && i < fin); return v; };
+    const cerrar = (ch, nt) => { const L = abiertas.get(ch * 128 + nt); if(L && L.length){ const n = L.shift(); n[4] = Math.max(1, t - n[0]); } };
+    while(i < fin){
+      t += vlq(); let st = u8[i];
+      if(st & 0x80){ i++; if(st < 0xf0) run = st; } else st = run;
+      if(st === 0xff){ const tipo = u8[i++], ln = vlq(), d = u8.subarray(i, i + ln); i += ln;
+        if(tipo === 0x03){ nombres[k] = dec.decode(d).trim(); if(!titulo && k === 0) titulo = nombres[k]; }
+        else if(tipo === 0x51 && ln === 3) tempos.push([t, (d[0] << 16) | (d[1] << 8) | d[2]]);
+        else if(tipo === 0x2f) break;
+        continue; }
+      if(st === 0xf0 || st === 0xf7){ i += vlq(); continue; }
+      const tipo = st & 0xf0, ch = st & 0x0f;
+      if(tipo === 0xc0){ prog[ch] = u8[i++]; continue; }
+      if(tipo === 0xd0){ i++; continue; }
+      const a = u8[i++], b = u8[i++];
+      if(tipo === 0x90 && b > 0){
+        const g = k + '|' + ch; if(!grupos.has(g)) grupos.set(g, {pista: k, canal: ch, prog: prog[ch], notas: []});
+        const n = [t, a, null, null, 0, g]; grupos.get(g).notas.push(n);
+        const kk = ch * 128 + a; if(!abiertas.has(kk)) abiertas.set(kk, []); abiertas.get(kk).push(n);
+      } else if(tipo === 0x80 || tipo === 0x90) cerrar(ch, a);
+    }
+    for(const L of abiertas.values()) for(const n of L) if(!n[4]) n[4] = tpb;   // notas sin apagar: 1 negra
+    p = fin;
+  }
+  const G = Array.from(grupos.values()).filter(g => g.canal !== 9 && g.notas.length);
+  for(const g of G) g.nombre = nombres[g.pista] || '';
+  if(!G.length) throw new Error('el MIDI no tiene notas (solo batería o vacío)');
+  const esGuit = g => g.prog >= 24 && g.prog <= 31, esBajo = g => g.prog >= 32 && g.prog <= 39 || /bajo|bass/i.test(g.nombre);
+  let elegidos = G.filter(esGuit);
+  if(!elegidos.length) elegidos = G.filter(g => /guit|gtr|chitarra|guitarra/i.test(g.nombre));
+  if(!elegidos.length){ const sinBajo = G.filter(g => !esBajo(g)); elegidos = [(sinBajo.length ? sinBajo : G).reduce((a, b) => b.notas.length > a.notas.length ? b : a)]; }
+  const notas = [];
+  for(const g of elegidos) for(const n of g.notas){
+    let m = n[1]; while(m < 40) m += 12; while(m > 88) m -= 12;   // fuera del mástil: se sube o baja de octava
+    notas.push([Math.round(n[0] / tpb * 1e6) / 1e6, m, null, null, Math.round(n[4] / tpb * 1e6) / 1e6]);
+  }
+  notas.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  // la misma nota dos veces en el mismo momento (dos pistas iguales) se toca una vez
+  const unicas = notas.filter((n, i) => !(i && Math.abs(notas[i - 1][0] - n[0]) < 1e-6 && notas[i - 1][1] === n[1]));
+  tempos.sort((a, b) => a[0] - b[0]);
+  const INSTR = x => x >= 24 && x <= 31 ? 'guitarra' : x >= 32 && x <= 39 ? 'bajo' : x <= 7 ? 'piano' : x >= 16 && x <= 23 ? 'órgano/armónica' : x >= 40 && x <= 51 ? 'cuerdas' : x >= 52 && x <= 54 ? 'voz/coro' : x >= 56 && x <= 79 ? 'viento' : 'instrumento ' + (x + 1);
+  return {titulo, tempo: tempos.length ? Math.round(60e6 / tempos[0][1]) : 0, notas: unicas,
+    negras: unicas.length ? Math.max(...unicas.map(n => n[0] + n[4])) : 0,
+    pistas: G.map(g => ({nombre: g.nombre, instrumento: INSTR(g.prog), canal: g.canal + 1, notas: g.notas.length, elegida: elegidos.includes(g)})),
+    elegida: elegidos.map(g => g.nombre || INSTR(g.prog)).join(' + ')};
+}
 // Juntar la partitura con la grabación: ataques de la partitura (en negras) contra notas oídas [[segundos, midi], …].
 // Alineamiento dinámico (DTW) por nota: premia la misma nota o su octava; el resultado es un mapa monótono negras → segundos.
 function alinearPartitura(P, oidas, opc){
@@ -1160,6 +1227,6 @@ function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 1
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {tramosConIA, lugarNota, ataquesNotas, leerMusicXML, alinearPartitura, negrasASeg, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {tramosConIA, lugarNota, ataquesNotas, leerMusicXML, leerMIDI, alinearPartitura, negrasASeg, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);
