@@ -120,3 +120,15 @@
 - index.html: acContar(fn) (3 s, ignora toques repetidos durante la cuenta), acCuentaPintar, acAj.cuenta (se guarda con los ajustes y su respaldo), #acCuentaNum. Si se sale de la práctica durante la cuenta, no suena nada (acPrSeguir revisa que la práctica siga activa).
 - Pruebas duras: pruebas_autopista/prueba_cuenta.py (11 ✔): secuencia 3-2-1 y se oculta, la acción a los 3,0 s, doble toque = una sola vez, el botón enciende/apaga y se guarda, sin errores de página a 393 px.
 - Pendiente (lluvia de ideas, ⏭): modo espera con micrófono. Requiere detector de la nota esperada y permiso de micrófono en Android; se hará con su propia lluvia de ideas y pruebas.
+
+## 8 dic 2026 — «No se abre» el MIDI de Clayderman (v1.0.15)
+- Jorge: «Marriage d'Amour» (Clayderman, MIDIfind) no se abre en Acordes JAT. Causas: (1) «Compartir → Acordes JAT» no llegaba a la app: el manifiesto solo tenía «Abrir con» (VIEW), no SEND; (2) con un MIDI solo, la app pedía la canción en audio para juntarla; sin el MP3 en el celular no había cómo tocarlo.
+- Lectura del archivo: formato 0, 180 bpm, 680 notas de piano; leerMIDI lo lee bien.
+- AndroidManifest.xml: intent-filter SEND para audio/midi, audio/x-midi, application/x-midi, application/midi. MainActivity.recibir(): SEND toma el archivo de EXTRA_STREAM (API 33+ y anterior).
+- acordes.js: leerMIDI devuelve todas las notas con su duración (todas) y los cambios de tempo (tempos); anclasMIDI (tiempo de la partitura → segundos exactos); sonarMIDI (sonido de piano sintetizado: 6 armónicos, caída y suelta); wavDe (WAV 16 bits, 22 050 Hz).
+- index.html: hoja «¿Qué quieres hacer con este MIDI?» con 🎹 Tocarlo solo y 🎸 Juntarlo con una canción de mi celular. Tocarlo solo: crearMidiSolo crea la canción con el WAV generado y guarda la partitura exacta (partituraMidi, junto 100 %); detectarAcordes la pega a los acordes. Límite 1 MB de MIDI.
+- Respaldo 💾: estado() guarda midisSolo (el MIDI en base64) y al cargar el respaldo recrea la canción y sus acordes. Así el respaldo no depende del audio generado.
+- Pruebas duras: pruebas_partitura/prueba_midi_solo.py (hoja, WAV de 7 MB, 680 notas exactas, acordes del sonido, respaldo y recreación, sin errores a 393 px). prueba_midi_llega.py actualizada (flujo «Juntarlo») y umbral 600 notas (antes 800, pensado para el MIDI de Shape of My Heart). prueba_leer.js, prueba_midi.js y prueba_midi_alinear.js siguen bien.
+- Duración: 474 negras a 180 bpm = 158 s; el WAV generado dura 159,7 s.
+- El MIDI de Clayderman no se sube al repositorio (derechos de autor).
+

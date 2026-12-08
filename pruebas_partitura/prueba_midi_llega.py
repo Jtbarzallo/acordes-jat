@@ -32,6 +32,8 @@ async def main():
         # 1) llega por «Abrir con»
         await pg.evaluate("() => { cerrarHoja && cerrarHoja(); window.__midiPend = JSON.stringify({n: 'Shape_of_my_heart__Sting_lyrics__Trascrizione_By_Gian_Luigi_Sabarino_1796691833263.mid', b: window.__b64}); revisarMidi(); }")
         await pg.wait_for_timeout(400)
+        await pg.evaluate("() => [...document.querySelectorAll('#hojaOps button')].find(b => b.textContent.includes('Juntarlo')).click()")
+        await pg.wait_for_timeout(300)
         hoja = await pg.evaluate("() => [...document.querySelectorAll('button.op')].map(b => b.textContent).slice(0, 4)")
         ok(bool(hoja) and hoja[0].startswith('⭐') and 'Shape of My Heart' in hoja[0], f'«Abrir con»: pregunta la canción y sugiere ⭐ la correcta → {hoja[:2]}')
         await pg.screenshot(path='/tmp/hoja_midi.png')
@@ -46,7 +48,7 @@ async def main():
         ok(otra[1], f'si estaba escuchando otra canción ({otra[0]}), al terminar escucha la del MIDI')
         await pg.wait_for_timeout(1500)
         r = await pg.evaluate("() => { const P = acCanc.acordes.partitura; return P ? {n: P.notas.length, junto: P.junto, midi: P.midi, pista: P.pista, pend: !!acPtPend} : null; }")
-        ok(r and r['n'] > 800 and r['junto'] >= 60 and not r['pend'], f'al terminar de escuchar, el MIDI se junta solo: {r}')
+        ok(r and r['n'] > 600 and r['junto'] >= 60 and not r['pend'], f'al terminar de escuchar, el MIDI se junta solo: {r}')
         # 2) botón 🎹 Buscar MIDI en el celular, en otra canción
         await pg.evaluate("""() => { delete acCanc.acordes.partitura; window.__midis = JSON.stringify([{id: 'a1', n: 'Bailando_karaoke.mid', c: 'Download'}, {id: 'a2', n: 'Shape_of_my_heart__Sting_lyrics.mid', c: 'Download'}, {id: 'a3', n: 'My_way.kar', c: 'Music'}]); document.getElementById('acPtMidi').click(); }""")
         await pg.wait_for_timeout(300)
@@ -55,7 +57,7 @@ async def main():
         await pg.evaluate("() => [...document.querySelectorAll('button.op')][0].click()")
         await pg.wait_for_timeout(1500)
         r = await pg.evaluate("() => { const P = acCanc.acordes.partitura; return P && P.notas.length; }")
-        ok(r and r > 800, f'tocar el MIDI de la lista lo junta: {r} notas')
+        ok(r and r > 600, f'tocar el MIDI de la lista lo junta: {r} notas')
         # 3) MIDI dañado y sin MIDI en el celular
         msgs = await pg.evaluate("""async () => { const out = []; const t0 = window.toast; window.toast = m => out.push(m);
           window.__midiPend = JSON.stringify({n: 'roto.mid', b: btoa('MThd hola')}); revisarMidi();

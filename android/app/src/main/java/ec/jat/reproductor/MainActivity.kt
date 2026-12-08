@@ -185,8 +185,18 @@ class MainActivity : Activity() {
     } catch (e: Exception) { null }
 
     private fun recibir(i: Intent?) {
-        if (i?.action != Intent.ACTION_VIEW) return
-        val uri = i.data ?: return
+        if (i == null) return
+        // "Abrir con" (VIEW) trae el archivo en data; "Compartir" (SEND) lo trae en EXTRA_STREAM
+        val uri: Uri = when (i.action) {
+            Intent.ACTION_VIEW -> i.data ?: return
+            Intent.ACTION_SEND -> {
+                @Suppress("DEPRECATION")
+                val extra = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                            else i.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+                extra ?: return
+            }
+            else -> return
+        }
         if (esMidi(uri, i.type ?: try { contentResolver.getType(uri) } catch (e: Exception) { null })) {
             val j = midiJson(uri)
             if (j == null) { Toast.makeText(this, "No pude leer ese MIDI.", Toast.LENGTH_LONG).show(); return }

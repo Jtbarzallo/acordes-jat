@@ -840,10 +840,65 @@ function leerMIDI(u8){
   const unicas = notas.filter((n, i) => !(i && Math.abs(notas[i - 1][0] - n[0]) < 1e-6 && notas[i - 1][1] === n[1]));
   tempos.sort((a, b) => a[0] - b[0]);
   const INSTR = x => x >= 24 && x <= 31 ? 'guitarra' : x >= 32 && x <= 39 ? 'bajo' : x <= 7 ? 'piano' : x >= 16 && x <= 23 ? 'órgano/armónica' : x >= 40 && x <= 51 ? 'cuerdas' : x >= 52 && x <= 54 ? 'voz/coro' : x >= 56 && x <= 79 ? 'viento' : 'instrumento ' + (x + 1);
-  return {titulo, tempo: tempos.length ? Math.round(60e6 / tempos[0][1]) : 0, notas: unicas,
+  // 🎹 MIDI solo: todas las notas con su altura real (para que suene como la grabación) y los cambios de tempo
+  const todas = [];
+  for(const g of G) for(const n of g.notas) todas.push([Math.round(n[0] / tpb * 1e6) / 1e6, n[1], Math.round(n[4] / tpb * 1e6) / 1e6]);
+  todas.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return {titulo, tempo: tempos.length ? Math.round(60e6 / tempos[0][1]) : 0, notas: unicas, todas,
+    tempos: tempos.map(x => [x[0] / tpb, x[1]]),
     negras: unicas.length ? Math.max(...unicas.map(n => n[0] + n[4])) : 0,
     pistas: G.map(g => ({nombre: g.nombre, instrumento: INSTR(g.prog), canal: g.canal + 1, notas: g.notas.length, elegida: elegidos.includes(g)})),
     elegida: elegidos.map(g => g.nombre || INSTR(g.prog)).join(' + ')};
+}
+// 🎹 MIDI solo (sin la canción en audio): el mapa negras → segundos sale exacto de los cambios de tempo del MIDI.
+// Devuelve anclas [[negras, segundos], …] para negrasASeg (entre dos anclas el tempo es parejo).
+function anclasMIDI(P){
+  const T = (P.tempos || []).filter(x => x[1] > 0).sort((a, b) => a[0] - b[0]);
+  const an = [[0, 0]]; let q = 0, s = 0, us = 500000;   // sin tempo: 120 negras por minuto (lo que dice la norma MIDI)
+  for(const [qt, u] of T){ if(qt > q){ s += (qt - q) * us / 1e6; q = qt; an.push([q, s]); } us = u; }
+  const fin = Math.max(q + 1, (P.negras || 0) + 8);
+  an.push([fin, s + (fin - q) * us / 1e6]);
+  return an;
+}
+// Audio de la canción a partir del MIDI (sonido de piano sencillo), para que la app la pueda tocar, sacar sus acordes y correr la autopista.
+// notas: [[segundos, midi, duración en segundos]]. Devuelve Float32Array mono. ceder(): pausa para no trabar la pantalla.
+async function sonarMIDI(notas, sr, ceder){
+  sr = sr || 22050;
+  const fin = notas.reduce((m, n) => Math.max(m, n[0] + Math.min(n[2], 6) + 1.2), 0) + 0.5;
+  const out = new Float32Array(Math.ceil(fin * sr));
+  let t0 = Date.now();
+  for(let k = 0; k < notas.length; k++){
+    const [t, m, d] = notas[k], f = 440 * Math.pow(2, (m - 69) / 12);
+    const i0 = Math.round(t * sr), suelta = Math.max(0.12, Math.min(d, 6)), rel = 0.35;
+    const n = Math.min(out.length - i0, Math.round((suelta + rel) * sr)); if(n <= 0) continue;
+    const T60 = Math.max(0.8, 4.5 - (m - 40) * 0.06);           // las graves suenan más tiempo, como en el piano
+    const amp = 0.22 * (m < 48 ? 0.85 : m > 84 ? 0.7 : 1);
+    for(let h = 1; h <= 6; h++){
+      const fh = f * h * (1 + 0.0004 * h * h); if(fh > sr * 0.45) break;
+      const a = amp / Math.pow(h, 1.4);
+      const dec = Math.exp(-6.9078 * (1 + 0.7 * (h - 1)) / (T60 * sr));   // armónicos agudos se apagan antes
+      const w = 2 * Math.PI * fh / sr, cw = Math.cos(w), sw = Math.sin(w);
+      let x = 0, y = 1, g = a;                                   // oscilador que gira (sin llamar a Math.sin en cada muestra)
+      const iS = Math.round(suelta * sr), relF = Math.exp(-6.9078 / (rel * sr)), ata = Math.round(0.004 * sr);
+      for(let i = 0; i < n; i++){
+        const nx = x * cw + y * sw; y = y * cw - x * sw; x = nx;
+        g *= dec; if(i > iS) g *= relF;
+        out[i0 + i] += x * g * (i < ata ? i / ata : 1);
+      }
+    }
+    if(ceder && Date.now() - t0 > 12){ await ceder(); t0 = Date.now(); }
+  }
+  let pico = 0; for(let i = 0; i < out.length; i++){ const v = Math.abs(out[i]); if(v > pico) pico = v; }
+  if(pico > 0){ const g = 0.89 / pico; for(let i = 0; i < out.length; i++) out[i] *= g; }
+  return out;
+}
+// WAV de 16 bits mono
+function wavDe(f, sr){
+  const b = new ArrayBuffer(44 + f.length * 2), v = new DataView(b), e = (o, s) => { for(let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  e(0, 'RIFF'); v.setUint32(4, 36 + f.length * 2, true); e(8, 'WAVE'); e(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); e(36, 'data'); v.setUint32(40, f.length * 2, true);
+  for(let i = 0; i < f.length; i++) v.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, Math.round(f[i] * 32767))), true);
+  return b;
 }
 // Juntar la partitura con la grabación: ataques de la partitura (en negras) contra notas oídas [[segundos, midi], …].
 // Alineamiento dinámico (DTW) por nota: premia la misma nota o su octava; el resultado es un mapa monótono negras → segundos.
@@ -1227,6 +1282,6 @@ function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 1
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {tramosConIA, lugarNota, ataquesNotas, leerMusicXML, leerMIDI, alinearPartitura, negrasASeg, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {tramosConIA, lugarNota, ataquesNotas, leerMusicXML, leerMIDI, anclasMIDI, sonarMIDI, wavDe, alinearPartitura, negrasASeg, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);

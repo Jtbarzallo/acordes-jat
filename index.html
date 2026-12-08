@@ -973,6 +973,7 @@ function leerTodas(){
 function estado(){
   return { app:'Acordes JAT', version:1, fecha:new Date().toISOString(),
     orden: lista.map(c => c.nombre),
+    midisSolo: lista.filter(c => c.midiSolo && c.midi64).map(c => ({nombre: c.nombre, titulo: c.titulo || '', midi64: c.midi64})),
     etiquetas: Object.fromEntries(lista.filter(c => c.titulo || c.artista || c.album || c.letra || c.genero || c.bpm || c.caratula || c.tagManual || c.tono || c.anioOrig || c.acordes).map(c => [c.nombre, {acordes:c.acordes||null, titulo:c.titulo||'', caratula:c.caratula||'', manual:c.tagManual?1:0, carM:c.carManual?1:0, tono:c.tono||'', tonoNom:c.tonoNom||'', artista:c.artista||'', album:c.album||'', anio:c.anio||'', anioOrig:c.anioOrig||'', genero:c.genero||'', bpm:c.bpm||0, pulso:c.pulso||0, letra:c.letra||'', letraSync:c.letraSync||''}])),
     vista, favoritas: lista.filter(c => c.fav).map(c => c.nombre),
     clave: claveGuardada(), actual: lista[actual]?.nombre || null,
@@ -2610,6 +2611,16 @@ $('fResp').addEventListener('change', async e => {
     respaldoPend = r;
     localStorage.setItem('reproductorJAT_estado', JSON.stringify(r));
     aplicarEstado(r, true);
+    // 🎹 canciones de MIDI solo: se vuelven a crear desde su MIDI (el audio se genera otra vez)
+    for(const m of (r.midisSolo || [])){
+      if(lista.some(c => c.nombre === m.nombre) || !m.midi64) continue;
+      try{
+        const c = await crearMidiSolo(m.nombre, acB64(m.midi64), m.titulo);
+        const t = r.etiquetas && r.etiquetas[m.nombre];
+        if(t && t.acordes){ c.acordes = t.acordes; if(c.partituraMidi) c.acordes.partitura = c.partituraMidi; guardarCancion(c); }
+      }catch(_){}
+    }
+    aplicarEstado(r, false, true);
     const faltan = r.orden.filter(n => !lista.some(c => c.nombre === n));
     alert('Respaldo cargado.' + (faltan.length ? `\nFaltan ${faltan.length} canción(es) en este equipo. Agrégalas con "Agregar canciones" y se ordenarán solas.` : ''));
   }catch(err){ alert('Ese archivo no es un respaldo válido del reproductor.'); }
@@ -4319,6 +4330,7 @@ function detectarAcordes(c, forzar){
     const res = await AcordesJAT.analizar(d, buf.sampleRate, p => { if(acCanc === c) acPintarEstado('🎧 Escuchando la canción para sacar los acordes…', p); });
     const prev = c.acordes || {};
     res.tr = prev.tr || 0; res.cej = prev.cej != null ? prev.cej : null; if(prev.ajg) res.ajg = prev.ajg;
+    if(c.partituraMidi) res.partitura = c.partituraMidi;   // 🎹 MIDI solo: sus notas exactas
     c.acordes = res;
     guardarCancion(c); guardarEstado();
     return res;
@@ -4611,10 +4623,42 @@ function acMidiEnCancion(i, nombre, buf){
 function acMidiLlega(nombre, buf){
   try{ AcordesJAT.leerMIDI(new Uint8Array(buf)); }catch(e){ return toast('⚠ ' + nombre + ': ' + e.message); }
   if(!lista.length){ let n = 0; const esperar = () => lista.length ? acMidiLlega(nombre, buf) : ++n < 60 ? setTimeout(esperar, 500) : toast('Todavía no encuentro tu música'); return setTimeout(esperar, 500); }
-  const pal = acPalabras(nombre);
-  acElegirCancion({titulo: '🎹 ¿De qué canción es este MIDI?', sugerir: pal,
-    nota: `«${nombre}» — ⭐ = la que más se parece por el nombre. Toca la canción y la app junta el MIDI con ella.`,
-    onElegir: i => acMidiEnCancion(i, nombre, buf)});
+  const solo = document.createElement('button'); solo.className = 'op';
+  solo.textContent = '🎹 Tocarlo solo (la app lo toca con sonido de piano)';
+  solo.onclick = () => { cerrarHoja(); midiSolo(nombre, buf); };
+  const junto = document.createElement('button'); junto.className = 'op';
+  junto.textContent = '🎸 Juntarlo con una canción de mi celular';
+  junto.onclick = () => { cerrarHoja(); const pal = acPalabras(nombre);
+    acElegirCancion({titulo: '🎹 ¿De qué canción es este MIDI?', sugerir: pal,
+      nota: `«${nombre}» — ⭐ = la que más se parece por el nombre. Toca la canción y la app junta el MIDI con ella.`,
+      onElegir: i => acMidiEnCancion(i, nombre, buf)}); };
+  abrirHoja('🎹 ' + nombre.replace(/\.(mid|midi|kar|rmi)$/i, '').replace(/_/g, ' '), '¿Qué quieres hacer con este MIDI?', [solo, junto]);
+}
+// 🎹 MIDI solo: la app crea la canción con sonido de piano (WAV) a partir de las notas exactas del MIDI.
+// La partitura queda con los tiempos exactos, así que la guitarra, la autopista y el rasgueo siguen igual que con una canción.
+function acB64Enc(buf){ const u = new Uint8Array(buf); let s = ''; for(let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
+async function crearMidiSolo(nombre, buf, titulo){
+  const ya = lista.find(x => x.midiSolo && x.nombre === nombre); if(ya) return ya;
+  const P = AcordesJAT.leerMIDI(new Uint8Array(buf));
+  const an = AcordesJAT.anclasMIDI(P), seg = b => AcordesJAT.negrasASeg(an, b);
+  const notas = P.todas.map(n => [seg(n[0]), n[1], Math.max(0.08, seg(n[0] + n[2]) - seg(n[0]))]);
+  const sr = 22050, f = await AcordesJAT.sonarMIDI(notas, sr, () => espera(0));
+  const blob = new Blob([AcordesJAT.wavDe(f, sr)], {type: 'audio/wav'});
+  const partitura = {v: 1, nombre, titulo: P.titulo || '', tab: false, midi: true, pista: P.elegida, junto: 100,
+    notas: P.todas.map(n => { const t = seg(n[0]); return [Math.round(t * 1000) / 1000, n[1], null, null, Math.round((seg(n[0] + n[2]) - t) * 1000) / 1000]; })};
+  const c = {id: nuevoId(), nombre, titulo: titulo || nombre.replace(/\.(mid|midi|kar|rmi)$/i, '').replace(/_/g, ' '), midiSolo: true,
+    midi64: acB64Enc(buf), partituraMidi: partitura, blob};
+  lista.push(c); guardarCancion(c); pintarLista(); guardarEstado();
+  return c;
+}
+async function midiSolo(nombre, buf){
+  if(buf.byteLength > 1000000) return toast('⚠ Este MIDI es muy grande para tocarlo solo (máximo 1 MB)');
+  try{
+    toast('🎹 Preparando el sonido del MIDI… (unos segundos)');
+    const c = await crearMidiSolo(nombre, buf);
+    cerrarHoja(); await acAbrirCon(lista.indexOf(c));
+    toast('✅ Listo: ' + c.titulo + ' (sonido de piano)');
+  }catch(e){ toast('⚠ No pude preparar el MIDI: ' + (e && e.message || '')); }
 }
 function revisarMidi(){
   let r = ''; try{ r = AndroidJAT.midiPendiente(); }catch(e){ return; }

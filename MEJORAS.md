@@ -65,6 +65,11 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] 🎹 Botón «🎹 Buscar MIDI en el celular» en la caja de partitura: lista los MIDI del celular (⭐ el que más se parece a la canción abierta).
 - [x] 🎹 Si la app todavía no escuchó las notas de la canción, las escucha sola y junta el MIDI al terminar (antes pedía tocar «Reconocer» y volver a abrir el MIDI). Si estaba escuchando otra canción, espera y sigue.
 
+## Hechas (8 dic 2026 — MIDI que no se abría, v1.0.15)
+- [x] 📤 «Compartir → Acordes JAT» ahora llega a la app (antes solo «Abrir con»). Tipos: audio/midi, audio/x-midi, application/x-midi, application/midi.
+- [x] 🎹 Tocar un MIDI sin tener la canción en audio: la app crea la canción con sonido de piano y la partitura exacta (acordes, autopista, rasgueo y práctica funcionan igual). Pruebas: pruebas_partitura/prueba_midi_solo.py.
+- [x] 💾 El respaldo guarda el MIDI de las canciones de MIDI solo y las recrea al cargarlo.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -85,3 +90,5 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] 🛣 Autopista, siguientes: modo espera con micrófono; puntaje por nota con micrófono y mapa de partes difíciles; velocidad que sube sola al repetir sin fallar; rasgueos (↓↑) en la autopista; modo zurdo. Ver pruebas_autopista/LLUVIA_IDEAS.md.
 - [ ] 🛣 Probar la autopista en el Redmi Note 11 (fluidez y que la ficha cruce la línea cuando se oye la nota).
 - [ ] 📄 Partituras con repeticiones (barras de repetición, D.C., al Coda): hoy se leen de corrido, sin repetir.
+- [ ] 🎹 Octavas y partes del MIDI solo: hoy suena todo lo de la pista de guitarra con piano; revisar con canciones reales de Jorge.
+- [ ] 🎹 «Compartir» con application/octet-stream (algunos administradores de archivos) todavía no llega a la app.
