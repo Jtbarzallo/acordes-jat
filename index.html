@@ -857,6 +857,7 @@
     <div class="acVoz" id="acPtCaja" style="border-color:#22d3ee;background:#0b1d22">
       <div class="tit">📄 Partitura, tablatura o MIDI</div>
       <div class="nota" id="acPtNota">¿Tienes la partitura de esta canción en MusicXML o MIDI (.mid) (de MuseScore, Flat o Guitar Pro)? Ábrela y la app la junta con tu canción: cada nota se enciende y suena a tiempo en su cuerda y su traste.</div>
+      <button class="grande" id="acPtMidi">🎹 Buscar MIDI en el celular</button>
       <button class="grande" id="acPtBtn">📂 Abrir partitura (MusicXML o MIDI)</button>
       <button class="grande" id="acPtQuitar" style="display:none">🗑 Quitar la partitura</button>
       <input type="file" id="acPtArch" accept=".musicxml,.xml,.mxl,.mid,.midi,.kar,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml,text/xml,audio/midi,audio/x-midi" style="display:none">
@@ -2953,7 +2954,7 @@ setInterval(() => {
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') sincronizarApp(); });
   // botones de la notificación del celular
   window.revisarPendiente = revisarPendiente;
-  revisarPendiente();
+  revisarPendiente(); revisarMidi();
   window.appOrden = o => {
     if(o === 'play') play(); else if(o === 'reanudar'){ if(audio.paused) play(); }
     else if(o === 'sig') siguiente(false); else if(o === 'ant') anterior(); else if(o === 'pausa') audio.pause();
@@ -4556,7 +4557,8 @@ if(APP){
   if(auto && Date.now() - ult > 12 * 3600 * 1000) setTimeout(() => buscarActualizacion(true), 5000);   // al abrir, máximo 2 veces al día
 }
 window.abrirAcordesApp = abrirAcordesApp;
-function acElegirCancion(){
+function acElegirCancion(op){
+  if(!op || typeof op.onElegir !== 'function') op = null;
   if(!lista.length) return toast(APP ? 'Todavía no encuentro música en el celular. Da permiso de música y espera un momento.' : 'Primero elige tu carpeta de música');
   const caja = document.createElement('div'); caja.style.padding = '4px 22px 6px';
   const q = document.createElement('input'); q.type = 'search'; q.placeholder = 'Buscar canción o artista'; caja.append(q);
@@ -4565,14 +4567,17 @@ function acElegirCancion(){
     cont.innerHTML = '';
     const pal = normal(q.value).split(' ').filter(Boolean);
     let n = 0;
-    const orden = lista.map((c, i) => i).sort((x, y) => (lista[y].acordes ? 1 : 0) - (lista[x].acordes ? 1 : 0));
+    const pt = i => op && op.sugerir ? acParecido(op.sugerir, lista[i]) : 0;
+    const orden = lista.map((c, i) => i).sort((x, y) => pt(y) - pt(x) || (lista[y].acordes ? 1 : 0) - (lista[x].acordes ? 1 : 0));
+    const mejor = orden.length && pt(orden[0]) > 0 ? orden[0] : -1;
     for(const i of orden){
       const c = lista[i], txt = normal([titulo(c), c.artista, c.album].join(' '));
       if(pal.some(p => !txt.includes(p))) continue;
       if(++n > 80) break;
       const b = document.createElement('button'); b.className = 'op';
-      b.textContent = (c.acordes ? '🎸 ' : '🎵 ') + titulo(c) + (c.artista ? ' — ' + c.artista : '');
-      b.onclick = () => { cerrarHoja(); acAbrirCon(i); };
+      b.textContent = (i === mejor ? '⭐ ' : c.acordes ? '🎸 ' : '🎵 ') + titulo(c) + (c.artista ? ' — ' + c.artista : '');
+      if(i === mejor) b.style.cssText = 'font-weight:800;background:#123524';
+      b.onclick = () => { cerrarHoja(); op ? op.onElegir(i) : acAbrirCon(i); };
       cont.append(b);
     }
     if(!n) cont.innerHTML = '<div class="vacio">No encontré esa canción</div>';
@@ -4580,8 +4585,60 @@ function acElegirCancion(){
   q.oninput = pintar; pintar();
   const nota = document.createElement('div'); nota.className = 'nota'; nota.style.padding = '0 22px';
   nota.textContent = '🎸 = acordes ya sacados (salen al instante). 🎵 = se sacan al abrirla (tarda unos segundos).';
-  abrirHoja('🎸 ¿Qué canción vas a tocar?', '', [caja, nota, cont]);
+  if(op && op.nota) nota.textContent = op.nota;
+  abrirHoja(op && op.titulo || '🎸 ¿Qué canción vas a tocar?', '', [caja, nota, cont]);
 }
+/* ---- 🎹 MIDI que llega de afuera («Abrir con» desde Archivos, WhatsApp, Descargas) o de la lista de MIDI del celular ---- */
+const MIDI_RUIDO = new Set('mid midi kar rmi lyrics lyric letra trascrizione transcripcion transcription by version ver official oficial guitar guitarra chitarra piano tab tabs track pista mp3 the and feat ft de la el los las del y'.split(' '));
+function acPalabras(t){ return normal(String(t || '').replace(/\.(mid|midi|kar|rmi)$/i, '').replace(/[_()\[\]]/g, ' ')).split(' ').filter(w => w.length > 1 && !MIDI_RUIDO.has(w) && !/^\d{5,}$/.test(w)); }
+function acParecido(pal, c){ const txt = ' ' + normal([titulo(c), c.artista, c.nombre].join(' ')) + ' '; let n = 0; for(const w of pal) if(txt.includes(' ' + w + ' ')) n += w.length > 3 ? 2 : 1; return n; }
+function acB64(b){ const s = atob(b), u = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+// junta el MIDI con la canción i: la abre, espera a que tenga acordes y lo junta
+function acMidiEnCancion(i, nombre, buf){
+  const c = lista[i]; if(!c) return;
+  if(c === acCanc && c.acordes) return acPtAplicar(c, nombre, buf);
+  acAbrirCon(i); toast('🎸 Abriendo la canción para juntar el MIDI…');
+  let n = 0; const esperar = () => {
+    if(acCanc === c && c.acordes) return acPtAplicar(c, nombre, buf);
+    if(acCanc !== c && n > 4) return;          // eligió otra canción
+    if(++n < 240) setTimeout(esperar, 500); else toast('⚠ La canción tardó mucho en abrir; vuelve a abrir el MIDI');
+  };
+  setTimeout(esperar, 500);
+}
+function acMidiLlega(nombre, buf){
+  try{ AcordesJAT.leerMIDI(new Uint8Array(buf)); }catch(e){ return toast('⚠ ' + nombre + ': ' + e.message); }
+  if(!lista.length){ let n = 0; const esperar = () => lista.length ? acMidiLlega(nombre, buf) : ++n < 60 ? setTimeout(esperar, 500) : toast('Todavía no encuentro tu música'); return setTimeout(esperar, 500); }
+  const pal = acPalabras(nombre);
+  acElegirCancion({titulo: '🎹 ¿De qué canción es este MIDI?', sugerir: pal,
+    nota: `«${nombre}» — ⭐ = la que más se parece por el nombre. Toca la canción y la app junta el MIDI con ella.`,
+    onElegir: i => acMidiEnCancion(i, nombre, buf)});
+}
+function revisarMidi(){
+  let r = ''; try{ r = AndroidJAT.midiPendiente(); }catch(e){ return; }
+  if(!r) return;
+  try{ const o = JSON.parse(r); acMidiLlega(o.n, acB64(o.b)); }catch(e){ toast('⚠ No pude leer ese MIDI'); }
+}
+window.revisarMidi = revisarMidi;
+$('acPtMidi').onclick = () => {
+  const c = acCanc; if(!c || !c.acordes) return toast('Primero abre una canción');
+  let L = []; try{ L = JSON.parse(AndroidJAT.midisBuscar() || '[]'); }catch(e){ return toast('📱 Esto funciona en la app del celular (versión nueva)'); }
+  if(!L.length) return toast('No encontré archivos MIDI (.mid) en el celular. Descárgalo o usa «📂 Abrir partitura».');
+  const pal = acPalabras([titulo(c), c.artista].join(' '));
+  const sc = m => { const ps = acPalabras(m.n); let k = 0; for(const w of pal) if(ps.includes(w)) k += w.length > 3 ? 2 : 1; return k; };
+  L.forEach((m, i) => { m.s = sc(m); m.i = i; }); L.sort((a, b) => b.s - a.s || a.i - b.i);
+  const cont = document.createElement('div');
+  L.slice(0, 60).forEach((m, k) => {
+    const b = document.createElement('button'); b.className = 'op';
+    b.textContent = (k === 0 && m.s > 0 ? '⭐ ' : '🎹 ') + m.n.replace(/\.(mid|midi|kar|rmi)$/i, '').replace(/_/g, ' ') + (m.c ? '  · ' + m.c : '');
+    if(k === 0 && m.s > 0) b.style.cssText = 'font-weight:800;background:#123524';
+    b.onclick = () => { cerrarHoja(); let r = ''; try{ r = AndroidJAT.midiLeer(m.id); }catch(e){}
+      if(!r) return toast('⚠ No pude leer ese MIDI'); const o = JSON.parse(r); acPtAplicar(c, o.n, acB64(o.b)); };
+    cont.append(b);
+  });
+  const nota = document.createElement('div'); nota.className = 'nota'; nota.style.padding = '0 22px';
+  nota.textContent = '⭐ = el que más se parece a «' + titulo(c) + '». Toca el MIDI para juntarlo con la canción.';
+  abrirHoja('🎹 MIDI del celular', '', [nota, cont]);
+};
 function acCorregir(i){
   const a = acCanc && acCanc.acordes; if(!a) return;
   const s = a.seg[i], cej = acCej(a), dsp = (a.tr || 0) - cej;
@@ -4820,6 +4877,7 @@ function acPtPintar(){
   const c = acCanc, a = c && c.acordes, P = a && a.partitura;
   $('acPtQuitar').style.display = P ? '' : 'none';
   $('acPtBtn').textContent = P ? '📂 Cambiar la partitura' : '📂 Abrir partitura (MusicXML o MIDI)';
+  if(acPtPend && c && acPtPend.clave === acVozClave(c)){ $('acPtNota').innerHTML = `⏳ Escuchando las notas de la canción para juntar <b>${esc(acPtPend.nombre)}</b>… (no cierres la app)`; return; }
   $('acPtNota').innerHTML = P
     ? `✅ <b>${esc(P.titulo || P.nombre)}</b>${P.midi ? ' (MIDI' + (P.pista ? ', pista: ' + esc(P.pista) : '') + ')' : ''}: ${P.notas.length} notas${P.tab ? ' con su cuerda y traste' : P.midi ? ' (la app elige la cuerda y el traste más cómodos)' : ''}, juntadas con la canción (${P.junto} % de coincidencia). Ahora toda la canción va nota por nota: el bajo del pulgar en naranja y la melodía en azul.`
     : '¿Tienes la partitura de esta canción en MusicXML o MIDI (.mid) (de MuseScore, Flat o Guitar Pro)? Ábrela y la app la junta con tu canción: cada nota se enciende y suena a tiempo en su cuerda y su traste.';
@@ -4836,9 +4894,17 @@ $('acPtQuitar').onclick = () => {
 };
 $('acPtArch').onchange = async e => {
   const f = e.target.files && e.target.files[0], c = acCanc; if(!f || !c || !c.acordes) return;
+  acPtAplicar(c, f.name, await f.arrayBuffer());
+};
+// Junta una partitura (MusicXML) o un MIDI con la canción c. Si la app todavía no escuchó las notas de la canción,
+// las escucha primero sola (Reconocer arpegios) y luego junta la partitura sin que haya que volver a abrirla.
+var acPtPend = null;
+async function acPtAplicar(c, nombre, buf){
+  const f = {name: nombre};
+  if(!c || !c.acordes) return toast('Primero abre una canción');
   try{
     toast('📄 Leyendo la partitura…');
-    const buf = await f.arrayBuffer(); let P;
+    let P;
     const u = new Uint8Array(buf, 0, Math.min(4, buf.byteLength)), cab = String.fromCharCode(...u);
     const esMidi = cab === 'MThd' || cab === 'RIFF' || /\.(mid|midi|kar)$/i.test(f.name);
     if(esMidi){
@@ -4854,7 +4920,14 @@ $('acPtArch').onchange = async e => {
     // las notas que la app oyó en la canción (se guardan al reconocer arpegios y escalas)
     if(!APP) throw new Error('esto funciona en la app del celular');
     const r = await fetch('/notas/' + acVozClave(c));
-    if(!r.ok){ toast('Primero toca «🔍 Reconocer arpegios y escalas» y luego vuelve a abrir la partitura'); return; }
+    if(!r.ok){
+      if(!c.mid || c !== acCanc) return toast('Primero toca «🔍 Reconocer arpegios y escalas» y luego vuelve a abrir la partitura');
+      acPtPend = {clave: acVozClave(c), nombre, buf};
+      toast(`🎧 Primero escucho las notas de la canción (1 a 3 minutos) y luego junto «${nombre}» solo. No cierres la app.`);
+      if(!acPas.trabajando) $('acPasBtn').onclick();
+      else if(acPas.clave !== acPtPend.clave) toast('🎧 Termino de escuchar la otra canción y luego escucho esta para juntar el MIDI.');
+      acPtPintar(); return;
+    }
     const b2 = await r.arrayBuffer(), nT = new DataView(b2).getInt32(0, true);
     const oidas = AcordesJAT.ataquesNotas(new Uint8Array(b2, 4, nT * 88), nT);
     const al = AcordesJAT.alinearPartitura(P.notas, oidas);
@@ -4871,7 +4944,7 @@ $('acPtArch').onchange = async e => {
     acPtPintar(); try{ acTecPintar(); }catch(e){}
     toast(`✅ ${esMidi ? 'MIDI' : 'Partitura'} juntado${esMidi ? '' : 'a'}: ${notas.length} notas (${junto} % de coincidencia)`);
   }catch(err){ toast('⚠ ' + (err && err.message || 'No se pudo abrir la partitura')); }
-};
+}
 $('acRep2').onclick = () => acRepPoner(2);
 $('acRep4').onclick = () => acRepPoner(4);
 for(const b of $('acPartes').querySelectorAll('button')) b.onclick = () => {
@@ -5218,7 +5291,7 @@ window.notasAviso = async o => {
   if(!o || o.clave !== acPas.clave) return;
   if(o.p != null && !o.ok && !o.error){ acPas.p = o.p; acPasPintar(); try{ acTecPintar(); }catch(e){} return; }
   acPas.trabajando = false;
-  if(o.error){ acPasPintar(); try{ acTecPintar(); }catch(e){} setTimeout(() => { try{ acIAAsegurar(acCanc); }catch(e){} }, 500); return toast('⚠ No se pudo reconocer: ' + o.error); }
+  if(o.error){ if(acPtPend && acPtPend.clave === o.clave){ acPtPend = null; acPtPintar(); } else acPtSeguir(); acPasPintar(); try{ acTecPintar(); }catch(e){} setTimeout(() => { try{ acIAAsegurar(acCanc); }catch(e){} }, 500); return toast('⚠ No se pudo reconocer: ' + o.error); }
   try{
     const buf = await (await fetch('/notas/' + o.clave)).arrayBuffer();
     const nT = new DataView(buf).getInt32(0, true), on = new Uint8Array(buf, 4, nT * 88);
@@ -5233,7 +5306,14 @@ window.notasAviso = async o => {
   }catch(e){ toast('⚠ No se pudo leer el resultado'); }
   acPasPintar(); acTecPintar();
   try{ acIAAsegurar(acCanc); }catch(e){}
+  // 🎹 había un MIDI/partitura esperando estas notas: se junta ahora
+  if(acPtPend && acPtPend.clave === o.clave){ const p = acPtPend; acPtPend = null; const c = lista.find(x => acVozClave(x) === o.clave); if(c) acPtAplicar(c, p.nombre, p.buf); }
+  else acPtSeguir();
 };
+// la app estaba escuchando otra canción: al terminar, escucha la del MIDI que espera
+function acPtSeguir(){
+  if(acPtPend && !acPas.trabajando && acCanc && acVozClave(acCanc) === acPtPend.clave) setTimeout(() => { try{ if(!acPas.trabajando) $('acPasBtn').onclick(); }catch(e){} }, 300);
+}
 /* ---- 🧠 Rasgueo con IA (modelo de Klangio, ISMIR 2025, Apache-2.0): golpes ↓ ↑ ✕ más exactos ----
    El celular corre el modelo (Rasgueo.kt) con la guitarra separada si existe; aquí se sacan los golpes (AcordesJAT.golpesIA).
    Se guardan en la canción (acordes.rasgueoIA) → entran en el respaldo de Descargas/AcordesJAT. */

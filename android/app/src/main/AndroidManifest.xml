@@ -45,6 +45,9 @@
                 <data android:scheme="content" />
                 <data android:scheme="file" />
                 <data android:mimeType="audio/*" />
+                <!-- 🎹 MIDI: se abre como partitura -->
+                <data android:mimeType="application/x-midi" />
+                <data android:mimeType="application/midi" />
             </intent-filter>
         </activity>
 

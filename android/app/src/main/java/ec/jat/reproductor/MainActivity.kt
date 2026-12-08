@@ -165,9 +165,35 @@ class MainActivity : Activity() {
     /** ¿Se abrió con el ícono "Acordes JAT"? */
     private fun esAcordes(i: Intent?) = i?.component?.className?.endsWith("AcordesJAT") == true
 
+    /** 🎹 MIDI abierto con "Abrir con" (o desde la lista de MIDI): se manda a la página como partitura. */
+    private var midiPend: String? = null
+
+    private fun nombreDe(uri: Uri): String? = try {
+        if (uri.scheme == "file") java.io.File(uri.path ?: "").name
+        else contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+    } catch (e: Exception) { null } ?: uri.lastPathSegment?.substringAfterLast('/')
+
+    private fun esMidi(uri: Uri, tipo: String?): Boolean =
+        (tipo ?: "").contains("midi", true) || Regex("\\.(mid|midi|kar|rmi)$", RegexOption.IGNORE_CASE).containsMatchIn(nombreDe(uri) ?: "")
+
+    /** Lee el MIDI (máx. 3 MB) y lo deja en JSON {n, b} con los bytes en base64. */
+    private fun midiJson(uri: Uri): String? = try {
+        contentResolver.openInputStream(uri)?.use { s ->
+            val b = s.readBytes(); if (b.size > 3_000_000) null
+            else JSONObject().put("n", nombreDe(uri) ?: "cancion.mid").put("b", android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP)).toString()
+        }
+    } catch (e: Exception) { null }
+
     private fun recibir(i: Intent?) {
         if (i?.action != Intent.ACTION_VIEW) return
         val uri = i.data ?: return
+        if (esMidi(uri, i.type ?: try { contentResolver.getType(uri) } catch (e: Exception) { null })) {
+            val j = midiJson(uri)
+            if (j == null) { Toast.makeText(this, "No pude leer ese MIDI.", Toast.LENGTH_LONG).show(); return }
+            midiPend = j
+            web.evaluateJavascript("window.revisarMidi && revisarMidi()", null)
+            return
+        }
         val ruta = rutaDe(uri)
         if (ruta == null) {
             Toast.makeText(this, "No encontré esa canción en la música del celular.", Toast.LENGTH_LONG).show()
@@ -380,6 +406,42 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun pedirPermiso() { main.post { pedirPermisos() } }
+
+        /** 🎹 MIDI que llegó desde "Abrir con" (se entrega una sola vez). */
+        @JavascriptInterface
+        fun midiPendiente(): String { val p = midiPend ?: ""; midiPend = null; return p }
+
+        /** 🎹 Los MIDI que hay en el celular: [{id, n (nombre), c (carpeta)}] */
+        @JavascriptInterface
+        fun midisBuscar(): String {
+            val arr = JSONArray()
+            val col = mutableListOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DISPLAY_NAME)
+            if (Build.VERSION.SDK_INT >= 29) col.add(MediaStore.Audio.Media.RELATIVE_PATH) else col.add(MediaStore.Audio.Media.DATA)
+            val n = MediaStore.Audio.Media.DISPLAY_NAME
+            val sel = "$n LIKE '%.mid' OR $n LIKE '%.midi' OR $n LIKE '%.kar' OR $n LIKE '%.rmi'"
+            val bases = mutableListOf(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI)
+            if (Build.VERSION.SDK_INT >= 29) bases.add(MediaStore.Downloads.EXTERNAL_CONTENT_URI)
+            val vistos = HashSet<String>()
+            for ((k, base) in bases.withIndex()) try {
+                contentResolver.query(base, col.toTypedArray(), sel, null, "${MediaStore.MediaColumns.DATE_MODIFIED} DESC")?.use { c ->
+                    while (c.moveToNext()) {
+                        val nom = c.getString(1) ?: continue
+                        val carpeta = if (Build.VERSION.SDK_INT >= 29) (c.getString(2) ?: "").trimEnd('/') else (c.getString(2) ?: "").substringBeforeLast('/').substringAfter("/0/")
+                        if (!vistos.add("$carpeta/$nom")) continue
+                        arr.put(JSONObject().put("id", (if (k == 0) "a" else "d") + c.getLong(0)).put("n", nom).put("c", carpeta))
+                    }
+                }
+            } catch (e: Exception) {}
+            return arr.toString()
+        }
+
+        /** 🎹 Lee un MIDI de la lista de midisBuscar: {n, b} (base64) o "" si no se pudo. */
+        @JavascriptInterface
+        fun midiLeer(id: String): String {
+            val num = id.drop(1).toLongOrNull() ?: return ""
+            val base = if (id.startsWith("d") && Build.VERSION.SDK_INT >= 29) MediaStore.Downloads.EXTERNAL_CONTENT_URI else MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+            return midiJson(ContentUris.withAppendedId(base, num)) ?: ""
+        }
 
         /** Canción que llegó desde "Abrir con" (se entrega una sola vez). */
         @JavascriptInterface

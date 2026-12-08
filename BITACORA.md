@@ -106,3 +106,10 @@
 - index.html: 🛣 Autopista (acAutoNotas, acAutoPintar, acAutoFondo, acAutoFicha; acAj.auto y acAj.autoZoom). Primera versión se trababa (36 cuadros/s); versión final 60 cuadros/s con fondo copiado, fichas como figuritas, sin sombras.
 - Pruebas duras: pruebas_autopista/prueba_autopista.py (15 ✔) y medir.py; pruebas de partitura, MIDI, sonar y partes siguen bien.
 - Respaldo: acAj.auto y acAj.autoZoom van con los ajustes (respaldo de Descargas/AcordesJAT). No hay datos nuevos de canciones.
+
+## 7 dic 2026 — «No reconoce MIDI» (v1.0.13)
+- Jorge: «No reconoce midi». Causas encontradas: (1) Android guarda los .mid como audio, así que salían en la lista de canciones y al tocarlos no sonaban; (2) «Abrir con» los trataba como canción; (3) si la canción no tenía las notas escuchadas, la app rechazaba el MIDI y pedía tocar «Reconocer» y volver a abrirlo.
+- Biblioteca.kt (SIN_VOCES): fuera .mid/.midi/.kar/.rmi de todas las listas de canciones. MainActivity.kt: recibir() reconoce MIDI (tipo o nombre) y lo manda a la página (midiPendiente → revisarMidi); midisBuscar() y midiLeer(id) para la lista de MIDI del celular (Música y Descargas). Manifiesto: application/x-midi y application/midi en «Abrir con».
+- index.html: acPtAplicar (junta partitura/MIDI con una canción); acPtPend espera las notas y se junta solo al terminar (acPtSeguir si estaba escuchando otra); acMidiLlega pregunta la canción con ⭐ sugerida (acPalabras/acParecido, sin palabras de relleno como lyrics, trascrizione, by); botón 🎹 Buscar MIDI en el celular.
+- Pruebas duras: pruebas_partitura/prueba_midi_llega.py (10 ✔), prueba_midi.js, prueba_autopista.py: todo bien.
+- Respaldo: el MIDI juntado se guarda en la canción (partitura) → va en el respaldo de Descargas/AcordesJAT.

@@ -59,6 +59,12 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] 🛣 Autopista (idea de Jorge): botón «🛣 Ver como autopista» cambia el dibujo del acorde por la tablatura que corre: 6 cuerdas acostadas (6.ª abajo), fichas con el traste grande y un color por traste, borde naranja = pulgar y azul = dedos, cola = cuánto dura, línea donde se toca con brillo y ondas, bolita que salta de nota en nota con su camino de puntos, acordes arriba, pulso de fondo. Zoom automático y −/+. Tocarla = pausar/seguir. Funciona con partitura/MIDI y con las notas oídas, velocidad de práctica, solo bajo/melodía, repetir, transportar y cejilla. Se guarda.
 - [x] ⚡ La pantalla de acordes gasta la mitad: ya no reescribe reloj, barra y cuenta 60 veces por segundo; búsquedas binarias en notas y letra.
 
+## Hechas (7 dic 2026 — «No reconoce MIDI», v1.0.13)
+- [x] 🎹 Los .mid ya no salen en la lista de canciones (no se pueden escuchar; antes parecía que la app no los reconocía).
+- [x] 🎹 «Abrir con → Acordes JAT» desde Archivos, WhatsApp o Descargas: pregunta de qué canción es (⭐ sugiere la que más se parece por el nombre), la abre y junta el MIDI.
+- [x] 🎹 Botón «🎹 Buscar MIDI en el celular» en la caja de partitura: lista los MIDI del celular (⭐ el que más se parece a la canción abierta).
+- [x] 🎹 Si la app todavía no escuchó las notas de la canción, las escucha sola y junta el MIDI al terminar (antes pedía tocar «Reconocer» y volver a abrir el MIDI). Si estaba escuchando otra canción, espera y sigue.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.

@@ -62,9 +62,12 @@ object Biblioteca {
     const val RECIENTES = "recientes"
 
     /** Las voces separadas (🎤 Solo voz) se guardan en Descargas/AcordesJAT/Voces: no son canciones de la lista. */
-    val SIN_VOCES: String = if (Build.VERSION.SDK_INT >= 29)
+    val SIN_VOCES: String = (if (Build.VERSION.SDK_INT >= 29)
         " AND (${MediaStore.Audio.Media.RELATIVE_PATH} IS NULL OR ${MediaStore.Audio.Media.RELATIVE_PATH} NOT LIKE 'Download/AcordesJAT/%')"
-    else " AND ${MediaStore.Audio.Media.DATA} NOT LIKE '%/Download/AcordesJAT/%'"
+    else " AND ${MediaStore.Audio.Media.DATA} NOT LIKE '%/Download/AcordesJAT/%'") +
+        // 🎹 los MIDI no son canciones para escuchar: se abren como partitura (dic 2026)
+        " AND ${MediaStore.Audio.Media.DISPLAY_NAME} NOT LIKE '%.mid' AND ${MediaStore.Audio.Media.DISPLAY_NAME} NOT LIKE '%.midi'" +
+        " AND ${MediaStore.Audio.Media.DISPLAY_NAME} NOT LIKE '%.kar' AND ${MediaStore.Audio.Media.DISPLAY_NAME} NOT LIKE '%.rmi'"
 
     fun canciones(ctx: Context): List<Cancion> {
         val c = cache
