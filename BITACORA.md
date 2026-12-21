@@ -132,3 +132,14 @@
 - Duración: 474 negras a 180 bpm = 158 s; el WAV generado dura 159,7 s.
 - El MIDI de Clayderman no se sube al repositorio (derechos de autor).
 
+
+## 20 dic 2026 — 📜 Compases con rasgueo, letra, tablatura y línea de tiempo + 💾 Guardar como MIDI + sello de cera
+- Jorge mandó una captura de Ultimate Guitar («That Was Yesterday»): compases en cuadritos con ↓↑ y la letra debajo; le falta la línea de tiempo. Después pidió el punteo dentro de los compases y preguntó si la app convierte la canción a MIDI. Regla nueva de Jorge: ahorrar tokens y código súper liviano en todos sus programas.
+- Lluvia de ideas: pruebas_compases/LLUVIA_IDEAS.md.
+- index.html: botón «📜 Compases con rasgueo y letra» (acAj.comp). acCompReloj (golpes de la canción o golpes por minuto → posición en golpes), acCompArmar (una fila por compás: 1.ª casilla con el acorde, ↓↑ de la forma elegida o del rasgueo reconocido, cambios a mitad de compás, letra en la casilla donde se canta, tablatura del punteo a la semicorchea), acCompMapa (línea de tiempo de toda la canción por colores; tocar = ir ahí), acCompVivo (cada cuadro solo mueve la raya y enciende la casilla; la hoja se rearma solo si cambia su clave). Tocar un compás = ir ahí.
+- Tablatura: 1.ª cuerda arriba, número = traste, naranja = bajo. Usa acAutoNotas (lo mismo que la autopista: partitura/MIDI o notas oídas).
+- 💾 «Guardar las notas como MIDI» (caja de arpegios y escalas): AcordesJAT.escribirMIDI (formato 0, 480 pulsos, guitarra de acero) → Descargas/AcordesJAT (AndroidJAT.guardarMidi; Respaldo.guardarEnDescargas acepta bytes y tipo).
+- Choque encontrado en las pruebas: la clase .on del panel pinta verde; la casilla viva usa .vivo.
+- Ícono: sello de cera roja con la uñeta y el diagrama de acorde en relieve (vector por código), fondo pergamino.
+- Pruebas duras: pruebas_compases/prueba_compases.py (23 ✔): compases, ↓↑, cambio a mitad, letra, tablatura, raya a la mitad del compás, tocar compás y línea de tiempo, sencillo y vals 3/4, sin golpes medidos, 1,4 ms por cuadro con CPU 6× lento, hoja armada en 105 ms, sin desborde a 393 px, MIDI de ida y vuelta 600/600 notas.
+- Respaldo: acAj.comp va con los ajustes (respaldo de Descargas/AcordesJAT). El MIDI se guarda como archivo en Descargas/AcordesJAT.

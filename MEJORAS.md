@@ -70,6 +70,11 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] 🎹 Tocar un MIDI sin tener la canción en audio: la app crea la canción con sonido de piano y la partitura exacta (acordes, autopista, rasgueo y práctica funcionan igual). Pruebas: pruebas_partitura/prueba_midi_solo.py.
 - [x] 💾 El respaldo guarda el MIDI de las canciones de MIDI solo y las recrea al cargarlo.
 
+## Hechas (20 dic 2026 — compases estilo Ultimate Guitar)
+- [x] 📜 Compases con rasgueo ↓↑, letra debajo de cada golpe y tablatura del punteo; línea de tiempo (raya que corre + mapa de toda la canción, tocar = ir ahí).
+- [x] 💾 Guardar las notas reconocidas como MIDI (Descargas/AcordesJAT).
+- [x] 🔴 Ícono sello de cera.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -92,3 +97,5 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] 📄 Partituras con repeticiones (barras de repetición, D.C., al Coda): hoy se leen de corrido, sin repetir.
 - [ ] 🎹 Octavas y partes del MIDI solo: hoy suena todo lo de la pista de guitarra con piano; revisar con canciones reales de Jorge.
 - [ ] 🎹 «Compartir» con application/octet-stream (algunos administradores de archivos) todavía no llega a la app.
+- [ ] 📜 Compases: partes (Intro, Estrofa, Coro) como pestañas; repetir un compás; sonar el golpe al tocar una flecha. Probar en el Redmi con canciones reales.
+- [ ] 🎼 Compases: pentagrama opcional (hoy tablatura).

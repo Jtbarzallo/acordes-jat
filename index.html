@@ -334,6 +334,41 @@
   #acLetTx .ln{font-size:calc(21px * var(--acL,1));line-height:1.2;margin:10px 0 2px;color:#999;transition:color .2s}
   #acLetTx .ln.act{color:#111;font-weight:700}
   #acLetTx .ln.ya{color:#bbb}
+  /* 📜 Compases con rasgueo, letra y línea de tiempo */
+  #acCompBar{margin-top:10px}
+  #acCompBtn{width:100%;font-size:18px;font-weight:800;padding:12px 14px;border-radius:14px;border:2px solid #f59e0b;background:#2a1d08;color:#fff3dc}
+  #acCompBtn.on{background:#f59e0b;color:#1a1200}
+  #acordesP.compOn #acLetra{display:none!important}
+  #acComp{display:none;background:#fff;color:#111;border-radius:18px;margin-top:10px;padding:10px 10px 12px}
+  #acordesP.compOn #acComp{display:block}
+  #acComp .cab{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#444;font-weight:800;gap:6px}
+  #acComp .cab button{background:#eee!important;color:#111!important;font-size:15px;padding:6px 10px;border-radius:10px}
+  #acCompTx{position:relative;max-height:58vh;overflow-y:auto;margin-top:6px}
+  #acCompTx .msg{color:#555;font-size:16px;padding:14px 4px}
+  #acCompTx .fi{position:relative;padding-bottom:4px;cursor:pointer}
+  #acCompTx .ce{display:grid;gap:3px;height:calc(52px * var(--acL,1))}
+  #acCompTx .ce>i{position:relative;background:var(--cl);border-radius:3px;font-style:normal}
+  #acCompTx .ce>i.c0{background:var(--c);color:#fff;font-weight:900;font-size:calc(19px * var(--acL,1));display:flex;align-items:flex-start;justify-content:center;padding-top:calc(5px * var(--acL,1));letter-spacing:-.5px;overflow:hidden;white-space:nowrap}
+  #acCompTx .ce>i b{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(17px * var(--acL,1));line-height:1;color:var(--c);font-weight:900}
+  #acCompTx .ce>i.c0 b,#acCompTx .ce>i.c0 b.f{color:#fff;font-size:calc(12px * var(--acL,1))}
+  #acCompTx .ce>i b.d{bottom:3px}
+  #acCompTx .ce>i b.u{top:3px}
+  #acCompTx .ce>i b.f{font-size:calc(22px * var(--acL,1))}
+  #acCompTx .ce>i u{position:absolute;left:1px;top:1px;text-decoration:none;font-size:calc(12px * var(--acL,1));font-weight:900;color:#fff;background:var(--c2);border-radius:3px;padding:0 3px;white-space:nowrap;z-index:1}
+  #acCompTx .ce>i.vivo{background:var(--c);box-shadow:inset 0 0 0 3px #111}
+  #acCompTx .ce>i.vivo b{color:#fff}
+  #acCompTx .le{position:relative;height:calc(28px * var(--acL,1));font-family:ui-monospace,Menlo,Consolas,monospace;font-size:calc(19px * var(--acL,1));white-space:nowrap;overflow:hidden}
+  #acCompTx .le span{position:absolute;top:2px}
+  #acCompTx .fi.ya{opacity:.45}
+  #acCompTx .fi.act .le{font-weight:800}
+  #acCompTx .tb{position:relative;height:calc(84px * var(--acL,1));margin-top:2px;background:repeating-linear-gradient(transparent 0 calc(7px * var(--acL,1) - 1px),#9aa0a6 0 calc(7px * var(--acL,1)),transparent 0 calc(14px * var(--acL,1)))}
+  #acCompTx .tb span{position:absolute;transform:translate(-50%,-50%);background:#fff;font:900 calc(14px * var(--acL,1))/1 ui-monospace,Menlo,monospace;padding:0 2px;color:#111}
+  #acCompTx .tb span.b{color:#c2410c}
+  #acCompRaya{position:absolute;left:0;top:0;width:4px;margin-left:-2px;background:#111;border-radius:2px;pointer-events:none;display:none;z-index:2;will-change:transform}
+  #acCompPie{display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:#333;margin-top:8px}
+  #acCompMapaC{position:relative;margin-top:6px;height:38px;border-radius:8px;overflow:hidden;background:#eee;cursor:pointer}
+  #acCompMapa{width:100%;height:100%;display:block}
+  #acCompMapaR{position:absolute;top:0;bottom:0;left:0;width:3px;margin-left:-1px;background:#111;pointer-events:none;will-change:transform}
   #acLetTx .cw{display:inline-block;vertical-align:bottom;white-space:pre}
   #acLetTx .cw b{display:block;color:#15803d;font-size:.9em;font-weight:800;min-height:1.15em}
   #acLetTx .ln.act .cw b{color:#16a34a}
@@ -793,6 +828,12 @@
       <div id="acTecFranja" title="Toca para ir a esa parte"></div>
       <div id="acTecLey"><span style="--c:#f59e0b">Rasgueo</span><span style="--c:#60a5fa">Arpegio</span><span style="--c:#c084fc">Punteo</span><span style="--c:#34d399">Fingerstyle</span></div>
     </div>
+    <div id="acCompBar"><button id="acCompBtn">📜 Compases con rasgueo y letra: No</button></div>
+    <div id="acComp"><div class="cab"><span>📜 COMPASES · RASGUEO · LETRA</span><span><button id="acCoM">A−</button> <button id="acCoP">A+</button></span></div>
+      <div id="acCompTx"><div id="acCompRaya"></div></div>
+      <div id="acCompPie"><span id="acCompN">—</span><span id="acCompT"></span></div>
+      <div id="acCompMapaC" title="Línea de tiempo: toca para ir a esa parte"><canvas id="acCompMapa"></canvas><div id="acCompMapaR"></div></div>
+    </div>
     <div id="acLetra"><div class="cab"><span>🎤 LETRA CON ACORDES</span><span><button id="acLetM">A−</button> <button id="acLetP">A+</button></span></div><div id="acLetTx"></div></div>
     <input id="acBarra" type="range" min="0" max="0" step="0.1" value="0">
     <div id="acTiempos"><span id="acTA">0:00</span><span id="acTT">0:00</span></div>
@@ -855,6 +896,7 @@
       <div class="nota" id="acPasNota">Escucha la guitarra y marca en toda la canción dónde rasguea (con ↓↑), dónde puntea y dónde hace arpegios; además te muestra las escalas y dónde tocarlas.</div>
       <div class="bar" id="acPasBarra"><i></i></div>
       <button class="grande" id="acPasBtn">🔍 Reconocer arpegios y escalas</button>
+      <button class="grande" id="acMidiGuardar">💾 Guardar las notas como MIDI</button>
       <div id="acPasLista"></div>
     </div>
     <div class="acVoz" id="acPtCaja" style="border-color:#22d3ee;background:#0b1d22">
@@ -4464,7 +4506,7 @@ function acRepPintar(){
   const pa = $('acPartes'); if(pa) for(const b of pa.querySelectorAll('button')) b.classList.toggle('on', b.dataset.p === (acAj.partes || 'dos'));
   try{ acAuto.forzar = true; }catch(e){}
 }
-function acBucle(){ acRepVigilar(); acTick(false); try{ if(acAj.auto) acAutoPintar(); else acNotaVivo(); }catch(e){} acLetraMarcar(); mPintar(); acVolumenCancion(true); acRAF = requestAnimationFrame(acBucle); }
+function acBucle(){ acRepVigilar(); acTick(false); try{ if(acAj.auto) acAutoPintar(); else acNotaVivo(); }catch(e){} acLetraMarcar(); try{ acCompVivo(); }catch(e){} mPintar(); acVolumenCancion(true); acRAF = requestAnimationFrame(acBucle); }
 async function acPreparar(c){
   if(acPr) acPrSalir(); acSchedUlt = null; acMast.fijo = null; acMast.ult = undefined;
   acCanc = c; acIdx = -2; acCorr = false; acRep = null; try{ acRepPintar(); }catch(e){} try{ acPtPintar(); }catch(e){}
@@ -4715,7 +4757,7 @@ function acCorregir(i){
 
 /* ---- 🎸 Guitarra que suena: tocar un dibujo, rasgueo con la canción y práctica ---- */
 let acG = null, acCtx = null, acPr = null, acSchedUlt = null, acSchedTimer = 0;
-var acAj = {pat: 'balada', vol: 40, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100, vozWifi: false, son: 'acero', modoG: '', volGt: 100, partes: 'dos', cuenta: false};
+var acAj = {pat: 'balada', vol: 40, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100, vozWifi: false, son: 'acero', modoG: '', volGt: 100, partes: 'dos', cuenta: false, comp: false};
 try{ Object.assign(acAj, JSON.parse(localStorage.getItem('reproductorJAT_acAj') || '{}')); }catch(e){}
 // Balance (5 dic 2026): el rasgueo quedaba muy por encima de la canción. Se baja una sola vez.
 try{ if(localStorage.getItem('reproductorJAT_acAj_v') !== '2'){ acAj.vol = Math.min(acAj.vol, 40); localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acAj_v', '2'); } }catch(e){}
@@ -5946,6 +5988,180 @@ function acLetraMarcar(){
 $('acLetBtn').onclick = () => { acAj.letra = !acAj.letra; acGuardarAj(); acPintarRasgueo(); acLetraPreparar(acCanc); };
 $('acLetM').onclick = () => { acAj.letTam = Math.max(70, (acAj.letTam || 100) - 10); acGuardarAj(); acLetraPintar(); };
 $('acLetP').onclick = () => { acAj.letTam = Math.min(180, (acAj.letTam || 100) + 10); acGuardarAj(); acLetraPintar(); };
+// ---------- 📜 Compases con rasgueo, letra y línea de tiempo (estilo Ultimate Guitar) — pruebas_compases/LLUVIA_IDEAS.md ----------
+var acComp = {clave: null, M: [], b: null, act: -1, cel: -1, toque: 0, celEl: null, w: 0};
+const AC_COLORES = ['#00a7bd', '#e09a00', '#a845d8', '#f47100', '#dc3f78', '#2f74e0', '#16a34a', '#8a5a14', '#5b5bd6', '#c2410c'];
+// posición en golpes (continua) de un tiempo, y tiempo de una posición: con los golpes de la canción o con los golpes por minuto
+function acCompReloj(a){
+  const G = a.golpes, aj = (a.ajg || 0) / 1000;
+  if(G && G.length > 8){
+    const n = G.length, d0 = G[1] - G[0], d1 = G[n - 1] - G[n - 2];
+    const pos = t => { t -= aj; if(t <= G[0]) return (t - G[0]) / d0; if(t >= G[n - 1]) return n - 1 + (t - G[n - 1]) / d1;
+      let lo = 0, hi = n - 1; while(hi - lo > 1){ const m = (lo + hi) >> 1; if(G[m] <= t) lo = m; else hi = m; } return lo + (t - G[lo]) / (G[lo + 1] - G[lo]); };
+    const tiempo = b => { if(b <= 0) return G[0] + b * d0 + aj; if(b >= n - 1) return G[n - 1] + (b - n + 1) * d1 + aj; const j = Math.floor(b); return G[j] + (b - j) * (G[j + 1] - G[j]) + aj; };
+    return {pos, tiempo, fase: a.fase || 0, medidos: true};
+  }
+  const g = 60 / acBpm(), x = a.seg.find(s => s[1] !== 'N'), t0 = x ? x[0] : 0;
+  return {pos: t => (t - t0) / g, tiempo: b => t0 + b * g, fase: 0, medidos: false};
+}
+function acCompClave(){
+  const c = acCanc, a = c && c.acordes; if(!a || !a.seg) return '';
+  const TG = acGolpesTec(a);
+  return [c.id, acAj.pat, a.tr || 0, acCej(a), acSimp ? 1 : 0, a.seg.length, (a.golpes || []).length, a.ajg || 0, a.fase || 0, a.bpm || 0, acBpm(),
+    TG ? TG.length : 0, (c.letraSync || '').length, acAj.letTam || 100, acComp.w, a.man ? 1 : 0, acNotasLista(a).length].join('|');
+}
+// arma todos los compases: casillas de corcheas, golpes ↓↑, acordes y letra
+function acCompArmar(){
+  const c = acCanc, a = c && c.acordes, tx = $('acCompTx'), raya = $('acCompRaya');
+  tx.innerHTML = ''; tx.append(raya); raya.style.display = 'none'; acComp.M = []; acComp.act = -1; acComp.cel = -1; acComp.celEl = null;
+  if(!a || !a.seg){ tx.insertAdjacentHTML('beforeend', '<div class="msg">Espera a que salgan los acordes…</div>'); acCompMapa(); return; }
+  const pat = AcordesJAT.PATRONES[acAj.pat] || AcordesJAT.PATRONES.balada, comp = pat.comp || 4, nC = comp * 2;
+  const R = acCompReloj(a); acComp.b = {R, comp, nC};
+  const dur = audio.duration || a.dur || (a.seg.length ? a.seg[a.seg.length - 1][0] + 4 : 0);
+  const q = t => Math.round((R.pos(t) - R.fase) * 2);                 // corchea (desde el compás 0)
+  const primero = a.seg.find(s => s[1] !== 'N'); if(!primero){ tx.insertAdjacentHTML('beforeend', '<div class="msg">Esta canción no tiene acordes.</div>'); acCompMapa(); return; }
+  const m0 = Math.floor(q(primero[0]) / nC), m1 = Math.max(m0, Math.floor((R.pos(dur - 0.05) - R.fase) / comp));
+  if(m1 - m0 > 600){ tx.insertAdjacentHTML('beforeend', '<div class="msg">Canción demasiado larga para la hoja de compases.</div>'); acCompMapa(); return; }
+  const M = [];
+  for(let m = m0; m <= m1; m++) M.push({m, t0: R.tiempo(m * comp + R.fase), t1: R.tiempo((m + 1) * comp + R.fase), ac: '', cam: [], gol: [], pal: []});
+  const enM = (qq, f) => { const k = Math.floor(qq / nC) - m0; if(k >= 0 && k < M.length) f(M[k], ((qq % nC) + nC) % nC); };
+  // acordes: el del inicio de cada compás y los cambios a mitad
+  const colores = {}; let nCol = 0; const col = n => colores[n] || (colores[n] = AC_COLORES[nCol++ % AC_COLORES.length]);
+  for(const x of M){ const k = acIndice(a, x.t0 + 0.03); if(k >= 0 && a.seg[k][1] !== 'N') x.ac = acNom(a, a.seg[k][1]); }
+  for(let k = 0; k < a.seg.length; k++){
+    if(a.seg[k][1] === 'N') continue;
+    const n = acNom(a, a.seg[k][1]); col(n);
+    enM(q(a.seg[k][0]), (x, ce) => { if(ce === 0) x.ac = n; else if(n !== x.ac){ const u = x.cam[x.cam.length - 1]; if(u && u[0] === ce) u[1] = n; else x.cam.push([ce, n]); } });
+  }
+  // golpes ↓↑: los reconocidos de la canción (si se eligió ⭐) o la forma de rasguear elegida
+  const TG = pat.cancion && acGolpesTec(a);
+  const hayAc = t => { const k = acIndice(a, t + 0.03); return k >= 0 && a.seg[k][1] !== 'N'; };
+  if(TG && TG.length){
+    for(const [ev, dir] of TG){ if(!hayAc(ev)) continue; enM(q(ev), (x, ce) => { if(!x.gol.some(g => g[0] === ce)) x.gol.push([ce, dir === 'U' ? 'U' : dir === 'X' ? 'M' : 'D', dir !== 'U']); }); }
+  } else {
+    for(const x of M) for(const [b, dir, f] of pat.g){
+      const ce = Math.round(b * 2); if(ce < 0 || ce >= nC || x.gol.some(g => g[0] === ce)) continue;
+      if(!hayAc(R.tiempo(x.m * comp + R.fase + ce / 2))) continue;
+      x.gol.push([ce, dir, (f || 0) >= 0.9]);
+    }
+  }
+  // punteo: notas de la partitura/MIDI o las que escuchó la app, en su cuerda y traste
+  if(acNotasLista(a).length){
+    for(const n of acAutoNotas(a).N){ const s16 = Math.round((R.pos(n[0]) - R.fase) * 4), k = Math.floor(s16 / (comp * 4)) - m0; if(k < 0 || k >= M.length) continue;   // a la semicorchea más cercana
+      (M[k].tab || (M[k].tab = [])).push([(s16 - (k + m0) * comp * 4 + 1) / (comp * 4), n[2], n[3], n[4]]); }
+  }
+  // letra: cada palabra en la casilla donde se canta
+  if(c.letraSync){
+    const ls = parsearLRC(c.letraSync);
+    ls.forEach((l, i) => {
+      const txt = (l.txt || '').trim(); if(!txt || txt === '♪') return;
+      const sig = i + 1 < ls.length ? ls[i + 1].t : l.t + 8;
+      const largo = Math.max(0.6, Math.min(sig - l.t - 0.15, txt.length * 0.11 + 0.6));
+      let ofs = 0;
+      for(const w of txt.split(/\s+/)){ const pos = txt.indexOf(w, ofs); ofs = pos + w.length;
+        enM(Math.floor((R.pos(l.t + pos / txt.length * largo) - R.fase) * 2 + 0.25), (x, ce) => { const u = x.pal[x.pal.length - 1]; if(u && u[0] === ce) u[1] += ' ' + w; else x.pal.push([ce, w]); }); }
+    });
+  }
+  // dibujar
+  const W = acComp.w || tx.clientWidth || 360, L = (acAj.letTam || 100) / 100, cw = (W - 3 * (nC - 1)) / nC + 3;
+  const cv = acCompArmar.cv || (acCompArmar.cv = document.createElement('canvas')), g2 = cv.getContext('2d');
+  g2.font = `${19 * L}px ui-monospace,Menlo,Consolas,monospace`;
+  const frag = document.createDocumentFragment();
+  M.forEach((x, i) => {
+    const fi = document.createElement('div'); fi.className = 'fi';
+    const c0 = x.ac ? col(x.ac) : '#9aa0a6';
+    const ce = document.createElement('div'); ce.className = 'ce'; ce.style.gridTemplateColumns = `repeat(${nC},1fr)`;
+    ce.style.setProperty('--c', c0); ce.style.setProperty('--cl', c0 + '33');
+    let html = '';
+    for(let k = 0; k < nC; k++){
+      const gg = x.gol.find(z => z[0] === k), cm = x.cam.find(z => z[0] === k);
+      const fl = gg ? `<b class="${gg[1] === 'U' ? 'u' : 'd'}${gg[2] ? ' f' : ''}">${gg[1] === 'U' ? '▲' : gg[1] === 'M' ? '✕' : '▼'}</b>` : '';
+      if(k === 0) html += `<i class="c0">${esc(x.ac || '—')}${fl}</i>`;
+      else html += `<i${cm ? ` style="--cl:${col(cm[1])}33;--c:${col(cm[1])}"` : ''}>${cm ? `<u style="--c2:${col(cm[1])}">${esc(cm[1])}</u>` : ''}${fl}</i>`;
+    }
+    ce.innerHTML = html;
+    // si cambia el acorde a mitad, las casillas siguientes toman su color
+    let cAct = null; for(let k = 1; k < nC; k++){ const cm = x.cam.find(z => z[0] === k); if(cm) cAct = col(cm[1]); else if(cAct) ce.children[k].style.setProperty('--cl', cAct + '33'), ce.children[k].style.setProperty('--c', cAct); }
+    fi.append(ce);
+    const le = document.createElement('div'); le.className = 'le';
+    if(x.pal.length){
+      let fin = 0; const pos = x.pal.map(([k, w]) => { const l = Math.max(k * cw, fin); fin = l + g2.measureText(w + ' ').width; return [l, w]; });
+      const z = fin > W ? Math.max(0.62, W / fin) : 1;
+      if(z < 1) le.style.fontSize = `calc(${19 * z}px * var(--acL,1))`;
+      le.innerHTML = pos.map(([l, w]) => `<span style="left:${(l * z).toFixed(1)}px">${esc(w)}</span>`).join('');
+    }
+    fi.append(le);
+    if(x.tab && x.tab.length){   // 🎼 punteo en tablatura: 1.ª cuerda arriba, número = traste (naranja = bajo)
+      const tb = document.createElement('div'); tb.className = 'tb';
+      tb.innerHTML = x.tab.map(([f, cu, tr, b]) => `<span${b ? ' class="b"' : ''} style="left:${(f * 100).toFixed(1)}%;top:${((5 - cu) * 14 + 7) / 84 * 100}%">${tr}</span>`).join('');
+      fi.append(tb);
+    }
+    fi.onclick = () => { acComp.toque = 0; acIr(x.t0 + 0.01, true); };
+    frag.append(fi); x.el = fi; x.ce = ce;
+  });
+  tx.append(frag); acComp.M = M; acComp.colores = colores;
+  $('acCompT').textContent = R.medidos ? '' : '🥁 ' + acBpm() + ' golpes por minuto (aún sin medir)';
+  acCompMapa(); acCompVivo(true);
+}
+// línea de tiempo de toda la canción: un color por acorde
+function acCompMapa(){
+  const cv = $('acCompMapa'), M = acComp.M, dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth || 360, h = cv.clientHeight || 38;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const a = acCanc && acCanc.acordes, dur = audio.duration || (a && a.dur) || 0; acComp.dur = dur;
+  if(!a || !a.seg || !dur) return;
+  for(let k = 0; k < a.seg.length; k++){
+    const n = a.seg[k][1]; if(n === 'N') continue;
+    const x0 = a.seg[k][0] / dur * w, x1 = (k + 1 < a.seg.length ? a.seg[k + 1][0] : dur) / dur * w;
+    g.fillStyle = (acComp.colores && acComp.colores[acNom(a, n)]) || '#9aa0a6'; g.fillRect(x0, 6, Math.max(1, x1 - x0 - 0.5), h - 12);
+  }
+  g.fillStyle = 'rgba(0,0,0,.35)'; for(const x of M) if(x.m % 4 === 0) g.fillRect(x.t0 / dur * w, h - 6, 1, 6);   // cada 4 compases
+}
+// cada cuadro: solo mueve la raya y enciende la casilla que suena
+function acCompVivo(forzar){
+  if(!acAj.comp || !$('acordesP').classList.contains('ver')) return;
+  if(forzar || (acComp.n = (acComp.n || 0) + 1) % 20 === 0){ const k = acCompClave(); if(k !== acComp.clave){ acComp.clave = k; acCompArmar(); return; } }
+  const M = acComp.M, raya = $('acCompRaya'), t = acTiempo(), dur = acComp.dur || audio.duration || 0;
+  const mr = $('acCompMapaR'); if(dur){ const x = Math.max(0, Math.min(1, t / dur)) * ($('acCompMapaC').clientWidth || 360); if(acComp.xm !== Math.round(x)){ acComp.xm = Math.round(x); mr.style.transform = `translateX(${x.toFixed(1)}px)`; } }
+  if(!M.length || !acComp.b) return;
+  let lo = 0, hi = M.length; while(lo < hi){ const md = (lo + hi) >> 1; if(M[md].t0 <= t) lo = md + 1; else hi = md; }
+  const i = lo - 1;
+  if(i < 0 || t >= M[M.length - 1].t1){ if(raya.style.display !== 'none') raya.style.display = 'none'; if(acComp.act !== -1){ if(acComp.celEl) acComp.celEl.classList.remove("vivo"); acComp.celEl = null; M.forEach(x => x.el.classList.remove('act', 'ya')); acComp.act = -1; } $('acCompN').textContent = (i < 0 ? 'Antes del 1.er compás' : 'Fin') + ' · ' + M.length + ' compases'; return; }
+  const x = M[i], {R, comp, nC} = acComp.b;
+  const fr = Math.max(0, Math.min(0.999, (R.pos(t) - R.fase - x.m * comp) / comp));
+  const cel = Math.floor(fr * nC);
+  if(i !== acComp.act || forzar){
+    if(acComp.act >= 0 && M[acComp.act]) M[acComp.act].el.classList.remove('act');
+    for(let k = 0; k < M.length; k++) M[k].el.classList.toggle('ya', k < i);
+    x.el.classList.add('act'); acComp.act = i; acComp.cel = -1;
+    $('acCompN').textContent = `Compás ${i + 1} de ${M.length}`;
+    raya.style.display = 'block'; raya.style.height = x.ce.offsetHeight + 'px';
+    const tx = $('acCompTx');
+    if(Date.now() - acComp.toque > 4000) tx.scrollTop = x.el.offsetTop - tx.clientHeight * 0.22;
+  }
+  if(cel !== acComp.cel){ if(acComp.celEl) acComp.celEl.classList.remove("vivo"); acComp.celEl = x.ce.children[cel] || null; if(acComp.celEl) acComp.celEl.classList.add("vivo"); acComp.cel = cel; }
+  const px = x.ce.offsetLeft + fr * x.ce.clientWidth, py = x.el.offsetTop;
+  raya.style.transform = `translate(${px.toFixed(1)}px,${py}px)`;
+}
+function acCompAplicar(){
+  const on = !!acAj.comp; $('acordesP').classList.toggle('compOn', on);
+  $('acCompBtn').textContent = '📜 Compases con rasgueo y letra: ' + (on ? 'Sí' : 'No'); $('acCompBtn').classList.toggle('on', on);
+  if(on){ if(acCanc && !acCanc.letraSync && !acCanc.letra && !acCanc.letraNo) try{ acLetraPreparar(acCanc); }catch(e){} acComp.w = $('acCompTx').clientWidth; acComp.clave = null; acCompVivo(true); }
+}
+$('acMidiGuardar').onclick = () => {
+  const c = acCanc, a = c && c.acordes, L = a ? acNotasLista(a) : [];
+  if(!L.length) return toast('Primero toca «🔍 Reconocer arpegios y escalas» para que la app saque las notas');
+  const u = AcordesJAT.escribirMIDI(L, acBpm()), nom = (titulo(c) || 'cancion').replace(/[^\w áéíóúñÁÉÍÓÚÑ.-]/g, '').trim() + '.mid';
+  if(APP){ let ok = false; try{ ok = AndroidJAT.guardarMidi(nom, acB64Enc(u)); }catch(e){} toast(ok ? '💾 MIDI guardado en Descargas/AcordesJAT: ' + nom : '⚠ No se pudo guardar el MIDI'); return; }
+  const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([u], {type: 'audio/midi'})); l.download = nom; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 4000);
+};
+$('acCompBtn').onclick = () => { acAj.comp = !acAj.comp; acGuardarAj(); acCompAplicar(); toast(acAj.comp ? '📜 La raya negra marca el golpe que suena; toca un compás para ir ahí' : '🎤 Letra con acordes'); };
+$('acCoM').onclick = () => { acAj.letTam = Math.max(70, (acAj.letTam || 100) - 10); acGuardarAj(); try{ acLetraPintar(); }catch(e){} acCompVivo(true); };
+$('acCoP').onclick = () => { acAj.letTam = Math.min(180, (acAj.letTam || 100) + 10); acGuardarAj(); try{ acLetraPintar(); }catch(e){} acCompVivo(true); };
+['touchstart', 'wheel', 'mousedown'].forEach(e => $('acCompTx').addEventListener(e, () => { acComp.toque = Date.now(); }, {passive: true}));
+$('acCompMapaC').onclick = ev => { const r = $('acCompMapaC').getBoundingClientRect(), d = acComp.dur || audio.duration; if(!d) return; acComp.toque = 0; acIr(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * d, true); };
+try{ new ResizeObserver(() => { const w = $('acCompTx').clientWidth; if(w && Math.abs(w - acComp.w) > 4){ acComp.w = w; acCompVivo(true); } else acCompMapa(); }).observe($('acComp')); }catch(e){}
+setTimeout(acCompAplicar, 0);
 
 $('bAcordes').onclick = () => abrirAcordes();
 $('acCerrar').onclick = () => { if(SOLO_ACORDES) acElegirCancion(); else cerrarAcordes(); };

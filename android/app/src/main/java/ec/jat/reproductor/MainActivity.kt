@@ -477,6 +477,11 @@ class MainActivity : Activity() {
             }
         }
 
+        /** 💾 Guarda un MIDI (base64) en Descargas/AcordesJAT. */
+        @JavascriptInterface
+        fun guardarMidi(nombre: String, b64: String): Boolean =
+            Respaldo.guardarEnDescargas(this@MainActivity, nombre, android.util.Base64.decode(b64, android.util.Base64.DEFAULT), "audio/midi")
+
         @JavascriptInterface
         fun estado(titulo: String, artista: String, sonando: Boolean) {
             main.post {

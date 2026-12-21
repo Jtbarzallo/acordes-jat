@@ -1282,6 +1282,20 @@ function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 1
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {tramosConIA, lugarNota, ataquesNotas, leerMusicXML, leerMIDI, anclasMIDI, sonarMIDI, wavDe, alinearPartitura, negrasASeg, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+// 💾 Escribe un MIDI (formato 0) con notas [segundos, midi, …, duración]: 480 pulsos por negra al tempo dado; programa 25 = guitarra de acero
+function escribirMIDI(notas, bpm){
+  const T = 480, sp = 60 / (bpm || 120), ev = [];
+  for(const n of notas){ const m = Math.max(0, Math.min(127, Math.round(n[1]))), t0 = Math.max(0, Math.round(n[0] / sp * T)), d = Math.max(30, Math.round((n[4] || 0.3) / sp * T));
+    ev.push([t0, 1, m], [t0 + d, 0, m]); }
+  ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const vlq = v => { const b = [v & 127]; while(v >>= 7) b.unshift((v & 127) | 128); return b; };
+  const us = Math.round(60e6 / (bpm || 120)), d = [0, 255, 81, 3, us >> 16 & 255, us >> 8 & 255, us & 255, 0, 192, 25];
+  let ult = 0; for(const [t, on, m] of ev){ d.push(...vlq(t - ult), on ? 144 : 128, m, on ? 90 : 0); ult = t; }
+  d.push(0, 255, 47, 0);
+  const n32 = v => [v >>> 24, v >> 16 & 255, v >> 8 & 255, v & 255];
+  return new Uint8Array([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, T >> 8, T & 255, 77, 84, 114, 107, ...n32(d.length), ...d]);
+}
+
+raiz.AcordesJAT = {escribirMIDI, tramosConIA, lugarNota, ataquesNotas, leerMusicXML, leerMIDI, anclasMIDI, sonarMIDI, wavDe, alinearPartitura, negrasASeg, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);
