@@ -75,6 +75,9 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] 💾 Guardar las notas reconocidas como MIDI (Descargas/AcordesJAT).
 - [x] 🔴 Ícono sello de cera.
 
+- [x] ⏪⏩ mover la letra y 🎯 calzarla con la voz separada; búsqueda de letra hasta 8 s de diferencia.
+- [x] Ícono: uñeta cromada sobre cera roja.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.

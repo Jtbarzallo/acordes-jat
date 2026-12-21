@@ -63,6 +63,10 @@ async def main():
         r = await pg.evaluate("""() => { const L = acNotasLista(acCanc.acordes), u = AcordesJAT.escribirMIDI(L, 86), P = AcordesJAT.leerMIDI(u).notas;
           return [L.length, P.length, P.every((n, i) => n[1] === L[i][1])]; }""")
         ok(r[0] == r[1] and r[2], f"MIDI guardado se vuelve a leer igual: {r[1]}/{r[0]} notas")
+        r = await pg.evaluate("""() => { const t0 = parsearLRC(acCanc.letraSync)[0].t; $('acLetDe').click(); acCompVivo(true);
+          return [acCanc.letraDes, +(parsearLRC(acCanc.letraSync)[0].t - t0).toFixed(2), $('acLetAj').parentNode.id, $('acLetDes').textContent]; }""")
+        ok(r[0] == 0.5 and r[1] == 0.5 and r[2] == 'acComp' and r[3] == '+0,5 s', f"⏩ mueve la letra +0,5 s y se ve en la hoja: {r}")
+        await pg.evaluate("$('acLetAn').click()")
         await pg.evaluate("acIr(acComp.M[3].t0 + 0.6); acCompVivo(true)"); await pg.wait_for_timeout(200)
         await pg.locator('#acComp').screenshot(path='/tmp/compases.png')
         ok(not errs, 'sin errores de página' + (f': {errs}' if errs else ''))

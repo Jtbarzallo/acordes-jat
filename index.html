@@ -334,6 +334,9 @@
   #acLetTx .ln{font-size:calc(21px * var(--acL,1));line-height:1.2;margin:10px 0 2px;color:#999;transition:color .2s}
   #acLetTx .ln.act{color:#111;font-weight:700}
   #acLetTx .ln.ya{color:#bbb}
+  #acLetAj{display:flex;gap:6px;align-items:center;margin-top:6px}
+  #acLetAj button{background:#eee!important;color:#111!important;font-size:15px;font-weight:800;padding:8px 10px;border-radius:10px;flex:1}
+  #acLetAj span{font-weight:900;min-width:52px;text-align:center;color:#111}
   /* 📜 Compases con rasgueo, letra y línea de tiempo */
   #acCompBar{margin-top:10px}
   #acCompBtn{width:100%;font-size:18px;font-weight:800;padding:12px 14px;border-radius:14px;border:2px solid #f59e0b;background:#2a1d08;color:#fff3dc}
@@ -834,7 +837,7 @@
       <div id="acCompPie"><span id="acCompN">—</span><span id="acCompT"></span></div>
       <div id="acCompMapaC" title="Línea de tiempo: toca para ir a esa parte"><canvas id="acCompMapa"></canvas><div id="acCompMapaR"></div></div>
     </div>
-    <div id="acLetra"><div class="cab"><span>🎤 LETRA CON ACORDES</span><span><button id="acLetM">A−</button> <button id="acLetP">A+</button></span></div><div id="acLetTx"></div></div>
+    <div id="acLetra"><div class="cab"><span>🎤 LETRA CON ACORDES</span><span><button id="acLetM">A−</button> <button id="acLetP">A+</button></span></div><div id="acLetAj"><button id="acLetAn">⏪ Antes</button><span id="acLetDes">0 s</span><button id="acLetDe">Después ⏩</button><button id="acLetCal">🎯 Calzar</button></div><div id="acLetTx"></div></div>
     <input id="acBarra" type="range" min="0" max="0" step="0.1" value="0">
     <div id="acTiempos"><span id="acTA">0:00</span><span id="acTT">0:00</span></div>
     <div class="acCtrl">
@@ -2914,7 +2917,7 @@ function elegirLetra(resultados, c, dur){
     const cubreT = tt.filter(tiene).length / tt.length, cubreA = ta.length ? ta.filter(tiene).length / ta.length : 0;
     const dif = dur && x.duration ? Math.abs(x.duration - dur) : null;
     if(cubreT < 0.75) return;                              // el título del resultado tiene que estar en lo que sabemos de la canción
-    if(dif !== null && dif > 20) return;                   // otra versión muy distinta de larga: no sirve
+    if(dif !== null && dif > 8) return;                    // otra versión muy distinta de larga: no sirve (lo que queda se corrige con ⏪⏩ / 🎯)
     if(cubreA < 0.5 && !(dif !== null && cubreT === 1 && dif <= (tt.length >= 2 ? 3 : 2))) return;   // sin artista coincidente, solo si título y duración calzan exacto
     const p = cubreT * 3 + cubreA * 3 + (dif === null ? 0 : dif <= 3 ? 3 : dif <= 8 ? 1.5 : 0) + (x.syncedLyrics ? 1 : 0);
     if(p > mejorP){ mejorP = p; mejor = x; }
@@ -5927,7 +5930,7 @@ async function acLetraPreparar(c){
     if(acLet.c !== c) return;
     if(c.letraNo){ tx.innerHTML = '<div class="msg">No se encontró la letra de esta canción.</div>'; return; }
   }
-  acLetraPintar();
+  acLetraPintar(); acLetraDesPintar();
 }
 // Arma cada línea con los acordes encima, en la palabra donde cambian
 function acLetraPintar(){
@@ -5988,6 +5991,44 @@ function acLetraMarcar(){
 $('acLetBtn').onclick = () => { acAj.letra = !acAj.letra; acGuardarAj(); acPintarRasgueo(); acLetraPreparar(acCanc); };
 $('acLetM').onclick = () => { acAj.letTam = Math.max(70, (acAj.letTam || 100) - 10); acGuardarAj(); acLetraPintar(); };
 $('acLetP').onclick = () => { acAj.letTam = Math.min(180, (acAj.letTam || 100) + 10); acGuardarAj(); acLetraPintar(); };
+// ---------- ⏪⏩ 🎯 Mover la letra: corre los tiempos del .lrc (queda guardado en la canción y en el respaldo) ----------
+function moverLRC(txt, d){
+  return txt.replace(/\[(\d+):(\d+(?:\.\d+)?)\]/g, (_, m, s) => { const t = Math.max(0, +m * 60 + +s + d), mm = Math.floor(t / 60);
+    return '[' + String(mm).padStart(2, '0') + ':' + (t - mm * 60).toFixed(2).padStart(5, '0') + ']'; });
+}
+function acLetraMover(d){
+  const c = acLet.c; if(!c || !c.letraSync || !d) return;
+  c.letraSync = moverLRC(c.letraSync, d); c.letraDes = Math.round(((c.letraDes || 0) + d) * 10) / 10;
+  guardarCancion(c); guardarEstado(); acLetraPintar(); acLetraDesPintar();
+  if(lista[actual] === c) try{ pintarLetra(c); }catch(e){}
+}
+function acLetraDesPintar(){ const d = (acLet.c && acLet.c.letraDes) || 0; $('acLetDes').textContent = (d > 0 ? '+' : '') + String(d).replace('.', ',') + ' s'; }
+// 🎯 busca el corrimiento (±15 s) que pone más líneas donde el artista canta: on = voz encendida por cuadro de 0,05 s
+function acCalzarDesfase(on, lineas){
+  const P = [0]; for(const v of on) P.push(P[P.length - 1] + v);
+  const sum = (a, b) => { a = Math.max(0, Math.min(on.length, a)); b = Math.max(0, Math.min(on.length, b)); return P[b] - P[a]; };
+  let mejor = 0, mejorP = -1;
+  for(let d = -300; d <= 300; d += 2){          // pasos de 0,1 s
+    let p = 0; for(const l of lineas){ const k = Math.round(l.t * 20) + d; p += sum(k, k + 12) - 0.5 * sum(k - 6, k); }   // canta al empezar la línea y calla un poco antes
+    if(p > mejorP + 1e-9 || (Math.abs(p - mejorP) < 1e-9 && Math.abs(d) < Math.abs(mejor))){ mejorP = p; mejor = d; }
+  }
+  return mejor / 20;
+}
+$('acLetAn').onclick = () => acLetraMover(-0.5);
+$('acLetDe').onclick = () => acLetraMover(0.5);
+$('acLetCal').onclick = async () => {
+  const c = acLet.c; if(!c || !c.letraSync) return toast('Esta canción no tiene letra con tiempos');
+  if(!(acVoz.estado === 'listo' && acVoz.url && acVoz.urlClave === acVoz.clave)) return toast('🎯 Primero separa la voz: toca «🎤 Solo voz + guitarra» (con WiFi) y vuelve a tocar 🎯');
+  toast('🎯 Escuchando la voz…');
+  try{
+    const b = await acCtx.decodeAudioData(await (await fetch(acVoz.url)).arrayBuffer()), x = b.getChannelData(0), n = Math.floor(b.sampleRate * 0.05), R = [];
+    for(let i = 0; i + n <= x.length; i += n){ let e = 0; for(let j = i; j < i + n; j += 4) e += x[j] * x[j]; R.push(Math.sqrt(e / (n / 4))); }
+    const orden = R.slice().sort((a, b) => a - b), umbral = orden[Math.floor(orden.length * 0.9)] * 0.2;
+    const d = acCalzarDesfase(R.map(v => v > umbral ? 1 : 0), parsearLRC(c.letraSync));
+    if(Math.abs(d) < 0.15) return toast('🎯 La letra ya estaba bien calzada');
+    acLetraMover(d); toast('🎯 Letra movida ' + (d > 0 ? '+' : '') + String(d.toFixed(1)).replace('.', ',') + ' s');
+  }catch(e){ toast('⚠ No se pudo escuchar la voz: ' + e.message); }
+};
 // ---------- 📜 Compases con rasgueo, letra y línea de tiempo (estilo Ultimate Guitar) — pruebas_compases/LLUVIA_IDEAS.md ----------
 var acComp = {clave: null, M: [], b: null, act: -1, cel: -1, toque: 0, celEl: null, w: 0};
 const AC_COLORES = ['#00a7bd', '#e09a00', '#a845d8', '#f47100', '#dc3f78', '#2f74e0', '#16a34a', '#8a5a14', '#5b5bd6', '#c2410c'];
@@ -6008,7 +6049,7 @@ function acCompClave(){
   const c = acCanc, a = c && c.acordes; if(!a || !a.seg) return '';
   const TG = acGolpesTec(a);
   return [c.id, acAj.pat, a.tr || 0, acCej(a), acSimp ? 1 : 0, a.seg.length, (a.golpes || []).length, a.ajg || 0, a.fase || 0, a.bpm || 0, acBpm(),
-    TG ? TG.length : 0, (c.letraSync || '').length, acAj.letTam || 100, acComp.w, a.man ? 1 : 0, acNotasLista(a).length].join('|');
+    TG ? TG.length : 0, (c.letraSync || '').length, c.letraDes || 0, acAj.letTam || 100, acComp.w, a.man ? 1 : 0, acNotasLista(a).length].join('|');
 }
 // arma todos los compases: casillas de corcheas, golpes ↓↑, acordes y letra
 function acCompArmar(){
@@ -6145,6 +6186,7 @@ function acCompVivo(forzar){
 }
 function acCompAplicar(){
   const on = !!acAj.comp; $('acordesP').classList.toggle('compOn', on);
+  if(on) $('acComp').insertBefore($('acLetAj'), $('acCompTx')); else $('acLetra').insertBefore($('acLetAj'), $('acLetTx'));   // ⏪⏩🎯 en la vista que se ve
   $('acCompBtn').textContent = '📜 Compases con rasgueo y letra: ' + (on ? 'Sí' : 'No'); $('acCompBtn').classList.toggle('on', on);
   if(on){ if(acCanc && !acCanc.letraSync && !acCanc.letra && !acCanc.letraNo) try{ acLetraPreparar(acCanc); }catch(e){} acComp.w = $('acCompTx').clientWidth; acComp.clave = null; acCompVivo(true); }
 }

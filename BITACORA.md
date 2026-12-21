@@ -143,3 +143,11 @@
 - Ícono: sello de cera roja con la uñeta y el diagrama de acorde en relieve (vector por código), fondo pergamino.
 - Pruebas duras: pruebas_compases/prueba_compases.py (23 ✔): compases, ↓↑, cambio a mitad, letra, tablatura, raya a la mitad del compás, tocar compás y línea de tiempo, sencillo y vals 3/4, sin golpes medidos, 1,4 ms por cuadro con CPU 6× lento, hoja armada en 105 ms, sin desborde a 393 px, MIDI de ida y vuelta 600/600 notas.
 - Respaldo: acAj.comp va con los ajustes (respaldo de Descargas/AcordesJAT). El MIDI se guarda como archivo en Descargas/AcordesJAT.
+
+## 20 dic 2026 (noche) — ⏪⏩ 🎯 letra que se desfasa + ícono cromado
+- Jorge preguntó por qué la letra no se sincroniza bien. Causas: la letra de lrclib.net está medida sobre otra versión (se aceptaba hasta 20 s de diferencia), no había cómo corregirla, letras mal subidas, palabras repartidas dentro de la línea, y 0,3 s de adelanto a propósito.
+- ⏪ Antes / Después ⏩ (0,5 s): moverLRC corre todos los tiempos del .lrc; queda en c.letraSync (respaldo de etiquetas) y c.letraDes. La barra se ve en la letra y en la hoja de compases; también corrige la letra flotante y la del auto.
+- 🎯 Calzar: con la voz separada, saca la energía cada 0,05 s y busca el corrimiento (±15 s, de a 0,1 s) que pone más líneas donde el artista canta (acCalzarDesfase, 6 ms). Sin voz separada, lo dice.
+- Búsqueda: ahora solo acepta letras de una versión que dure hasta 8 s más o menos (antes 20 s). No se bajó a 3 s para no dejar canciones sin letra; lo que queda se corrige con ⏪⏩ / 🎯.
+- Ícono: uñeta cromada (degradados plateados) con el diagrama grabado, sobre fondo de cera roja (ic_acordes_bg).
+- Pruebas: prueba_letra.py (5 ✔: moverLRC, 🎯 encuentra +3,2 s y +0,7 s con ruido), prueba_compases.py (24 ✔, incluye ⏩ en la hoja).
