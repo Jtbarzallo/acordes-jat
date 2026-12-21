@@ -346,6 +346,7 @@
   #acComp{display:none;background:#fff;color:#111;border-radius:18px;margin-top:10px;padding:10px 10px 12px}
   #acordesP.compOn #acComp{display:block}
   #acComp .cab{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#444;font-weight:800;gap:6px}
+  #acComp .cab button.si{background:#22c55e!important;color:#04210f!important}
   #acComp .cab button{background:#eee!important;color:#111!important;font-size:15px;padding:6px 10px;border-radius:10px}
   #acCompTx{position:relative;max-height:58vh;overflow-y:auto;margin-top:6px}
   #acCompTx .msg{color:#555;font-size:16px;padding:14px 4px}
@@ -357,6 +358,7 @@
   #acCompTx .ce>i.c0 b,#acCompTx .ce>i.c0 b.f{color:#fff;font-size:calc(12px * var(--acL,1))}
   #acCompTx .ce>i b.d{bottom:3px}
   #acCompTx .ce>i b.u{top:3px}
+  #acCompTx .ce>i b.dd{top:50%;transform:translate(-50%,-50%);font-style:italic;font-family:Georgia,serif;letter-spacing:1px}
   #acCompTx .ce>i b.f{font-size:calc(22px * var(--acL,1))}
   #acCompTx .ce>i u{position:absolute;left:1px;top:1px;text-decoration:none;font-size:calc(12px * var(--acL,1));font-weight:900;color:#fff;background:var(--c2);border-radius:3px;padding:0 3px;white-space:nowrap;z-index:1}
   #acCompTx .ce>i.vivo{background:var(--c);box-shadow:inset 0 0 0 3px #111}
@@ -833,7 +835,7 @@
       <div id="acTecLey"><span style="--c:#f59e0b">Rasgueo</span><span style="--c:#60a5fa">Arpegio</span><span style="--c:#c084fc">Punteo</span><span style="--c:#34d399">Fingerstyle</span></div>
     </div>
     <div id="acCompBar"><button id="acCompBtn">📜 Compases con rasgueo y letra: No</button></div>
-    <div id="acComp"><div class="cab"><span>📜 COMPASES · RASGUEO · LETRA</span><span><button id="acCoM">A−</button> <button id="acCoP">A+</button></span></div>
+    <div id="acComp"><div class="cab"><span>📜 COMPASES</span><span><button id="acCoSon">🔊 Guitarra: No</button> <button id="acCoM">A−</button> <button id="acCoP">A+</button></span></div>
       <div id="acCompTx"><div id="acCompRaya"></div></div>
       <div id="acCompPie"><span id="acCompN">—</span><span id="acCompT"></span></div>
       <div id="acCompMapaC" title="Línea de tiempo: toca para ir a esa parte"><canvas id="acCompMapa"></canvas><div id="acCompMapaR"></div></div>
@@ -4821,6 +4823,8 @@ function acProgramar(){
   // 🔊 Arpegio y punteo: suenan nota por nota (en la cuerda que marca el dibujo) y ahí no se rasguea
   const TRn = acTramos(a), Ln = acNotasLista(a), hayNotas = Ln.length > 0 && TRn.some(x => AcordesJAT.enTramoNotas([x], (x[0] + x[1]) / 2, 0));
   const sinRasgueo = ev => hayNotas && AcordesJAT.enTramoNotas(TRn, ev, 0);
+  // 🖐 Fingerstyle: en partes de dedos (arpegio/punteo/fingerstyle) se puntea con el patrón de dedos; si ahí hay notas reconocidas, suenan ellas
+  const FS = acDedosPat(pat), dedos = ev => FS === pat || AcordesJAT.enTramoNotas(TRn, ev, 0), conNotas = ev => acCerca(Ln, ev, 0.45);
   if(hayNotas){
     const tp = a.tr || 0;
     for(const nn of AcordesJAT.notasParaSonar(Ln, TRn, acSchedUlt, hasta)){
@@ -4833,29 +4837,32 @@ function acProgramar(){
   }
   // ⭐ Igual que la canción: los golpes ↓↑ reconocidos en la guitarra, uno por uno
   const TG = pat.cancion && acGolpesTec(a);
+  let soloHuecos = false;
   if(TG && TG.length){
     const tr = acTramos(a);
     const hayRas = tr.some(x => x[2] === 'rasgueo');
-    for(let j = Math.max(0, AcordesJAT.cercano(TG.map(x => x[0]), acSchedUlt) - 1); j < TG.length && TG[j][0] <= hasta; j++){
+    for(let j = Math.max(0, AcordesJAT.cercano(acTiempos(TG), acSchedUlt) - 1); j < TG.length && TG[j][0] <= hasta; j++){
       const [ev, dir] = TG[j];
       if(ev <= acSchedUlt) continue;
       if(hayRas && !tr.some(x => x[2] === 'rasgueo' && ev >= x[0] - 0.2 && ev <= x[1] + 0.2)) continue;
       const k = acIndice(a, ev + 0.03); if(k < 0 || a.seg[k][1] === 'N') continue;
       g.rasguear(acNom(a, a.seg[k][1]), dir === 'U' ? 'U' : dir === 'X' ? 'M' : 'D', acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, dir === 'U' ? 0.65 : 0.9, cej);
     }
-    acSchedUlt = hasta; return;
+    soloHuecos = true;     // abajo: solo las partes de dedos y los huecos donde no se reconocieron golpes
   }
   if(G && G.length > 8){
     // con los golpes de la canción: cada rasgueo cae justo en su golpe
     const aj = (a.ajg || 0) / 1000;
     for(let j = Math.max(0, AcordesJAT.cercano(G, acSchedUlt - aj) - 1); j < G.length && G[j] + aj <= hasta; j++){
       const dj = j + 1 < G.length ? G[j + 1] - G[j] : (j ? G[j] - G[j - 1] : golpe);
-      const pos = (((j - (a.fase || 0)) % pat.comp) + pat.comp) % pat.comp;
-      for(const [b, dir, f, ret] of pat.g){
+      const enD = dedos(G[j] + aj), P = enD ? FS : pat;
+      if(soloHuecos && !enD && acCerca(TG, G[j] + aj, 1.2)) continue;
+      const pos = (((j - (a.fase || 0)) % P.comp) + P.comp) % P.comp;
+      for(const [b, dir, f, ret] of P.g){
         if(Math.floor(b) !== pos) continue;
         const ev = G[j] + (b - pos) * dj + aj;
         if(ev <= acSchedUlt || ev > hasta) continue;
-        if(sinRasgueo(ev)) continue;
+        if(enD ? conNotas(ev) : sinRasgueo(ev)) continue;
         const k = acIndice(a, ev + 0.03); if(k < 0 || a.seg[k][1] === 'N') continue;
         g.rasguear(acNom(a, a.seg[k][1]), dir, acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, f, cej, false, (ret || 0) / 1000);
       }
@@ -4868,10 +4875,12 @@ function acProgramar(){
     if(a.seg[i][1] === 'N') continue;
     const n = acNom(a, a.seg[i][1]);
     for(let k = Math.max(0, Math.floor((acSchedUlt - s0) / comp)); s0 + k * comp < Math.min(s1, hasta); k++){
-      for(const [b, dir, f, ret] of pat.g){
+      const enD = dedos(s0 + k * comp + comp / 2);
+      if(soloHuecos && !enD && acCerca(TG, s0 + k * comp + comp / 2, 1.2)) continue;
+      for(const [b, dir, f, ret] of (enD ? FS : pat).g){
         const ev = s0 + k * comp + b * golpe;
         if(ev <= acSchedUlt || ev > hasta || ev >= s1 - 0.02) continue;
-        if(sinRasgueo(ev)) continue;
+        if(enD ? conNotas(ev) : sinRasgueo(ev)) continue;
         g.rasguear(n, dir, acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, f, cej, false, (ret || 0) / 1000);
       }
     }
@@ -4937,7 +4946,7 @@ function acMuestraPatron(){
 $('acConCancion').onclick = () => {
   acAj.con = !acAj.con; acGuardarAj(); acSchedUlt = null; if(acG && !acAj.con) acG.callar();
   if(acAj.con){ acGuit(); acBpmMedir(); }
-  acPintarRasgueo(); toast(acAj.con ? '🎸 La guitarra rasguea junto con la canción' : 'Rasgueo apagado');
+  acPintarRasgueo(); toast(acAj.con ? '🎸 La guitarra toca junto con la canción (rasgueo o dedos, según la parte)' : 'Guitarra apagada'); try{ acCoSonPintar(); }catch(e){}
 };
 $('acPractica').onclick = () => { if(acPr) acPrSalir(); else { acBpmMedir(); acPrEntrar(); if(acAj.cuenta && acPr){ acPrPausar(); acContar(acPrSeguir); } } };
 // ⏱ Cuenta regresiva 3-2-1 antes de sonar al practicar (pruebas_autopista/LLUVIA_IDEAS.md, idea 13)
@@ -5434,6 +5443,14 @@ function acTramos(a){
   if(m && m.g === g) return m.r;
   const r = AcordesJAT.tramosConIA(T.tramos, g); acTramosMemo.set(T, {g, r}); return r;
 }
+const acTiemposMemo = new WeakMap();
+// ¿hay algún evento [t, …] a menos de r segundos? (búsqueda binaria, los tiempos se guardan una vez)
+function acCerca(L, t, r){
+  if(!L || !L.length) return false;
+  const T = acTiempos(L), i = AcordesJAT.cercano(T, t); return i >= 0 && (Math.abs(T[i] - t) <= r || (i > 0 && Math.abs(T[i - 1] - t) <= r));
+}
+function acTiempos(L){ let T = acTiemposMemo.get(L); if(!T){ T = L.map(x => x[0]); acTiemposMemo.set(L, T); } return T; }
+function acDedosPat(pat){ return pat.g.some(e => Array.isArray(e[1])) ? pat : AcordesJAT.PATRONES.fingerstyle_balada; }
 function acGolpesTec(a){ return a && a.rasgueoIA && a.rasgueoIA.g && a.rasgueoIA.g.length ? a.rasgueoIA.g : (a && a.tecnica && a.tecnica.golpes) || null; }
 function acIAAsegurar(c){
   const a = c && c.acordes;
@@ -6075,14 +6092,17 @@ function acCompArmar(){
     const n = acNom(a, a.seg[k][1]); col(n);
     enM(q(a.seg[k][0]), (x, ce) => { if(ce === 0) x.ac = n; else if(n !== x.ac){ const u = x.cam[x.cam.length - 1]; if(u && u[0] === ce) u[1] = n; else x.cam.push([ce, n]); } });
   }
-  // golpes ↓↑: los reconocidos de la canción (si se eligió ⭐) o la forma de rasguear elegida
-  const TG = pat.cancion && acGolpesTec(a);
+  // golpes: ↓↑ en partes de rasgueo (los reconocidos si se eligió ⭐; donde no hay, la forma elegida) y dedos p i m a en partes de fingerstyle
+  const TG = pat.cancion && acGolpesTec(a), FS = acDedosPat(pat), TR = acTramos(a);
   const hayAc = t => { const k = acIndice(a, t + 0.03); return k >= 0 && a.seg[k][1] !== 'N'; };
-  if(TG && TG.length){
-    for(const [ev, dir] of TG){ if(!hayAc(ev)) continue; enM(q(ev), (x, ce) => { if(!x.gol.some(g => g[0] === ce)) x.gol.push([ce, dir === 'U' ? 'U' : dir === 'X' ? 'M' : 'D', dir !== 'U']); }); }
-  } else {
-    for(const x of M) for(const [b, dir, f] of pat.g){
-      const ce = Math.round(b * 2); if(ce < 0 || ce >= nC || x.gol.some(g => g[0] === ce)) continue;
+  for(const x of M) x.dedos = FS === pat || AcordesJAT.enTramoNotas(TR, (x.t0 + x.t1) / 2, 0);
+  if(TG && TG.length)
+    for(const [ev, dir] of TG){ if(!hayAc(ev)) continue; enM(q(ev), (x, ce) => { if(!x.dedos && !x.gol.some(g => g[0] === ce)) x.gol.push([ce, dir === 'U' ? 'U' : dir === 'X' ? 'M' : 'D', dir !== 'U']); }); }
+  for(const x of M){
+    if(x.gol.length) continue;
+    const P = x.dedos ? FS : pat, esc = comp / P.comp;
+    for(const [b, dir, f] of P.g){
+      const ce = Math.round(b * esc * 2); if(ce < 0 || ce >= nC || x.gol.some(g => g[0] === ce)) continue;
       if(!hayAc(R.tiempo(x.m * comp + R.fase + ce / 2))) continue;
       x.gol.push([ce, dir, (f || 0) >= 0.9]);
     }
@@ -6091,6 +6111,16 @@ function acCompArmar(){
   if(acNotasLista(a).length){
     for(const n of acAutoNotas(a).N){ const s16 = Math.round((R.pos(n[0]) - R.fase) * 4), k = Math.floor(s16 / (comp * 4)) - m0; if(k < 0 || k >= M.length) continue;   // a la semicorchea más cercana
       (M[k].tab || (M[k].tab = [])).push([(s16 - (k + m0) * comp * 4 + 1) / (comp * 4), n[2], n[3], n[4]]); }
+  }
+  for(const x of M){
+    if(!x.dedos || (x.tab && x.tab.length)) continue;
+    x.tab = [];
+    for(const [ce, dir] of x.gol){
+      const cuerdas = Array.isArray(dir) ? dir : dir === 'B' ? [0] : dir === 'B2' ? [1] : null; if(!cuerdas) continue;
+      const k = acIndice(a, R.tiempo(x.m * comp + R.fase + ce / 2) + 0.03), fo = k >= 0 && a.seg[k][1] !== 'N' && AcordesJAT.forma(acNom(a, a.seg[k][1])); if(!fo) continue;
+      const us = [0, 1, 2, 3, 4, 5].filter(c => fo.t[c] >= 0);
+      for(const i of cuerdas){ const c = us[Math.min(i, us.length - 1)]; if(c != null) x.tab.push([(ce + 0.5) / nC, c, fo.t[c], i === 0]); }
+    }
   }
   // letra: cada palabra en la casilla donde se canta
   if(c.letraSync){
@@ -6117,7 +6147,8 @@ function acCompArmar(){
     let html = '';
     for(let k = 0; k < nC; k++){
       const gg = x.gol.find(z => z[0] === k), cm = x.cam.find(z => z[0] === k);
-      const fl = gg ? `<b class="${gg[1] === 'U' ? 'u' : 'd'}${gg[2] ? ' f' : ''}">${gg[1] === 'U' ? '▲' : gg[1] === 'M' ? '✕' : '▼'}</b>` : '';
+      const fl = !gg ? '' : (Array.isArray(gg[1]) || gg[1] === 'B' || gg[1] === 'B2') ? `<b class="dd">${acDedosLetras(x, gg[1], k, nC)}</b>`
+        : `<b class="${gg[1] === 'U' ? 'u' : 'd'}${gg[2] ? ' f' : ''}">${gg[1] === 'U' ? '▲' : gg[1] === 'M' ? '✕' : '▼'}</b>`;
       if(k === 0) html += `<i class="c0">${esc(x.ac || '—')}${fl}</i>`;
       else html += `<i${cm ? ` style="--cl:${col(cm[1])}33;--c:${col(cm[1])}"` : ''}>${cm ? `<u style="--c2:${col(cm[1])}">${esc(cm[1])}</u>` : ''}${fl}</i>`;
     }
@@ -6144,6 +6175,12 @@ function acCompArmar(){
   tx.append(frag); acComp.M = M; acComp.colores = colores;
   $('acCompT').textContent = R.medidos ? '' : '🥁 ' + acBpm() + ' golpes por minuto (aún sin medir)';
   acCompMapa(); acCompVivo(true);
+}
+// 🖐 qué dedo toca: p = pulgar (cuerdas 6.ª-4.ª), i = índice (3.ª), m = medio (2.ª), a = anular (1.ª)
+function acDedosLetras(x, dir, ce, nC){
+  const t = x.tab ? x.tab.filter(n => Math.abs(n[0] - (ce + 0.5) / nC) < 0.02) : [];
+  const cs = t.length ? t.map(n => n[1]) : (Array.isArray(dir) ? dir.map(i => i === 0 ? 0 : 2 + Math.min(i, 3)) : [0]);
+  return [...new Set(cs.map(c => c <= 2 ? 'p' : 'ima'[c - 3]))].join('');
 }
 // línea de tiempo de toda la canción: un color por acorde
 function acCompMapa(){
@@ -6187,6 +6224,7 @@ function acCompVivo(forzar){
 }
 function acCompAplicar(){
   const on = !!acAj.comp; $('acordesP').classList.toggle('compOn', on);
+  acCoSonPintar();
   if(on) $('acComp').insertBefore($('acLetAj'), $('acCompTx')); else $('acLetra').insertBefore($('acLetAj'), $('acLetTx'));   // ⏪⏩🎯 en la vista que se ve
   $('acCompBtn').textContent = '📜 Compases con rasgueo y letra: ' + (on ? 'Sí' : 'No'); $('acCompBtn').classList.toggle('on', on);
   if(on){ if(acCanc && !acCanc.letraSync && !acCanc.letra && !acCanc.letraNo) try{ acLetraPreparar(acCanc); }catch(e){} acComp.w = $('acCompTx').clientWidth; acComp.clave = null; acCompVivo(true); }
@@ -6199,6 +6237,8 @@ $('acMidiGuardar').onclick = () => {
   const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([u], {type: 'audio/midi'})); l.download = nom; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 4000);
 };
 $('acCompBtn').onclick = () => { acAj.comp = !acAj.comp; acGuardarAj(); acCompAplicar(); toast(acAj.comp ? '📜 La raya negra marca el golpe que suena; toca un compás para ir ahí' : '🎤 Letra con acordes'); };
+const acCoSonPintar = () => { $('acCoSon').textContent = '🔊 Guitarra: ' + (acAj.con ? 'Sí' : 'No'); $('acCoSon').classList.toggle('si', !!acAj.con); };
+$('acCoSon').onclick = () => { $('acConCancion').onclick(); acCoSonPintar(); };
 $('acCoM').onclick = () => { acAj.letTam = Math.max(70, (acAj.letTam || 100) - 10); acGuardarAj(); try{ acLetraPintar(); }catch(e){} acCompVivo(true); };
 $('acCoP').onclick = () => { acAj.letTam = Math.min(180, (acAj.letTam || 100) + 10); acGuardarAj(); try{ acLetraPintar(); }catch(e){} acCompVivo(true); };
 ['touchstart', 'wheel', 'mousedown'].forEach(e => $('acCompTx').addEventListener(e, () => { acComp.toque = Date.now(); }, {passive: true}));

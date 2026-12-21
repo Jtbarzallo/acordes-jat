@@ -85,3 +85,12 @@ Diagnóstico (pruebas_fingerstyle/diag.py + diag.js, mismas reglas e IA de la ap
 - Con la guitarra separada casi todo sale bien como notas sueltas, pero lo llama «punteo» cuando en realidad es fingerstyle (bajo del pulgar + melodía arriba) → justo lo que debe reconocer la etapa 2.
 - Antes de v1.0.7 además se rasgueaba encima del punteo con los ritmos normales: eso ya se arregló.
 - Ideas para la etapa 2: (a) si no hay guitarra separada, sugerir separarla antes de reconocer; (b) no contar como golpe un grupo de 2 notas «bajo + aguda» (pinch); (c) clase fingerstyle cuando hay bajo grave en los tiempos fuertes + notas agudas entre medio.
+
+## 20 dic 2026 — «Que toque toda la canción, es fingerstyle»
+Problema (captura de Jorge, compás 105): sin flechas y sin sonido. Causas: (1) en partes de dedos solo sonaban las notas reconocidas → donde no había, silencio; (2) sin notas reconocidas se rasgueaba aunque fuera fingerstyle; (3) con ⭐ los huecos sin golpes reconocidos quedaban vacíos; (4) la guitarra no suena si «con la canción» está apagado.
+- ✅ Partes de dedos (arpegio/punteo/fingerstyle/partitura): suenan las notas reconocidas; donde no hay, se puntea el patrón de dedos (fingerstyle_balada o el de dedos elegido) en la forma del acorde.
+- ✅ Hoja de compases: en partes de dedos, en vez de ↓↑ sale qué dedo toca (p pulgar, i índice, m medio, a anular) y la tablatura se llena con el patrón cuando no hay notas reconocidas.
+- ✅ ⭐ Igual que la canción: los huecos sin golpes reconocidos se rellenan con el rasgueo base (sonido y flechas).
+- ✅ Botón «🔊 Guitarra» en la hoja de compases (enciende/apaga la guitarra junto a la canción).
+- ⚡ Liviano: tiempos de notas/golpes guardados una vez (WeakMap) + búsqueda binaria; nada nuevo por cuadro.
+- ⏭ Después: elegir el patrón de dedos por canción (travis, p-i-m-a, bachata) con sugerencia automática según el compás; modo lento con el dedo resaltado; practicar solo el pulgar o solo i-m-a.

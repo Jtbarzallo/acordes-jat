@@ -155,3 +155,9 @@
 ## 20 dic 2026 — 🔴 Ícono nuevo: sello de cera
 - Ícono cambiado al sello de cera de JAT (dibujado por código, liviano): cera gruesa con relieve, brillo y burbujas; símbolo de la app en metal cromado. Colores por tipo: rojo = música, verde oscuro = estudio, azul = trabajo, negro = herramientas.
 - Archivos: res/drawable/jat_sello_bg.xml, jat_sello_fg.xml, mipmap-anydpi-v26/jat_sello.xml y PNG por densidad (si es Android); .ico / favicon / sello.png según el programa. Los íconos viejos quedan sin usar.
+
+## 20 dic 2026 (noche) — 🖐 Fingerstyle en toda la canción
+- Jorge: «es un fingerstyle; tiene que tocar toda la canción para que el estudiante escuche cómo tocar». Ver pruebas_fingerstyle/LLUVIA_IDEAS.md.
+- acProgramar: en partes de dedos sin notas reconocidas cerca (±0,45 s) puntea el patrón de dedos (acDedosPat); con ⭐ los huecos sin golpes (±1,2 s) se rellenan con el rasgueo base (soloHuecos). acCerca/acTiempos: búsqueda binaria con tiempos guardados.
+- Hoja de compases: x.dedos por compás; p i m a en las casillas (acDedosLetras); tablatura del patrón en la forma del acorde si no hay notas; ⭐ con huecos → forma base. Botón 🔊 Guitarra en la cabecera.
+- Pruebas: prueba_compases.py 29 ✔ (dedos con partitura, parte fingerstyle → p i m a + tablatura + suena punteo, parte rasgueo → ▼▲ y suena rasgueo; 1,1 ms por cuadro; hoja en 66 ms).

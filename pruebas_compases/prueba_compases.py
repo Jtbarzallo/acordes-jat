@@ -28,7 +28,12 @@ async def main():
         ok(65 <= r['n'] <= 72, f"compases: {r['n']} (≈ 200 s a 86 golpes)")
         ok(r['celdas'] == 8, '8 casillas por compás en 4/4')
         ok(r['ac0'] in ('G#m', 'G♯m', 'Abm', 'A♭m'), f"el 1.er compás empieza en G#m ({r['ac0']})")
-        ok(r['gol'] == '0D,2D,3U,5U,6D,7U', f"balada ▼ ▼▲ ▲▼▲: {r['gol']}")
+        r2 = await pg.evaluate("() => [acComp.M[0].dedos, [...acComp.M[0].ce.querySelectorAll('b.dd')].map(b => b.textContent).join(',')]")
+        ok(r2[0] and r2[1] != '', f"con partitura el compás es de dedos y muestra p i m a: {r2[1]}")
+        await pg.evaluate("delete acCanc.acordes.partitura; acCompVivo(true)")
+        r3 = await pg.evaluate("() => acComp.M[0].gol.map(g => g[0] + g[1]).join(',')")
+        ok(r3 == '0D,2D,3U,5U,6D,7U', f"sin partitura (rasgueo) balada ▼ ▼▲ ▲▼▲: {r3}")
+        await pg.evaluate(PREP, True); await pg.evaluate("acAj.pat = 'balada'; acCanc.acordes.cej = 0; acCompVivo(true)")
         ok(r['cam'] == '4A', f"cambio de acorde a mitad del compás 3 en la casilla 5: {r['cam']}")
         ok(r['pal'].startswith('I|') and 'well' in r['pal'], f"letra repartida en las casillas: {r['pal']}")
         ok(r['tab'] == 8, f"tablatura: {r['tab']} notas en el 1.er compás (corcheas)")
@@ -45,7 +50,7 @@ async def main():
         r = await pg.evaluate("""() => { const c = $('acCompMapaC').getBoundingClientRect(); $('acCompMapaC').onclick({clientX: c.left + c.width / 2}); return acTiempo(); }""")
         ok(abs(r - 100) < 1, f"tocar la mitad de la línea de tiempo lleva a 1:40 ({r:.1f} s)")
         # cambiar forma de rasguear y vals 3/4
-        r = await pg.evaluate("() => { acAj.pat = 'sencillo'; acCompVivo(true); const a = acComp.M[0].gol.map(g => g[0] + g[1]).join(','); acAj.pat = 'vals'; acCompVivo(true); return [a, acComp.M[0].ce.children.length]; }")
+        r = await pg.evaluate("() => { delete acCanc.acordes.partitura; acAj.pat = 'sencillo'; acCompVivo(true); const a = acComp.M[0].gol.map(g => g[0] + g[1]).join(','); acAj.pat = 'vals'; acCompVivo(true); return [a, acComp.M[0].ce.children.length]; }")
         ok(r[0] == '0D,2D,4D,6D', f"sencillo ▼▼▼▼: {r[0]}"); ok(r[1] == 6, 'vals 3/4: 6 casillas')
         # sin golpes medidos
         r = await pg.evaluate("() => { acAj.pat = 'balada'; const a = acCanc.acordes, g = a.golpes; a.golpes = null; acCompVivo(true); const n = acComp.M.length, t = $('acCompT').textContent; a.golpes = g; acCompVivo(true); return [n, t]; }")
@@ -60,6 +65,7 @@ async def main():
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})
         ok(await pg.evaluate("$('acComp').scrollWidth <= $('acComp').clientWidth + 1"), 'sin desborde a lo ancho (393 px)')
         # 💾 MIDI: guardar y volver a leer
+        await pg.evaluate(PREP, True)
         r = await pg.evaluate("""() => { const L = acNotasLista(acCanc.acordes), u = AcordesJAT.escribirMIDI(L, 86), P = AcordesJAT.leerMIDI(u).notas;
           return [L.length, P.length, P.every((n, i) => n[1] === L[i][1])]; }""")
         ok(r[0] == r[1] and r[2], f"MIDI guardado se vuelve a leer igual: {r[1]}/{r[0]} notas")
@@ -67,6 +73,17 @@ async def main():
           return [acCanc.letraDes, +(parsearLRC(acCanc.letraSync)[0].t - t0).toFixed(2), $('acLetAj').parentNode.id, $('acLetDes').textContent]; }""")
         ok(r[0] == 0.5 and r[1] == 0.5 and r[2] == 'acComp' and r[3] == '+0,5 s', f"⏩ mueve la letra +0,5 s y se ve en la hoja: {r}")
         await pg.evaluate("$('acLetAn').click()")
+        r = await pg.evaluate("""() => { const a = acCanc.acordes; delete a.partitura; a.tecnica = {v: 2, tramos: [[0, 60, 'fingerstyle'], [60, 200, 'rasgueo']], golpes: []}; acAj.pat = 'balada'; acCompVivo(true);
+          const M = acComp.M, d = M.find(x => x.t1 < 55), r = M.find(x => x.t0 > 65);
+          return [d.dedos, d.tab.length, [...d.ce.querySelectorAll('b.dd')].map(b => b.textContent).join(','), r.dedos, r.gol.map(g => g[0] + g[1]).join(',')]; }""")
+        ok(r[0] and r[1] >= 8 and 'p' in r[2], f"parte de fingerstyle: dedos {r[2]} y {r[1]} notas en la tablatura")
+        ok(not r[3] and r[4] == '0D,2D,3U,5U,6D,7U', f"parte de rasgueo sigue con ▼▲: {r[4]}")
+        r = await pg.evaluate("""() => new Promise(fin => { const T = []; const g = acGuit(); const o = g.rasguear; g.rasguear = (n, dir, t, f) => T.push(Array.isArray(dir) ? 'dedos' : dir);
+          acAj.con = true; acPrEntrar(); acIr(10); acPr.pausa = false; acSchedUlt = null; for(let i = 0; i < 20; i++){ acPr.t0 += 0.15; acProgramar(); }
+          const a1 = T.slice(); T.length = 0; acIr(100); acSchedUlt = null; for(let i = 0; i < 20; i++){ acPr.t0 += 0.15; acProgramar(); }
+          g.rasguear = o; acPr.pausa = true; fin([a1.join(','), T.join(',')]); })""")
+        ok('dedos' in r[0] and 'D' not in r[0], f"suena punteo con los dedos en la parte de fingerstyle: {r[0][:40]}")
+        ok('D' in r[1] and 'dedos' not in r[1], f"suena rasgueo en la parte de rasgueo: {r[1][:40]}")
         await pg.evaluate("acIr(acComp.M[3].t0 + 0.6); acCompVivo(true)"); await pg.wait_for_timeout(200)
         await pg.locator('#acComp').screenshot(path='/tmp/compases.png')
         ok(not errs, 'sin errores de página' + (f': {errs}' if errs else ''))

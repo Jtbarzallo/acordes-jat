@@ -78,6 +78,8 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] ⏪⏩ mover la letra y 🎯 calzarla con la voz separada; búsqueda de letra hasta 8 s de diferencia.
 - [x] Ícono: uñeta cromada sobre cera roja.
 
+- [x] 🖐 Toca toda la canción: dedos donde es fingerstyle (patrón si faltan notas), rasgueo donde es rasgueo, huecos de ⭐ rellenos; p i m a y tablatura en la hoja; botón 🔊 Guitarra.
+
 ## Pendientes
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
@@ -102,3 +104,4 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] 🎹 «Compartir» con application/octet-stream (algunos administradores de archivos) todavía no llega a la app.
 - [ ] 📜 Compases: partes (Intro, Estrofa, Coro) como pestañas; repetir un compás; sonar el golpe al tocar una flecha. Probar en el Redmi con canciones reales.
 - [ ] 🎼 Compases: pentagrama opcional (hoy tablatura).
+- [ ] 🖐 Elegir patrón de dedos por canción (travis, p-i-m-a) con sugerencia automática; modo lento con dedo resaltado; practicar solo pulgar o solo i-m-a.
