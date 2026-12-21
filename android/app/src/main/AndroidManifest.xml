@@ -24,7 +24,7 @@
     <application
         android:allowBackup="true"
         android:largeHeap="true"
-        android:icon="@mipmap/ic_acordes"
+        android:icon="@mipmap/jat_sello"
         android:label="Acordes JAT"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
