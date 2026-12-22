@@ -19,6 +19,7 @@ async def main():
         ok(await pg.evaluate("typeof acContar === 'function' && typeof acCuentaPintar === 'function'"), 'funciones de la cuenta cargadas')
         ok(await pg.evaluate("acAj.cuenta === false"), 'por defecto la cuenta está apagada')
         await pg.evaluate("acCuentaPintar()")
+        await pg.evaluate("acIrTab('pra')")
         ok('No' in (await pg.text_content('#acCuentaBtn')), 'el botón dice No al inicio')
         # secuencia de la cuenta
         await pg.evaluate("""window.__seq = []; window.__hecho = null; const t0 = Date.now();

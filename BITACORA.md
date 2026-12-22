@@ -161,3 +161,16 @@
 - acProgramar: en partes de dedos sin notas reconocidas cerca (±0,45 s) puntea el patrón de dedos (acDedosPat); con ⭐ los huecos sin golpes (±1,2 s) se rellenan con el rasgueo base (soloHuecos). acCerca/acTiempos: búsqueda binaria con tiempos guardados.
 - Hoja de compases: x.dedos por compás; p i m a en las casillas (acDedosLetras); tablatura del patrón en la forma del acorde si no hay notas; ⭐ con huecos → forma base. Botón 🔊 Guitarra en la cabecera.
 - Pruebas: prueba_compases.py 29 ✔ (dedos con partitura, parte fingerstyle → p i m a + tablatura + suena punteo, parte rasgueo → ▼▲ y suena rasgueo; 1,1 ms por cuadro; hoja en 66 ms).
+
+## 21 dic 2026 — 📱 Pantalla sin bajar, rasgueo de principio a fin y flechas de la mano
+- Pedido de Jorge (8 puntos). Lluvia de ideas: pruebas_continuo/LLUVIA_IDEAS.md.
+- Pantalla: arriba siempre fijo (acorde, el que sigue, flechas, volumen/silencio del rasgueo, avance y botones); abajo 5 pestañas (Letra, Rasgueo, Practicar, Acordes, Sonido) con secciones desplegables; barra lateral ☰ con la música. En horizontal, tableta y PC van lado a lado.
+- acordes.js → planRasgueo: una sola lista de golpes de toda la canción (rejilla completada al inicio, al final y en los huecos; «sin acorde» mantiene el anterior; un acorde nuevo siempre se marca). La usan acProgramar, acFlechasPintar y acCompArmar.
+- Forma «Automático» (nueva, por defecto): formasPorCompas elige compás por compás entre las formas de la lista o arma la propia de la canción; en punteo/arpegio/solo sigue la misma base. Compás de 3 si los acordes cambian cada 3.
+- Guitarra(): rasgueo y punteo con cuerdas y volumen separados; callar() también corta lo ya programado. Con la pantalla apagada se programa 1,6 s adelante para que no se corte.
+- acAj v3 (una sola vez): rasgueo encendido con la canción y forma Automático; se quita «con», entran mudoRas, mudoPun, volPun. El respaldo ahora lleva TODOS los ajustes (antes faltaban autopista, compases, partes y cuenta).
+- 🛡 sanearAcordes: análisis null, dañado o a medias se arregla o se vuelve a sacar solo (lo corregido a mano no se toca). 🗂 tipoArchivo/acGrupos: MIDI, pistas, muestras y repetidas (1)/(2) van a la pestaña «MIDI y pistas»; no se borra ningún archivo; «↩ Es canción» la devuelve (c.tipoMan, va en el respaldo).
+- Limpieza: fuera Mixer DJ, Mesa DJ y mezcla automática (unas 1 260 líneas), la medición de velocidad y tono de toda la música, la búsqueda sola de carátulas y años, y el dibujo de listas ocultas. guardarEstado junta los cambios (0,5 s). index.html: 409 KB → 347 KB. Trabajo por segundo con procesador 6× lento: 761 → 544 ms.
+- Pruebas: pruebas_continuo/prueba_plan.js y prueba_app.py (Android simulado con audio de verdad, 393 px); prueba_compases.py y prueba_cuenta.py actualizadas; las demás siguen bien.
+- OJO: la detección de cambios se probó con golpes inventados (con errores a propósito), no con canciones reales en el Redmi. Falta esa prueba.
+- Respaldo: ajustes y clasificación van en el respaldo de Descargas/AcordesJAT.

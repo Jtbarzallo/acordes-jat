@@ -80,14 +80,24 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 
 - [x] 🖐 Toca toda la canción: dedos donde es fingerstyle (patrón si faltan notas), rasgueo donde es rasgueo, huecos de ⭐ rellenos; p i m a y tablatura en la hoja; botón 🔊 Guitarra.
 
+## Hechas (21 dic 2026 — pantalla sin bajar y rasgueo continuo)
+- [x] 📱 Acorde, flechas, silencio y reproducción siempre arriba; 5 pestañas abajo; barra lateral ☰ con la música.
+- [x] 🎸 El rasgueo suena de principio a fin, sin huecos, y no se detiene en punteos ni solos.
+- [x] 🔁 Forma «Automático»: sigue los cambios de rasgueo de la canción; en «Rasgueo» se ve la lista de partes.
+- [x] 🔇 Silencio y volumen del rasgueo siempre a la vista; punteo con su propio volumen; «🎧 Escuchar mejor el punteo».
+- [x] ↓↑ Flechas de la mano sincronizadas con el sonido.
+- [x] 🗂 MIDI, pistas, muestras y repetidas en su pestaña; 🛡 análisis dañados se arreglan solos.
+- [x] ⚡ Fuera Mixer/Mesa DJ y trabajos de fondo que Acordes no usa.
+
 ## Pendientes
+- [ ] 🔁 Probar «Automático» en el Redmi con canciones reales y ajustar (CAMBIO en formasPorCompas).
+- [ ] Quitar también las demás pantallas del reproductor que no se ven (Explorar, Artistas, Décadas, carátulas).
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.
 - [ ] Modo paso a paso: la canción espera a que toques cada nota.
 - [ ] Medir en el Redmi Note 11 el tiempo del rasgueo con IA y probar con canciones de Jorge.
 - [ ] Usar también los acordes que da la IA (24 mayores/menores) para revisar los acordes detectados.
 - [ ] Probar cada ritmo nuevo con canciones reales y ajustar acentos (sobre todo pasillo, albazo y sanjuanito).
-- [ ] Sugerir solos los ritmos de 3/4 y 6/8 (la sugerencia hoy mide en 4 tiempos).
-- [ ] Quitar del código las partes del reproductor que Acordes no usa (Mixer DJ, Android Auto, carátulas, décadas) para que la app sea más liviana.
+- [x] Sugerir solos los ritmos de 3/4 y 6/8 (forma «Automático», 21 dic 2026).
 - [ ] Probar en el Redmi Note 11 y anotar aquí lo que falle.
 - [ ] Ver en el Redmi que «IU del sistema no responde» ya no salga con Voces con WiFi prendido.
 - [ ] Pensar si la separación a mano (🎤/🎸) también debe usar menos núcleos cuando la app queda cerrada.
