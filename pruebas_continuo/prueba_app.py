@@ -59,8 +59,8 @@ async def main():
         ok(not cj, f'siempre a la vista: reproducción, acordes, flechas y silencio {cj}')
         al = await E("(() => { const o = {}; for(const b of $('acTabs').children){ b.click(); o[b.dataset.t] = [document.documentElement.scrollHeight <= innerHeight, $('acPanel').scrollWidth <= $('acPanel').clientWidth + 1, $('acPanel').scrollHeight, $('acPanel').clientHeight]; } return o; })()")
         ok(all(v[0] and v[1] for v in al.values()), f'la página no se desliza ni se sale a los lados: {al}')
-        for t in ['letra', 'ras', 'pra', 'aco', 'son']:
-            await pg.click(f'#acTabs [data-t={t}]'); await pg.wait_for_timeout(250); await pg.screenshot(path=f'{SAL}/p_{t}.png')
+        for t in ['letra', 'mas', 'bu', 'mos', 'mej', 'ras', 'pra', 'son']:
+            await pg.evaluate(f"acIrTab('{t}')"); await pg.wait_for_timeout(250); await pg.screenshot(path=f'{SAL}/p_{t}.png')
         await pg.click('#acTabs [data-t=letra]'); await pg.click('#acCompBtn'); await pg.wait_for_timeout(400); await pg.screenshot(path=SAL + '/p_comp.png')
         ok(await E("acComp.M.length > 20 && acComp.M[2].el.clientHeight > 0"), 'hoja de compases armada')
         # flechas = sonido
@@ -87,7 +87,7 @@ async def main():
         ok(r['S'][0].startswith('rock') and len(r['S']) == 2 and r['S'][1].startswith('sencillo'), f"cambios de forma: {r['S']}")
         ok(abs(r['fuera'][0] - r['dentro'][0]) <= 2 and r['dentro'][1] >= 8, f"en el punteo sigue el mismo rasgueo ({r['fuera'][0]} fuera, {r['dentro'][0]} dentro) y suenan {r['dentro'][1]} notas encima")
         ok(r['solo'][0] == 0 and r['solo'][1] >= 8, f"con el rasgueo en silencio queda solo el punteo ({r['solo'][1]} notas)")
-        await E("acMudo('rasgueo', false, true); acIr(37.5, true)"); await pg.click('#acTabs [data-t=ras]'); await pg.wait_for_timeout(900); await pg.screenshot(path=SAL + '/p_cambio.png')
+        await E("acMudo('rasgueo', false, true); acIr(37.5, true)"); await pg.evaluate("acIrTab('ras')"); await pg.wait_for_timeout(900); await pg.screenshot(path=SAL + '/p_cambio.png')
         # --- canciones con datos malos
         for n in ['Hotel California.mp3', 'Guitarra Mía.mp3', 'De Música Ligera.mp3', 'Lamento Boliviano.mp3']:
             await E(f"acAbrirCon(lista.findIndex(c => c.nombre === {json.dumps(n)}))")
@@ -99,8 +99,8 @@ async def main():
         ok(await E("!$('hoja').classList.contains('ver')"), 'sin preguntar nada')
         # --- autopista, mástil, práctica, acostado
         await pg.click('#acAutoBtn'); await pg.wait_for_timeout(300); await pg.screenshot(path=SAL + '/p_auto.png'); await pg.click('#acAutoBtn')
-        await pg.click('#acTabs [data-t=pra]'); await pg.click('#acPractica'); await pg.wait_for_timeout(800); ok(await E("!!acPr && window.__g.length > 0"), 'practicar suena'); await pg.click('#acPractica')
-        await pg.click('#acMastilBtn'); await pg.wait_for_timeout(300); await pg.screenshot(path=SAL + '/p_mastil.png'); ok(await E("atras() && !acMast.abierto"), 'atrás cierra el mástil')
+        await pg.evaluate("acIrTab('bu')"); await pg.click('#acPractica'); await pg.wait_for_timeout(800); ok(await E("!!acPr && window.__g.length > 0"), 'practicar suena'); await pg.click('#acPractica')
+        await pg.evaluate("acIrTab('mas')"); await pg.click('#acMastilBtn'); await pg.wait_for_timeout(300); await pg.screenshot(path=SAL + '/p_mastil.png'); ok(await E("atras() && !acMast.abierto"), 'atrás cierra el mástil')
         await pg.set_viewport_size({'width': 800, 'height': 393}); await pg.wait_for_timeout(300); await pg.screenshot(path=SAL + '/p_acostado.png'); await pg.set_viewport_size({'width': 360, 'height': 640}); await pg.wait_for_timeout(300); await pg.screenshot(path=SAL + '/p_chico.png')
         # --- respaldo y rendimiento
         await E("guardarEstadoYa()"); rs = json.loads(await E("localStorage.getItem('reproductorJAT_estado')")); ok(rs['acordesAjustes']['v'] == 3 and rs['acordesAjustes']['vol'] == 20 and 'mudoRas' in rs['acordesAjustes'] and rs['etiquetas']['Hotel California.mp3']['acordes'], 'el respaldo lleva los ajustes nuevos y los análisis arreglados')

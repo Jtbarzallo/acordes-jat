@@ -164,24 +164,24 @@
 
   /* ---- 🎸 Acordes (pantalla oscura, letra grande) ---- */
   /* ---- Pantalla de Acordes: arriba fijo (acorde, flechas, reproducción), abajo pestañas; solo el panel se desliza ---- */
-  #acordesP{position:fixed;inset:0;z-index:52;background:#0d0f14;color:#fff;display:none;flex-direction:column;overflow:hidden;--bg:#171a22;--txt:#fff;--sel:#232631;--linea:#2b2f3b;--mut:#aab0bd}
-  #hoja{--bg:#171a22;--txt:#fff;--sel:#232631;--linea:#2b2f3b;--mut:#aab0bd;color:#fff}
+  #acordesP{position:fixed;inset:0;z-index:52;background:#141a1b;color:#fff;display:none;flex-direction:column;overflow:hidden;--bg:#202a2b;--txt:#fff;--sel:#2b3839;--linea:#38484a;--mut:#b4c3c0}
+  #hoja{--bg:#202a2b;--txt:#fff;--sel:#2b3839;--linea:#38484a;--mut:#b4c3c0;color:#fff}
   #acordesP.ver{display:flex}
   #acFijo{flex:none;padding:0 10px;position:relative}
   #acBajo{flex:1;min-height:0;display:flex;flex-direction:column}
   #acordesP .top{position:static;background:none;border:0;padding:4px 0;margin:0 -6px}
   #acordesP .ib{color:#fff;background:none}
-  #acordesP button{background:#232631;color:#fff}
-  #acordesP .on{background:#22c55e!important;color:#05210f!important}
+  #acordesP button{background:#2b3839;color:#fff}
+  #acordesP .on{background:#5fe3b5!important;color:#08372a!important}
   #acTitulo{flex:1;min-width:0;cursor:pointer}
   #acCancion{font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #acSub{font-size:15px;color:#aab0bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #acInfo b{color:#4ade80}
-  #acEstado{font-size:16px;color:#ffd166;margin:2px 0 6px;line-height:1.3;display:none}
-  #acEstado .bar{height:8px;background:#232631;border-radius:6px;margin-top:4px;overflow:hidden}
-  #acEstado .bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .3s}
-  #acGrande{display:flex;gap:8px;align-items:stretch;height:clamp(150px,25vh,250px)}
-  #acCuentaNum{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;font-weight:900;color:#ffd166;background:rgba(0,0,0,.5);z-index:60;pointer-events:none}
+  #acSub{font-size:15px;color:#b4c3c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #acInfo b{color:#5fe3b5}
+  #acEstado{font-size:16px;color:#f5b56b;margin:2px 0 6px;line-height:1.3;display:none}
+  #acEstado .bar{height:8px;background:#2b3839;border-radius:6px;margin-top:4px;overflow:hidden}
+  #acEstado .bar i{display:block;height:100%;width:0;background:#5fe3b5;transition:width .3s}
+  #acGrande{display:flex;gap:8px;align-items:stretch;height:clamp(120px,18vh,230px)}
+  #acCuentaNum{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;font-weight:900;color:#f5b56b;background:rgba(0,0,0,.5);z-index:60;pointer-events:none}
   #acAutoCaja{display:none;position:relative}
   #acordesP.autopista #acAutoCaja{display:block}
   #acordesP.autopista #acGrande{display:none}
@@ -189,47 +189,69 @@
   #acAutoZm button{font-size:14px;padding:6px 8px}
   #acAuto{display:block;width:100%;height:clamp(200px,27vh,280px);border-radius:16px;background:#0b1220;touch-action:manipulation}
   /* flechas de la mano */
-  #acFlechas{display:flex;gap:8px;align-items:center;margin-top:8px;background:#171a22;border-radius:16px;padding:6px 8px}
-  #acMano{flex:none;width:52px;height:60px;border-radius:12px;background:#0d0f14;color:#475569;font-size:46px;font-weight:900;line-height:58px;text-align:center;overflow:hidden}
-  #acMano.da{background:#ffd166;color:#111}
+  #acFlechas{display:flex;gap:8px;align-items:center;margin-top:8px;background:#202a2b;border-radius:16px;padding:6px 8px}
+  #acMano{flex:none;width:52px;height:60px;border-radius:12px;background:#141a1b;color:#475569;font-size:46px;font-weight:900;line-height:58px;text-align:center;overflow:hidden}
+  #acMano.da{background:#f5b56b;color:#111}
   #acFlDer{flex:1;min-width:0}
   #acFlFila{display:grid;gap:3px;height:48px}
-  #acFlFila i{position:relative;font-style:normal;background:#232631;border-radius:7px;text-align:center;overflow:hidden}
-  #acFlFila i.t{background:#2f3444}
+  #acFlFila i{position:relative;font-style:normal;background:#2b3839;border-radius:7px;text-align:center;overflow:hidden}
+  #acFlFila i.t{background:#3a4b4c}
   #acFlFila i b{display:block;font-size:27px;line-height:31px;font-weight:900;color:#e8eaf0}
-  #acFlFila i b.s{font-size:18px;color:#aab0bd}
-  #acFlFila i u{position:absolute;left:0;right:0;bottom:1px;text-decoration:none;font-size:12px;line-height:13px;color:#aab0bd;font-weight:700}
-  #acFlFila i.aq{box-shadow:inset 0 0 0 3px #22c55e}
-  #acFlFila i.da b{color:#ffd166}
+  #acFlFila i b.s{font-size:18px;color:#b4c3c0}
+  #acFlFila i u{position:absolute;left:0;right:0;bottom:1px;text-decoration:none;font-size:12px;line-height:13px;color:#b4c3c0;font-weight:700}
+  #acFlFila i.aq{box-shadow:inset 0 0 0 3px #5fe3b5}
+  #acFlFila i.da b{color:#f5b56b}
   #acFlFila.fina i b{font-size:19px} #acFlFila.fina i b.s{font-size:13px}
-  #acFlTx{font-size:14px;color:#aab0bd;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #acFlTx em{font-style:normal;color:#ffd166}
+  #acFlTx{font-size:14px;color:#b4c3c0;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #acFlTx em{font-style:normal;color:#f5b56b}
   #acRasCtl,.acVol{display:flex;align-items:center;gap:8px;margin-top:6px}
   #acRasCtl button,.acVol button,.acVol .n{flex:none;width:136px;font-size:17px;font-weight:800;padding:9px 6px;border-radius:12px;text-align:center}
   #acordesP .mudo{background:#5b1d1d!important;color:#ffd5d5!important}
-  #acRasCtl input,.acVol input{flex:1;min-width:0;accent-color:#22c55e}
+  #acRasCtl input,.acVol input{flex:1;min-width:0;accent-color:#5fe3b5}
   #acRasCtl span,.acVol>span:last-child{flex:none;width:58px;text-align:right;font-size:17px;font-weight:800}
   .acVol{margin-top:12px}
   .acVol .n{text-align:left;padding-left:12px}
   .acVol .n{background:none}
   /* pestañas y panel */
-  #acTabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px;border-bottom:1px solid #2b2f3b}
-  #acTabs button{font-size:14px;font-weight:700;padding:5px 0 6px;border-radius:12px;background:none;color:#cbd5e1}
-  #acTabs button b{display:block;font-size:20px;line-height:24px}
+  /* barra de abajo (estilo Play Store): ícono + nombre, la sección activa en un óvalo */
+  #acTabs{flex:none;order:9;display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #38484a;background:#1a2223}
+  #acordesP #acTabs button{font-size:14px;font-weight:600;padding:0;background:none!important;color:#c5d2cf!important;border-radius:0}
+  #acTabs button svg{display:block;box-sizing:content-box;width:26px;height:26px;margin:0 auto 3px;padding:4px 16px;border-radius:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #acordesP #acTabs button.on{color:#5fe3b5!important;font-weight:800}
+  #acTabs button.on svg{background:#5fe3b5;color:#08372a}
+  /* ✨ Mejoras, 🎸 Mástil, 🔁 Bucles, 🔲 Mosaico */
+  #acMejB{width:100%;box-sizing:border-box;font-size:18px;padding:11px 14px;border-radius:14px;border:0;background:#2b3839;color:#fff}
+  #acMejL h4{margin:14px 4px 2px;font-size:17px;color:#5fe3b5}
+  #acordesP #acMejL button{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;text-align:left;background:none;border-bottom:1px solid #2f3d3e;border-radius:0;padding:8px 2px}
+  #acMejL .ic{flex:none;width:32px;font-size:23px;text-align:center} #acMejL .tx{flex:1;min-width:0;font-size:18px;font-weight:700;line-height:1.2} #acMejL .tx small{display:block;font-size:15px;font-weight:400;color:#b4c3c0;margin-top:2px}
+  #acMejL .pi{flex:none;min-width:58px;box-sizing:border-box;text-align:center;font-size:16px;font-weight:800;border-radius:18px;padding:8px 12px;background:#38484a;color:#fff} #acMejL .pi.si{background:#5fe3b5;color:#08372a}
+  .acVolver{font-size:17px;font-weight:800;padding:10px 14px;border-radius:14px;margin-bottom:4px}
+  #acNeck svg{display:block;width:100%;height:auto;background:#202a2b;border-radius:16px}
+  #acNeckTx{font-size:19px;font-weight:800;text-align:center;margin:8px 0;min-height:26px}
+  #acABMapa{position:relative;height:120px;background:#202a2b;border-radius:16px;overflow:hidden;cursor:pointer;touch-action:manipulation}
+  #acABMapa canvas{position:absolute;inset:0;width:100%;height:100%}
+  #acABMapa i{position:absolute;top:0;bottom:0;background:rgba(95,227,181,.2)} #acABMapa b{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+  #acABMapa u{position:absolute;top:0;bottom:0;width:3px;text-decoration:none;background:#5fe3b5} #acABMapa u.b{background:#f5b56b}
+  #acABMapa u::before{content:'A';position:absolute;top:4px;left:-13px;width:28px;height:28px;border-radius:50%;background:inherit;color:#08372a;font:800 17px/28px system-ui;text-align:center} #acABMapa u.b::before{content:'B';color:#4a2905}
+  .acAB{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;margin-top:8px}
+  .acAB button{font-size:18px;font-weight:800;padding:13px 4px;border-radius:14px} #acordesP .acAB .a{background:#5fe3b5;color:#08372a} #acordesP .acAB .b{background:#f5b56b;color:#4a2905}
+  #acordesP section[data-t=mos] #acAcordes{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(150px * var(--acZ,1)),1fr));gap:10px;overflow:visible}
+  #acordesP section[data-t=mos] #acAcordes div{width:auto;background:#202a2b;border:4px solid transparent}
+  #acordesP section[data-t=mos] #acAcordes div.act{border-color:#5fe3b5} #acordesP section[data-t=mos] #acAcordes svg{max-height:210px}
+  #acFlFila i{cursor:pointer} #acFlFila i.du b::after{content:'?';font-size:13px;color:#f5b56b;vertical-align:top}
   #acPanel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
   #acPanel>section{display:none;max-width:720px;margin:0 auto}
   #acPanel>section.ver{display:block}
   #acPanel>section.ver[data-t=letra]{display:flex;flex-direction:column;height:100%;min-height:200px}
-  #acordesP.tLetra #acGrande{height:clamp(120px,19vh,230px)}
-  .acSeg{display:flex;gap:4px;background:#171a22;border-radius:14px;padding:4px;flex:none}
+  .acSeg{display:flex;gap:4px;background:#202a2b;border-radius:14px;padding:4px;flex:none}
   .acSeg button{flex:1;font-size:16px;font-weight:800;padding:9px 4px;border-radius:11px;background:none!important}
-  .acSeg button.on{background:#22c55e!important}
-  .acSec{background:#171a22;border-radius:16px;margin-top:10px;padding:0 12px}
+  .acSeg button.on{background:#5fe3b5!important}
+  .acSec{background:#202a2b;border-radius:16px;margin-top:10px;padding:0 12px}
   .acSec summary{font-size:18px;font-weight:800;padding:14px 0;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
-  .acSec summary::after{content:'▾';margin-left:auto;color:#aab0bd;transition:transform .2s}
+  .acSec summary::after{content:'▾';margin-left:auto;color:#b4c3c0;transition:transform .2s}
   .acSec[open] summary::after{transform:rotate(180deg)}
   .acSec[open]{padding-bottom:12px}
-  .acSec summary b{color:#4ade80;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .acSec summary b{color:#5fe3b5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .acSec .acVoz{margin-top:0;border-width:1px}
   #acPanel .grande{width:100%;font-size:18px;font-weight:800;padding:13px;border-radius:14px;margin-top:8px}
   #acPanel .fila2{display:flex;gap:8px;align-items:center;margin-top:10px}
@@ -238,24 +260,24 @@
   #acPanel .fila2 button{font-size:22px;font-weight:800;padding:8px 16px}
   #acPartesRas{display:flex;flex-wrap:wrap;gap:6px}
   #acPartesRas button{font-size:16px;font-weight:700;padding:9px 12px;border-radius:12px;text-align:left;border:2px solid transparent}
-  #acPartesRas button.va{border-color:#ffd166}
-  #acPartesRas small{color:#aab0bd;font-size:14px}
+  #acPartesRas button.va{border-color:#f5b56b}
+  #acPartesRas small{color:#b4c3c0;font-size:14px}
   /* barra lateral */
-  #acLado{position:absolute;left:0;top:0;bottom:0;width:min(88vw,380px);z-index:5;background:#12151c;border-right:1px solid #2b2f3b;display:flex;flex-direction:column;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}
+  #acLado{position:absolute;left:0;top:0;bottom:0;width:min(88vw,380px);z-index:5;background:#1a2223;border-right:1px solid #38484a;display:flex;flex-direction:column;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}
   #acordesP.lado #acLado{transform:none;visibility:visible}
   #acLadoVelo{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.55);display:none}
   #acordesP.lado #acLadoVelo{display:block}
   .lCab{display:flex;align-items:center;justify-content:space-between;font-size:21px}
-  #acBusca{width:100%;box-sizing:border-box;font-size:18px;padding:11px 12px;border-radius:12px;border:0;background:#232631;color:#fff}
+  #acBusca{width:100%;box-sizing:border-box;font-size:18px;padding:11px 12px;border-radius:12px;border:0;background:#2b3839;color:#fff}
   #acLadoNota{margin:0;font-size:14px}
   #acLadoNota:empty{display:none}
   #acLadoLista{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   #acLadoLista .it{display:flex;gap:4px;margin-bottom:4px}
   #acLadoLista .it>button:first-child{flex:1;min-width:0;text-align:left;font-size:17px;font-weight:700;padding:10px;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #acLadoLista .it small{display:block;font-size:14px;font-weight:400;color:#aab0bd;overflow:hidden;text-overflow:ellipsis}
+  #acLadoLista .it small{display:block;font-size:14px;font-weight:400;color:#b4c3c0;overflow:hidden;text-overflow:ellipsis}
   #acLadoLista .it.act>button:first-child{background:#143524}
   #acLadoLista .it .mv{flex:none;font-size:14px;padding:6px 8px}
-  #acLadoLista h4{margin:10px 6px 4px;font-size:15px;color:#ffd166}
+  #acLadoLista h4{margin:10px 6px 4px;font-size:15px;color:#f5b56b}
   #acLadoPie button{width:100%;font-size:16px}
   #acordesP.conMastil #acFlechas,#acordesP.conMastil #acRasCtl,#acordesP.conMastil #acBajo{display:none}
   /* celular acostado, tableta y PC: lo fijo a la izquierda, las pestañas a la derecha */
@@ -263,40 +285,40 @@
     #acordesP{flex-direction:row}
     #acFijo{width:46%;overflow-y:auto;max-width:640px;padding-top:4px}
     #acGrande{height:clamp(120px,34vh,360px)}
-    #acBajo{border-left:1px solid #2b2f3b}
+    #acBajo{border-left:1px solid #38484a}
   }
   @media (orientation:landscape) and (max-height:560px){
-    #acGrande,#acordesP.tLetra #acGrande{height:24vh;min-height:84px}
+    #acGrande{height:24vh;min-height:84px}
     #acAuto{height:34vh}
     #acFlechas{margin-top:4px;padding:4px 6px} #acFlFila{height:40px} #acFlFila i b{font-size:22px;line-height:26px} #acMano{height:48px;line-height:46px;font-size:36px}
     #acFlTx{margin-top:0} #acRasCtl{margin-top:3px} #acRasCtl button{padding:5px} #acTiempos{margin-top:0} #acTiempos input{height:20px}
     .acCtrl{margin-bottom:2px} .acCtrl button{padding:7px 4px} .acCtrl .big{width:42px;height:42px}
-    #acTabs button b{display:none} #acordesP .top{padding:0}
+    #acTabs button svg{display:none} #acordesP .top{padding:0}
   }
   #acAhora{flex:1.75;min-width:0;background:#fff;color:#111;border-radius:16px;padding:4px;display:flex;align-items:center;justify-content:center;gap:4px;overflow:hidden}
   #acAhora svg{height:100%;width:auto;max-width:100%;display:block;flex:0 1 auto;min-width:0}
   #acNotaTx:empty{display:none}
-  #acNotaTx{text-align:center;max-width:46%;font-size:19px;font-weight:800;color:#111;line-height:1.25;padding:2px 4px 0;min-height:0}
+  #acNotaTx{text-align:center;max-width:52%;font-size:18px;font-weight:800;color:#111;line-height:1.25;padding:2px 4px 0;min-height:0}
   #acNotaTx small{display:block;font-size:19px;font-weight:700;color:#555;letter-spacing:1px}
-  #acNotaTx small b{background:#ffd166;color:#111;border-radius:8px;padding:0 6px}
+  #acNotaTx small b{background:#f5b56b;color:#111;border-radius:8px;padding:0 6px}
   #acNotaTx small.ord{color:#111;margin-top:2px}
-  #acNotaTx small.mano{font-size:16px;color:#777}
+  #acNotaTx small.mano{display:none}
   #acDesp{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column}
-  #acDesp .et{font-size:16px;color:#aab0bd;font-weight:700}
-  #acSig{flex:1;min-height:0;background:#1a1d26;border-radius:14px;padding:4px 2px;margin-top:2px;display:flex;justify-content:center;align-items:center}
+  #acDesp .et{font-size:16px;color:#b4c3c0;font-weight:700}
+  #acSig{flex:1;min-height:0;background:#202a2b;border-radius:14px;padding:4px 2px;margin-top:2px;display:flex;justify-content:center;align-items:center}
   #acSig svg{height:100%;width:auto;max-width:100%;display:block}
-  #acFalta{font-size:19px;font-weight:800;color:#ffd166}
-  #acCuenta{height:8px;flex:none;background:#232631;border-radius:7px;overflow:hidden;margin-top:6px}
-  #acCuenta i{display:block;height:100%;background:#ffd166;width:100%;transform:scaleX(0);transform-origin:left;will-change:transform}
-  #acBarra{flex:1;min-width:0;accent-color:#22c55e}
+  #acFalta{font-size:19px;font-weight:800;color:#f5b56b}
+  #acCuenta{height:8px;flex:none;background:#2b3839;border-radius:7px;overflow:hidden;margin-top:6px}
+  #acCuenta i{display:block;height:100%;background:#f5b56b;width:100%;transform:scaleX(0);transform-origin:left;will-change:transform}
+  #acBarra{flex:1;min-width:0;accent-color:#5fe3b5}
   #acTiempos{display:flex;align-items:center;gap:8px;color:#cbd5e1;font-size:16px;font-weight:700;margin-top:4px}
   .acCtrl{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 6px}
   .acCtrl button{flex:1;font-size:18px;font-weight:800;padding:12px 4px;border-radius:14px}
-  .acCtrl .big{flex:none;width:58px;height:58px;border-radius:50%;background:#22c55e!important;color:#05210f!important;display:flex;align-items:center;justify-content:center;padding:0}
+  .acCtrl .big{flex:none;width:58px;height:58px;border-radius:50%;background:#5fe3b5!important;color:#08372a!important;display:flex;align-items:center;justify-content:center;padding:0}
   .acCtrl .big svg.i{width:36px;height:36px}
   .acAjus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-  .acCaja{background:#171a22;border-radius:16px;padding:10px;text-align:center}
-  .acCaja .et{font-size:15px;color:#aab0bd;font-weight:700}
+  .acCaja{background:#202a2b;border-radius:16px;padding:10px;text-align:center}
+  .acCaja .et{font-size:15px;color:#b4c3c0;font-weight:700}
   .acCaja .val{font-size:22px;font-weight:800;margin:4px 0}
   .acCaja .bb{display:flex;gap:8px;justify-content:center}
   .acCaja .bb button{flex:1;font-size:22px;padding:8px 0;font-weight:800}
@@ -305,40 +327,40 @@
   #acAcordes div{flex:0 0 auto;width:calc(108px * var(--acZ,1));background:#fff;border-radius:14px;padding:2px 0}
   #acAcordes svg{width:100%;height:auto;display:block}
   .acTit{font-size:18px;font-weight:800;margin:14px 0 6px}
-  .acTit small{font-weight:400;font-size:14px;color:#aab0bd}
+  .acTit small{font-weight:400;font-size:14px;color:#b4c3c0}
   #acHoja{display:flex;flex-wrap:wrap;gap:8px}
   #acHoja button{min-width:74px;padding:10px 10px 6px;border-radius:14px;font-size:calc(22px * var(--acZ,1));font-weight:800;line-height:1.1;text-align:center}
-  #acHoja button small{display:block;font-size:13px;font-weight:400;color:#aab0bd;margin-top:2px}
+  #acHoja button small{display:block;font-size:13px;font-weight:400;color:#b4c3c0;margin-top:2px}
   #acHoja button.ya{opacity:.55}
-  #acHoja button.act{background:#22c55e!important;color:#05210f!important;opacity:1}
-  #acHoja button.act small{color:#05210f}
-  #acHoja.corrigiendo button{outline:2px dashed #ffd166}
+  #acHoja button.act{background:#5fe3b5!important;color:#08372a!important;opacity:1}
+  #acHoja button.act small{color:#08372a}
+  #acHoja.corrigiendo button{outline:2px dashed #f5b56b}
   #acPats,#acSons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   #acSons button{font-size:17px;font-weight:700;padding:11px 12px;border-radius:12px}
   #acPats button{font-size:15px;padding:9px 10px;border-radius:12px}
   #acPartes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
   #acPartes button{font-size:16px;font-weight:800;padding:12px 4px;border-radius:12px}
   #acRepFila{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  #acPats .grupo{flex-basis:100%;font-size:16px;font-weight:800;color:#ffd166;margin-top:8px}
+  #acPats .grupo{flex-basis:100%;font-size:16px;font-weight:800;color:#f5b56b;margin-top:8px}
   #acAhora,#acSig,#acAcordes div{cursor:pointer}
-  .acToque{font-size:16px;color:#ffd166;margin-top:4px}
+  .acToque{font-size:16px;color:#f5b56b;margin-top:4px}
   .acToque:empty{display:none}
-  .acVoz{background:#0f2a1c;border:2px solid #22c55e;border-radius:18px;padding:12px;margin-top:14px}
+  .acVoz{background:#0f2a1c;border:2px solid #5fe3b5;border-radius:18px;padding:12px;margin-top:14px}
   .acVoz .tit{font-size:21px;font-weight:800}
   .acVoz .grande{width:100%;font-size:20px;font-weight:800;padding:16px;border-radius:14px;margin-top:10px}
-  .acVoz .grande.on{background:#22c55e;color:#05210f}
+  .acVoz .grande.on{background:#5fe3b5;color:#08372a}
   .acVoz .fila2{display:flex;gap:8px;align-items:center;margin-top:10px}
   .acVoz .fila2 .et{flex:1;font-size:17px;font-weight:700}
   .acVoz .fila2 .val{min-width:70px;text-align:center;font-size:20px;font-weight:800}
   .acVoz .fila2 button{font-size:22px;font-weight:800;padding:8px 16px}
-  .acVoz .bar{height:12px;background:#232631;border-radius:6px;margin-top:10px;overflow:hidden;display:none}
-  .acVoz .bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .4s}
+  .acVoz .bar{height:12px;background:#2b3839;border-radius:6px;margin-top:10px;overflow:hidden;display:none}
+  .acVoz .bar i{display:block;height:100%;width:0;background:#5fe3b5;transition:width .4s}
   .acVoz .nota{font-size:16px;color:#cfe9d9;margin-top:8px;line-height:1.4}
   #acTec{margin-top:10px;background:#0f1a2a;border:2px solid #24324d;border-radius:18px;padding:10px 12px}
   #acTecAhora{font-size:24px;font-weight:900;text-align:center;line-height:1.25;min-height:34px}
-  #acTecAhora small{display:block;font-size:17px;font-weight:700;color:#aab0bd}
+  #acTecAhora small{display:block;font-size:17px;font-weight:700;color:#b4c3c0}
   #acTecAhora .fl{display:inline-block;min-width:34px;margin:0 2px;color:#475569;font-size:30px;font-weight:900}
-  #acTecAhora .fl.ya{color:#ffd166}
+  #acTecAhora .fl.ya{color:#f5b56b}
   #acTecFranja{position:relative;height:34px;border-radius:10px;overflow:hidden;background:#1e293b;margin-top:8px;cursor:pointer}
   #acTecFranja i{position:absolute;top:0;bottom:0}
   #acTecFranja b{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff;border-radius:2px;box-shadow:0 0 4px #000}
@@ -347,21 +369,21 @@
   .pasaje{background:#151c2b;border:2px solid #24324d;border-radius:14px;padding:12px;margin-top:12px}
   .pasaje.ahora{border-color:#60a5fa;background:#18243a}
   .pasaje .pt{font-size:19px;font-weight:800;line-height:1.3}
-  .pasaje .pt small{display:block;font-size:15px;color:#aab0bd;font-weight:600}
+  .pasaje .pt small{display:block;font-size:15px;color:#b4c3c0;font-weight:600}
   .pasaje .pn{font-size:17px;color:#e5edf9;margin-top:6px;line-height:1.5;word-break:break-word}
-  .pasaje .pn b{color:#ffd166}
+  .pasaje .pn b{color:#f5b56b}
   .pasaje svg{width:100%;height:auto;margin-top:8px;background:#0b0f17;border-radius:10px}
   .pasaje .pb{display:flex;gap:8px;margin-top:8px}
   .pasaje .pb button{flex:1;font-size:17px;font-weight:800;padding:12px 8px;border-radius:12px}
-  #acLetra{background:#12151c;color:#fff;border-radius:16px;margin-top:8px;padding:8px 12px;display:none;flex:1;min-height:0;flex-direction:column}
+  #acLetra{background:#1a2223;color:#fff;border-radius:16px;margin-top:8px;padding:8px 12px;display:none;flex:1;min-height:0;flex-direction:column}
   #acLetra.ver{display:flex}
-  #acLetra .cab{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#aab0bd;font-weight:700}
+  #acLetra .cab{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#b4c3c0;font-weight:700}
   #acLetra .cab button{font-size:14px;padding:6px 10px;border-radius:10px}
   #acLetTx{flex:1;min-height:0;overflow-y:auto;scroll-behavior:smooth;position:relative}
   #acLetTx .ln{font-size:calc(21px * var(--acL,1));line-height:1.2;margin:10px 0 2px;color:#b6bcc9;transition:color .2s}
   #acLetTx .ln.act{color:#fff;font-weight:700}
   #acLetTx .ln.ya{color:#6b7280}
-  #acLetCaja{display:none;background:#171a22;border-radius:14px;padding:8px;margin-top:6px;flex:none}
+  #acLetCaja{display:none;background:#202a2b;border-radius:14px;padding:8px;margin-top:6px;flex:none}
   #acLetCaja.ver{display:block}
   #acLetCaja .f{display:flex;gap:6px}
   #acLetCaja .f button{font-size:16px;font-weight:800;padding:9px 14px}
@@ -372,10 +394,10 @@
   #acLetAj span{font-weight:900;min-width:52px;text-align:center}
   /* 📜 Compases con rasgueo, letra y línea de tiempo */
   #acordesP.compOn #acLetra{display:none!important}
-  #acComp{display:none;background:#12151c;color:#fff;border-radius:16px;margin-top:8px;padding:8px 10px;flex:1;min-height:0;flex-direction:column}
+  #acComp{display:none;background:#1a2223;color:#fff;border-radius:16px;margin-top:8px;padding:8px 10px;flex:1;min-height:0;flex-direction:column}
   #acordesP.compOn #acComp{display:flex}
   #acCompTx{position:relative;flex:1;min-height:0;overflow-y:auto;margin-top:6px}
-  #acCompTx .cf{font-size:14px;font-weight:800;color:#ffd166;background:#2a2412;border-radius:6px;padding:2px 8px;margin:4px 0}
+  #acCompTx .cf{font-size:14px;font-weight:800;color:#f5b56b;background:#2a2412;border-radius:6px;padding:2px 8px;margin:4px 0}
   #acCompTx .msg{color:#cbd5e1;font-size:16px;padding:14px 4px}
   #acCompTx .fi{position:relative;padding-bottom:4px;cursor:pointer}
   #acCompTx .ce{display:grid;gap:3px;height:calc(52px * var(--acL,1))}
@@ -395,17 +417,17 @@
   #acCompTx .fi.ya{opacity:.45}
   #acCompTx .fi.act .le{font-weight:800}
   #acCompTx .tb{position:relative;height:calc(84px * var(--acL,1));margin-top:2px;background:repeating-linear-gradient(transparent 0 calc(7px * var(--acL,1) - 1px),#4b5563 0 calc(7px * var(--acL,1)),transparent 0 calc(14px * var(--acL,1)))}
-  #acCompTx .tb span{position:absolute;transform:translate(-50%,-50%);background:#12151c;font:900 calc(14px * var(--acL,1))/1 ui-monospace,Menlo,monospace;padding:0 2px;color:#fff}
+  #acCompTx .tb span{position:absolute;transform:translate(-50%,-50%);background:#1a2223;font:900 calc(14px * var(--acL,1))/1 ui-monospace,Menlo,monospace;padding:0 2px;color:#fff}
   #acCompTx .tb span.b{color:#fb923c}
   #acCompRaya{position:absolute;left:0;top:0;width:4px;margin-left:-2px;background:#fff;border-radius:2px;pointer-events:none;display:none;z-index:2;will-change:transform}
   #acCompPie{display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:#cbd5e1}
-  #acCompMapaC{position:relative;margin-top:6px;height:38px;border-radius:8px;overflow:hidden;background:#232631;cursor:pointer}
+  #acCompMapaC{position:relative;margin-top:6px;height:38px;border-radius:8px;overflow:hidden;background:#2b3839;cursor:pointer}
   #acCompMapa{width:100%;height:100%;display:block}
   #acCompMapaR{position:absolute;top:0;bottom:0;left:0;width:3px;margin-left:-1px;background:#fff;pointer-events:none;will-change:transform}
   #acLetTx .cw{display:inline-block;vertical-align:bottom;white-space:pre}
-  #acLetTx .cw b{display:block;color:#4ade80;font-size:.9em;font-weight:800;min-height:1.15em}
-  #acLetTx .ln.act .cw b{color:#ffd166}
-  #acLetTx .sep{height:14px;border-bottom:1px dashed #2b2f3b;margin-bottom:6px}
+  #acLetTx .cw b{display:block;color:#5fe3b5;font-size:.9em;font-weight:800;min-height:1.15em}
+  #acLetTx .ln.act .cw b{color:#f5b56b}
+  #acLetTx .sep{height:14px;border-bottom:1px dashed #38484a;margin-bottom:6px}
   #acLetTx .msg{font-size:18px;color:#cbd5e1;padding:14px 0}
   #acMastil{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;left:0;right:0;bottom:0;height:54vh;z-index:55;background:linear-gradient(#5a3a22,#3b2414);color:#fff;display:none;flex-direction:column;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0008;padding-bottom:env(safe-area-inset-bottom)}
   #acMastil.ver{display:flex}
@@ -417,7 +439,7 @@
   #mCerrar{background:#0004!important;color:#fff!important;font-size:20px;width:44px;height:44px;border-radius:50%;padding:0}
   #mFijar{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 6px}
   #mFijar button{flex:0 0 auto;background:#0003!important;color:#fff!important;font-size:18px;font-weight:800;padding:8px 12px;border-radius:12px}
-  #mFijar button.on{background:#22c55e!important;color:#05210f!important}
+  #mFijar button.on{background:#5fe3b5!important;color:#08372a!important}
   #mCuerdas{flex:1;position:relative;touch-action:none;margin:4px 0;background:repeating-linear-gradient(90deg,transparent 0 22%,#c9b18a55 22% 22.8%)}
   #mCuerdas .cu{position:absolute;left:0;right:0;height:44px;margin-top:-22px;display:flex;align-items:center;pointer-events:none}
   #mCuerdas .cu .nt{width:70px;text-align:center;font-size:18px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;line-height:1}
@@ -428,7 +450,7 @@
   #mCuerdas .cu.vib .li{animation:vibra .25s linear}
   @keyframes vibra{0%,100%{transform:translateY(0)}20%{transform:translateY(-3px)}40%{transform:translateY(3px)}60%{transform:translateY(-2px)}80%{transform:translateY(2px)}}
   #acMastil .mAyuda{font-size:14px;color:#e8d3bd;text-align:center;padding:2px 10px 10px}
-  .acNota{font-size:15px;color:#aab0bd;line-height:1.4;margin-top:12px}
+  .acNota{font-size:15px;color:#b4c3c0;line-height:1.4;margin-top:12px}
   .acElegir{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 18px 12px}
   .acElegir button{font-size:20px;font-weight:800;padding:12px 0}
   #velo{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:none}
@@ -767,7 +789,7 @@
     </div>
   </div>
   <div id="acBajo">
-    <nav id="acTabs"><button data-t="letra"><b>🎤</b>Letra</button><button data-t="ras"><b>🎸</b>Rasgueo</button><button data-t="pra"><b>🎯</b>Practicar</button><button data-t="aco"><b>🎵</b>Acordes</button><button data-t="son"><b>🎚</b>Sonido</button></nav>
+    <nav id="acTabs"><button data-t="letra"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h10M17 15v6M14.5 18.5 17 21l2.500-2.500"/></svg>Letra</button><button data-t="mas"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM9 7v10M15 7v10M3 12h18"/><circle cx="12" cy="9.500" r="1" fill="currentColor"/><circle cx="6" cy="14.500" r="1" fill="currentColor"/></svg>Mástil</button><button data-t="bu"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>Bucles</button><button data-t="mos"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg>Mosaico</button><button data-t="mej"><svg viewBox="0 0 24 24"><path d="M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM19 16v5M16.500 18.500h5"/></svg>Mejoras</button></nav>
     <div id="acPanel">
       <section data-t="letra">
         <div class="acSeg" id="acCompBar"><button id="acVerLetra">🎤 Letra</button><button id="acCompBtn">📜 Compases ↓↑</button><button id="acLetCfg" title="Tamaño y ajuste de la letra">⚙️</button></div>
@@ -780,7 +802,23 @@
         <div id="acLetra"><div id="acLetTx"></div></div>
         
       </section>
+      <section data-t="mas">
+        <div id="acNeck"></div><div id="acNeckTx"></div>
+        <button class="grande" id="acMastilBtn">🖐 Toca tú (rasguea en la pantalla)</button>
+      </section>
+      <section data-t="bu">
+        <div id="acABMapa" title="Toca para ir a esa parte"><canvas></canvas><i></i><u class="a"></u><u class="b"></u><b></b></div>
+        <div class="acToque" id="acRepTxt"></div>
+        <div class="acAB"><button data-m="0,-1" aria-label="Mover A un compás atrás">◀</button><button class="a" id="acMarA">Marcar A</button><button data-m="0,1" aria-label="Mover A un compás adelante">▶</button></div>
+        <div class="acAB"><button data-m="1,-1" aria-label="Mover B un compás atrás">◀</button><button class="b" id="acMarB">Marcar B</button><button data-m="1,1" aria-label="Mover B un compás adelante">▶</button></div>
+        <button class="grande" id="acABX">✕ Quitar el bucle</button>
+        <div id="acRepFila"><button class="grande" id="acRep2">🔁 Repetir 2 compases</button><button class="grande" id="acRep4">🔁 Repetir 4 compases</button></div>
+        <button class="grande" id="acPractica">🎯 Practicar (solo guitarra, sin la canción)</button>
+        <div class="fila2" id="acVelFila"><span class="et">Velocidad al practicar</span><button id="acVeM">−</button><span class="val" id="acVeV">75 %</span><button id="acVeP">+</button></div>
+      </section>
+      <section data-t="mej"><input id="acMejB" type="search" placeholder="🔍 Buscar una mejora"><div id="acMejL"></div></section>
       <section data-t="ras">
+<button class="acVolver">‹ Mejoras</button>
         <div class="acTit">Formas de esta canción <small>(toca una para ir ahí)</small></div>
         <div id="acPartesRas"></div>
         <div id="acTec" style="display:none">
@@ -789,18 +827,14 @@
       <div id="acTecLey"><span style="--c:#f59e0b">Rasgueo</span><span style="--c:#60a5fa">Arpegio</span><span style="--c:#c084fc">Punteo</span><span style="--c:#34d399">Fingerstyle</span></div>
     </div>
         <details class="acSec" id="acPatSec"><summary>🎸 Forma: <b id="acPatN">Automático</b></summary><div class="acToque" id="acSug"></div><div id="acPats"></div></details>
-        <details class="acSec"><summary>🥁 Ajuste del golpe</summary><div class="fila2"><span class="et" id="acBpEt">Golpes por minuto</span><button id="acBpM">−</button><span class="val" id="acBpV">90</span><button id="acBpP">+</button></div></details>
+        <details class="acSec" id="acBpSec"><summary>🥁 Ajuste del golpe</summary><div class="fila2"><span class="et" id="acBpEt">Golpes por minuto</span><button id="acBpM">−</button><span class="val" id="acBpV">90</span><button id="acBpP">+</button></div></details>
       </section>
       <section data-t="pra">
-        <button class="grande" id="acPractica">🎯 Practicar (solo guitarra, sin la canción)</button>
-        <div class="fila2" id="acVelFila"><span class="et">Velocidad al practicar</span><button id="acVeM">−</button><span class="val" id="acVeV">75 %</span><button id="acVeP">+</button></div>
-        <div id="acRepFila"><button class="grande" id="acRep2">🔁 Repetir 2 compases</button><button class="grande" id="acRep4">🔁 Repetir 4 compases</button></div>
-        <div class="acToque" id="acRepTxt"></div>
+        <button class="acVolver">‹ Mejoras</button>
         <div class="acTit">Punteo, arpegio y fingerstyle por partes</div>
         <div id="acPartes"><button data-p="bajo">👍 Solo el bajo</button><button data-p="melodia">🎵 Solo la melodía</button><button data-p="dos">🖐 Las dos</button></div>
-        <button class="grande" id="acMastilBtn">🖐 Toca tú (mástil en la pantalla)</button>
         <button class="grande" id="acCuentaBtn">⏱ Cuenta 3-2-1 al practicar: No</button>
-        <details class="acSec"><summary>🎼 Punteos, arpegios y escalas</summary><div class="acVoz" id="acPasCaja" style="border-color:#60a5fa;background:#0f1a2a">
+        <details class="acSec" id="acPasSec"><summary>🎼 Punteos, arpegios y escalas</summary><div class="acVoz" id="acPasCaja" style="border-color:#60a5fa;background:#0f1a2a">
       <div class="tit">🎸 Cómo toca la guitarra: rasgueo, punteo y arpegios</div>
       <div class="nota" id="acPasNota">Escucha la guitarra y marca en toda la canción dónde rasguea (con ↓↑), dónde puntea y dónde hace arpegios; además te muestra las escalas y dónde tocarlas.</div>
       <div class="bar" id="acPasBarra"><i></i></div>
@@ -817,10 +851,10 @@
       <input type="file" id="acPtArch" accept=".musicxml,.xml,.mxl,.mid,.midi,.kar,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml,text/xml,audio/midi,audio/x-midi" style="display:none">
     </div></details>
       </section>
-      <section data-t="aco">
+      <section data-t="mos">
         <div class="acTit">Acordes de la canción <small>(tócalos para oírlos)</small></div>
         <div id="acAcordes"></div>
-        <details class="acSec"><summary>⚙️ Cejilla, tono y tamaño</summary><div class="acAjus">
+        <details class="acSec" id="acCejSec"><summary>⚙️ Cejilla, tono y tamaño</summary><div class="acAjus">
       <div class="acCaja"><div class="et">Transportar</div><div class="val" id="acTrV">0</div>
         <div class="bb"><button id="acTrM">−</button><button id="acTrP">+</button></div></div>
       <div class="acCaja"><div class="et">Cejilla (capo)</div><div class="val" id="acCeV">—</div>
@@ -836,12 +870,13 @@
         <div class="acNota">Los acordes salen <b>escuchando la canción</b> (sin internet), así que son aproximados: si uno no suena bien, tócalo con “✏️ Corregir” y elige el correcto. Las correcciones quedan guardadas y van en el respaldo 💾.</div>
       </section>
       <section data-t="son">
+        <button class="acVolver">‹ Mejoras</button>
         <div class="acVol"><button id="acSonRas">🔊 Rasgueo</button><input id="acVoR2" type="range" min="0" max="150" step="5" aria-label="Volumen del rasgueo"><span id="acVoV2"></span></div>
         <div class="acVol"><button id="acSonPun">🔊 Punteo</button><input id="acVoP" type="range" min="0" max="150" step="5" aria-label="Volumen del punteo"><span id="acVoPV"></span></div>
         <div class="acVol"><span class="n">🎵 Canción</span><input id="acCvR" type="range" min="0" max="100" step="5" aria-label="Volumen de la canción"><span id="acCvV"></span></div>
         <button class="grande" id="acOirPun">🎧 Escuchar mejor el punteo</button>
         <div class="acTit">Sonido de la guitarra</div><div id="acSons"></div>
-        <details class="acSec"><summary>🎤 Solo la voz · 🎸 Guitarra original</summary><div class="acVoz" id="acVozCaja">
+        <details class="acSec" id="acVozSec"><summary>🎤 Solo la voz · 🎸 Guitarra original</summary><div class="acVoz" id="acVozCaja">
       <div class="tit">🎤 Solo voz + guitarra</div>
       <div class="nota" id="acVozNota">Quita la música de fondo y deja solo la voz del artista, con la guitarra rasgueando los acordes.</div>
       <div class="bar" id="acVozBarra"><i></i></div>
@@ -3261,7 +3296,7 @@ function acPintarTodo(){
   // acordes distintos, en el orden en que aparecen
   const vistos = [];
   for(const s of a.seg){ const n = acNom(a, s[1]); if(n !== 'N' && !vistos.includes(n)) vistos.push(n); }
-  $('acAcordes').innerHTML = vistos.map(n => `<div data-n="${esc(n)}">${AcordesJAT.diagrama(n, 108)}</div>`).join('');
+  $('acAcordes').innerHTML = vistos.map(n => `<div data-n="${esc(n)}">${AcordesJAT.diagrama(n, 108, true)}</div>`).join('');
   acPintarRasgueo();
   try{ acGuit() && acG.preparar(vistos, cej); }catch(e){}
   // toda la canción
@@ -3340,12 +3375,12 @@ function acMinSeg(t){ t = Math.max(0, Math.round(t)); return Math.floor(t / 60) 
 function acRepPintar(){
   for(const n of [2, 4]){ const b = $('acRep' + n); if(!b) continue; const on = !!(acRep && acRep.n === n);
     b.textContent = on ? '⏹ Dejar de repetir' : `🔁 Repetir ${n} compases`; b.classList.toggle('on', on); }
-  const tx = $('acRepTxt'); if(tx) tx.textContent = acRep ? `🔁 Repitiendo ${acMinSeg(acRep[0])} → ${acMinSeg(acRep[1])}. Toca «Dejar de repetir» para seguir la canción.` : '';
+  const tx = $('acRepTxt'); if(tx) tx.textContent = acRep ? `🔁 Repitiendo ${acMinSeg(acRep[0])} → ${acMinSeg(acRep[1])}. ` : 'Marca A donde empieza el pedazo difícil y B donde termina.';
   $('acRepB').classList.toggle('on', !!acRep);
   const pa = $('acPartes'); if(pa) for(const b of pa.querySelectorAll('button')) b.classList.toggle('on', b.dataset.p === (acAj.partes || 'dos'));
   try{ acAuto.forzar = true; }catch(e){}
 }
-function acBucle(){ acRepVigilar(); acTick(false); try{ if(acAj.auto) acAutoPintar(); else acNotaVivo(); }catch(e){} try{ acFlechasPintar(); }catch(e){} if(acTab === 'letra'){ acLetraMarcar(); try{ acCompVivo(); }catch(e){} } mPintar(); acVolumenCancion(true); acRAF = requestAnimationFrame(acBucle); }
+function acBucle(){ acRepVigilar(); acTick(false); try{ if(acAj.auto) acAutoPintar(); else acNotaVivo(); }catch(e){} try{ acFlechasPintar(); }catch(e){} if(acTab === 'letra'){ acLetraMarcar(); try{ acCompVivo(); }catch(e){} } try{ acExtras(); }catch(e){} mPintar(); acVolumenCancion(true); acRAF = requestAnimationFrame(acBucle); }
 // 🛡 análisis a medias (la canción dura bastante más que lo analizado): se vuelve a sacar solo, sin detener nada. Lo corregido a mano no se toca.
 const acRehecho = new Set();
 function acCompletar(c){
@@ -3554,14 +3589,98 @@ $('acLadoBuscar').onclick = () => { $('bCarpeta').click(); acLadoPintar(); if(AP
 $('acTitulo').onclick = () => acLadoAbrir(true);
 /* ---- Pestañas de abajo ---- */
 var acTab = 'letra';
+const AC_DENTRO = ['ras', 'pra', 'son'];
 function acIrTab(t){
-  if(!$('acTabs').querySelector(`[data-t="${t}"]`)) t = 'letra';
-  acTab = t; $('acordesP').classList.toggle('tLetra', t === 'letra'); for(const x of $('acTabs').children) x.classList.toggle('on', x.dataset.t === t);
+  t = {aco: 'mos'}[t] || t; if(!$('acPanel').querySelector(`section[data-t="${t}"]`)) t = 'letra';
+  const de = AC_DENTRO.includes(t) ? 'mej' : t;      // Rasgueo, Practicar y Sonido se abren desde «Mejoras»
+  acTab = t; $('acordesP').classList.toggle('tLetra', t === 'letra'); for(const x of $('acTabs').children) x.classList.toggle('on', x.dataset.t === de);
   for(const x of $('acPanel').children) x.classList.toggle('ver', x.dataset.t === t);
   $('acPanel').scrollTop = 0; try{ localStorage.setItem('acordesJAT_tab', t); }catch(e){}
   if(t === 'letra' && typeof acCompAplicar === 'function') try{ acLet.act = -2; acCompAplicar(); }catch(e){}
   if(t === 'ras') try{ acTecVivo(true); }catch(e){}
+  if(t === 'mej') acMejPintar(); if(t === 'mas') acNeckK = ''; if(t === 'bu') acABK = '';
 }
+document.querySelectorAll('.acVolver').forEach(b => b.onclick = () => acIrTab('mej'));
+/* ---- ✨ Mejoras: todo lo que hace la app en un solo lugar. Cada mejora nueva se agrega aquí con una línea.
+   [grupo, ícono, nombre, para qué sirve, función que abre | {si: ¿encendida?, f: cambiar}] ---- */
+const acVe = (t, id) => () => { acIrTab(t); const e = id && $(id); if(e){ if(e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({block: 'start'}); } };
+const MEJORAS = [
+  ['🎯 Rasgueo', '🎯', 'Rasgueo real de la canción', 'Los ↓ ↑ ✕ y silencios que toca la guitarra', {si: () => acAj.pat === 'auto', f: () => { acAj.pat = acAj.pat === 'auto' ? (acCanc && acCanc.acordes && acCanc.acordes.sug) || 'balada' : 'auto'; acGuardarAj(); acSchedUlt = null; acPintarRasgueo(); }}],
+  ['', '✏️', 'Corregir una flecha', 'Toca la flecha arriba y elige ↓ ↑ ✕ o silencio', () => { const x = $('acFlFila').querySelector('i'); if(x) x.click(); else toast('Primero elige una canción'); }],
+  ['', '🎸', 'Partes de la canción', 'Dónde rasguea, puntea o toca con dedos', acVe('ras')],
+  ['', '📚', 'Elegir otra forma', 'Pasillo, bolero, cumbia, rock y más', acVe('ras', 'acPatSec')],
+  ['', '🥁', 'Golpes por minuto', 'Ajustar la velocidad del golpe', acVe('ras', 'acBpSec')],
+  ['📖 Aprender', '🛣', 'Autopista de notas', 'Las notas corren hacia una línea', {si: () => acAj.auto, f: () => $('acAutoBtn').click()}],
+  ['', '📜', 'Compases con flechas', 'Letra, ↓↑ y tablatura por compás', {si: () => acAj.comp, f: () => $(acAj.comp ? 'acVerLetra' : 'acCompBtn').click()}],
+  ['', '🔁', 'Bucle A-B', 'Repetir un pedazo difícil', acVe('bu')],
+  ['', '🐢', 'Practicar despacio', 'Solo guitarra, a tu velocidad', acVe('bu', 'acPractica')],
+  ['', '⏱', 'Cuenta 3-2-1', 'Antes de empezar a practicar', {si: () => acAj.cuenta, f: () => $('acCuentaBtn').click()}],
+  ['', '👍', 'Bajo y melodía por separado', 'Practicar una mano a la vez', acVe('pra', 'acPartes')],
+  ['', '🎼', 'Punteos, arpegios y escalas', 'Verlos en el mástil y oírlos despacio', acVe('pra', 'acPasSec')],
+  ['', '🖐', 'Toca tú', 'Rasguea con el dedo en la pantalla', () => $('acMastilBtn').click()],
+  ['🎚 Sonido', '🔊', 'Rasgueo de la guitarra', '', {si: () => !acAj.mudoRas, f: () => acMudo('rasgueo')}],
+  ['', '🎵', 'Punteo de la guitarra', '', {si: () => !acAj.mudoPun, f: () => acMudo('punteo')}],
+  ['', '🎧', 'Escuchar mejor el punteo', 'Rasgueo bajito, punteo al frente', () => $('acOirPun').click()],
+  ['', '🎚', 'Volúmenes y tipo de guitarra', 'Acero o nylon', acVe('son')],
+  ['', '🎤', 'Solo la voz', 'Quita la música y deja la voz', acVe('son', 'acVozSec')],
+  ['', '🎸', 'Guitarra original', 'Oír solo la guitarra del artista', acVe('son', 'acVozSec')],
+  ['🎵 Acordes y letra', '⚙️', 'Cejilla, tono y tamaño', 'Pasarla a un tono más cómodo', acVe('mos', 'acCejSec')],
+  ['', '✏️', 'Corregir un acorde', '', acVe('mos', 'acCorregir')],
+  ['', '🎯', 'Calzar la letra', 'Si va antes o después de la voz', () => { acIrTab('letra'); if(!$('acLetCaja').classList.contains('ver')) $('acLetCfg').click(); }],
+  ['📂 Archivos', '📄', 'Partitura, tablatura o MIDI', 'Juntarla con tu canción', acVe('pra', 'acPtSec')],
+  ['', '💾', 'Guardar las notas como MIDI', '', () => $('acMidiGuardar').click()],
+  ['', '🗂', 'MIDI y pistas del celular', '', () => { acLadoT = 'otros'; acLadoAbrir(true); }],
+  ['', '🛟', 'Guardar respaldo', 'En Descargas/AcordesJAT', () => $('bResp').click()],
+  ['', '⬇', 'Buscar actualización', '', () => APP ? buscarActualizacion(false) : toast('Funciona en la app del celular')]
+];
+function acMejPintar(){
+  const q = normal($('acMejB').value || ''), L = $('acMejL'), y = $('acPanel').scrollTop; let g = '', h = '', puesto = '';
+  MEJORAS.forEach((m, i) => { if(m[0]) g = m[0]; if(q && !normal(m[2] + ' ' + m[3] + ' ' + g).includes(q)) return;
+    if(g !== puesto){ puesto = g; h += `<h4>${g}</h4>`; } const sw = typeof m[4] === 'object', on = sw && !!m[4].si();
+    h += `<button data-i="${i}"${sw ? ` aria-pressed="${on}"` : ''}><span class="ic">${m[1]}</span><span class="tx">${m[2]}${m[3] ? `<small>${m[3]}</small>` : ''}</span><span class="pi${on ? ' si' : ''}">${sw ? (on ? 'Sí' : 'No') : 'Abrir'}</span></button>`; });
+  L.innerHTML = h || '<div class="acNota">No hay una mejora con ese nombre.</div>'; $('acPanel').scrollTop = y;
+}
+$('acMejB').oninput = acMejPintar;
+$('acMejL').onclick = ev => { const b = ev.target.closest('button'); if(!b) return; const f = MEJORAS[b.dataset.i][4]; if(typeof f === 'function') f(); else { f.f(); acMejPintar(); } };
+/* ---- 🎸 Mástil: el acorde que suena, acostado como la guitarra, y la nota del punteo encendida ---- */
+var acNeckK = '', acABK = '';
+function acNeckPintar(){
+  const a = acCanc && acCanc.acordes; if(!a || !a.seg){ if(acNeckK !== '-'){ acNeckK = '-'; $('acNeck').innerHTML = ''; $('acNeckTx').textContent = 'Elige una canción'; } return; }
+  const t = acOido(), n = acTocado(a, acIndice(a, t)), nom = n ? acNom(a, n) : null, f = nom && AcordesJAT.forma(nom), N = acAutoNotas(a).N;
+  const vivas = []; if(enNotas(a, t)) for(let i = acAutoBuscar(N, t - 0.22); i < N.length && N[i][0] <= t + 0.02; i++) vivas.push(N[i]);
+  const k = nom + '|' + vivas.map(x => x[2] + '.' + x[3]).join(); if(k === acNeckK) return; acNeckK = k;
+  const us = f ? f.t.filter(x => x > 0) : [], b0 = us.length && Math.max(...us) > 5 ? Math.min(...us) - 1 : 0, X = tr => 40 + (tr - b0 - 0.5) * 64, Y = c => 24 + (5 - c) * 32;
+  let h = '<svg viewBox="0 0 370 228">';
+  for(let q = 0; q <= 5; q++) h += `<path d="M${40 + q * 64} 24V184" stroke="#93a5a2" stroke-width="${!q && !b0 ? 6 : 2}"/>` + (q < 5 ? `<text x="${X(b0 + q + 1)}" y="214" text-anchor="middle" font-size="17" font-weight="700" fill="#b4c3c0">${b0 + q + 1}</text>` : '');
+  for(let c = 0; c < 6; c++){ const mudo = f && f.t[c] < 0; h += `<path d="M40 ${Y(c)}H360" stroke="${mudo ? '#4a5b5a' : '#e8d9b8'}" stroke-width="${4 - c * 0.5}"/><text x="16" y="${Y(c) + 7}" text-anchor="middle" font-size="19" font-weight="800" fill="${mudo ? '#f59a9a' : '#fff'}">${mudo ? '✕' : f && f.t[c] === 0 ? '○' : 6 - c}</text>`; }
+  if(f) f.t.forEach((tr, c) => { if(tr > 0) h += `<circle cx="${X(tr)}" cy="${Y(c)}" r="15" fill="#5fe3b5"/><text x="${X(tr)}" y="${Y(c) + 7}" text-anchor="middle" font-size="19" font-weight="800" fill="#08372a">${f.d && f.d[c] || ''}</text>`; });
+  for(const v of vivas){ const x = v[3] === 0 ? 40 : X(v[3]); if(x < 30 || x > 362) continue; h += `<circle cx="${x}" cy="${Y(v[2])}" r="18" fill="none" stroke="${v[4] ? '#f5b56b' : '#7cc4ff'}" stroke-width="5"/>`; }
+  $('acNeck').innerHTML = h + '</svg>';
+  $('acNeckTx').textContent = nom ? nom + ' · el número es el dedo' : 'Sin acorde';
+}
+const enNotas = (a, t) => AcordesJAT.enTramoNotas(acTramos(a), t);
+/* ---- 🔁 Bucle A-B ---- */
+function acABPoner(k, t){
+  const d = audio.duration || 0; if(!acCanc || !acCanc.acordes || !d) return toast('Primero abre una canción');
+  const r = acRep ? [acRep[0], acRep[1]] : k ? [Math.max(0, t - 8), t] : [t, Math.min(d, t + 8)]; r[k] = Math.max(0, Math.min(d, t));
+  if(r[1] - r[0] < 0.8){ if(k) r[0] = Math.max(0, r[1] - 4); else r[1] = Math.min(d, r[0] + 4); }
+  acRep = r; acRep.n = 0; acABK = ''; acRepPintar();
+}
+$('acMarA').onclick = () => acABPoner(0, acOido()); $('acMarB').onclick = () => acABPoner(1, acOido());
+$('acABX').onclick = () => { acRep = null; acABK = ''; acRepPintar(); };
+document.querySelectorAll('.acAB [data-m]').forEach(b => b.onclick = () => { if(!acRep) return toast('Primero marca A y B'); const [k, s] = b.dataset.m.split(',').map(Number), p = acPlan(); acABPoner(k, acRep[k] + s * (p ? p.per * p.comp : 2)); });
+$('acABMapa').onclick = ev => { const d = audio.duration; if(!d) return; const r = $('acABMapa').getBoundingClientRect(), t = (ev.clientX - r.left) / r.width * d; if(acRep && (t < acRep[0] || t > acRep[1])) return toast('Está repitiendo de A a B. Quita el bucle para ir a otra parte'); acIr(t, false); };
+function acABPintar(){
+  const M = $('acABMapa'), d = audio.duration || 0, [cv, zo, A, B, ra] = M.children, P = x => (d ? 100 * x / d : 0) + '%', p = acPlan(), L = acCanc && acCanc.acordes ? acNotasLista(acCanc.acordes) : [];
+  ra.style.left = P(acOido()); const k = [acRep && acRep.join(), d, p && p.E.length, L.length, M.clientWidth].join('|'); if(k === acABK) return; acABK = k;
+  for(const e of [zo, A, B]) e.style.display = acRep ? '' : 'none';
+  if(acRep){ zo.style.left = A.style.left = P(acRep[0]); zo.style.width = P(acRep[1] - acRep[0]); B.style.left = P(acRep[1]); }
+  const w = cv.width = M.clientWidth, h = cv.height = 120, g = cv.getContext('2d'), n = Math.floor(w / 6), V = new Float32Array(n); if(!d) return;
+  for(const x of L) if(x[0] < d) V[x[0] / d * n | 0] += x[5] || 0.6; if(p) for(const x of p.E) V[Math.min(n - 1, x[0] / d * n | 0)] += x[2] * 2;
+  const mx = Math.max(1, ...V); g.fillStyle = '#7d918e'; for(let i = 0; i < n; i++){ const y = 4 + 76 * V[i] / mx; g.fillRect(i * 6 + 1, 74 - y / 2, 4, y); }
+}
+function acExtras(){ if(acTab === 'mas') acNeckPintar(); else if(acTab === 'bu') acABPintar(); else if(acTab === 'mos'){ const a = acCanc && acCanc.acordes, n = a && a.seg && acTocado(a, acIndice(a, acOido())), x = n ? acNom(a, n) : ''; if(x !== acMosU || !$('acAcordes').querySelector('.act')){ acMosU = x; for(const e of $('acAcordes').children) e.classList.toggle('act', e.dataset.n === x); } } }
+var acMosU = '';
 [...$('acTabs').children].forEach(b => b.onclick = () => acIrTab(b.dataset.t));
 { let t = 'letra'; try{ t = localStorage.getItem('acordesJAT_tab') || t; }catch(e){} setTimeout(() => acIrTab(t), 0); }
 /* ---- 🎹 MIDI que llega de afuera («Abrir con» desde Archivos, WhatsApp, Descargas) o de la lista de MIDI del celular ---- */
@@ -3727,10 +3846,10 @@ function acPrSalir(){
 var acPlanV = 0, acPlanM = null;
 function acPlan(){
   const c = acCanc, a = c && c.acordes; if(!a || !a.seg) return null;
-  const TG = acGolpesTec(a), TR = acTramos(a), d = c === lista[actual] && isFinite(audio.duration) && audio.duration || a.dur || 0;
-  const k = [a, a.seg, a.golpes, TG, TR, acAj.pat, a.ajg || 0, acBpm(), Math.round(d), acPlanV];
+  const TG = acGolpesTec(a), TR = acTramos(a), Ln = acNotasLista(a), d = c === lista[actual] && isFinite(audio.duration) && audio.duration || a.dur || 0;
+  const k = [a, a.seg, a.golpes, TG, TR, Ln, acAj.pat, a.ajg || 0, acBpm(), Math.round(d), acPlanV];
   if(acPlanM && acPlanM.k.every((x, i) => x === k[i])) return acPlanM.p;
-  let p = null; try{ p = AcordesJAT.planRasgueo(a, {pat: acAj.pat, dur: d, bpm: acBpm(), golpes: TG, tramos: TR}); }catch(e){ console.warn('plan', e); }
+  let p = null; try{ p = AcordesJAT.planRasgueo(a, {pat: acAj.pat, dur: d, bpm: acBpm(), golpes: TG, tramos: TR, notas: Ln}); }catch(e){ console.warn('plan', e); }
   acPlanM = {k, p}; if(p) p.T = p.E.map(x => x[0]);
   return p;
 }
@@ -3750,17 +3869,21 @@ function acProgramar(){
   const cuando = ev => acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, cej = acCej(a), p = acPlan(), Ln = acNotasLista(a);
   // 🎵 punteo, arpegio, partitura: nota por nota, por su propio canal. El rasgueo de abajo NO se detiene ni cambia.
   if(!acAj.mudoPun && Ln.length){
-    const tp = a.tr || 0;
-    for(const nn of AcordesJAT.notasParaSonar(Ln, acTramos(a), acSchedUlt, hasta)){
-      const [ev, m] = nn; if(ev < t - 0.06) continue;
-      const n = acTocado(a, acIndice(a, ev + 0.03)), l = nn[2] != null ? {c: nn[2], traste: nn[3], enForma: true} : AcordesJAT.lugarNota(m, n ? acNom(a, n) : null, cej, tp);   // 📄 la partitura dice la cuerda exacta
-      if(!AcordesJAT.sonaParte(acAj.partes, l, m + tp)) continue;   // 🖐 practicar por partes
-      g.nota(m + tp, cuando(ev), 2.2, l ? l.c : 5);
+    const tp = a.tr || 0, NN = AcordesJAT.notasParaSonar(Ln, acTramos(a), acSchedUlt, hasta);
+    for(let i = 0, j; i < NN.length; i = j){                                   // las que van juntas, juntas y cada una en su cuerda
+      const ev = NN[i][0]; for(j = i + 1; j < NN.length && NN[j][0] - ev < 0.004;) j++;
+      if(ev < t - 0.06) continue;
+      const G = NN.slice(i, j), n = acTocado(a, acIndice(a, ev + 0.03)), nom = n ? acNom(a, n) : null, lu = AcordesJAT.lugaresGrupo(G.map(x => x[1]), nom, cej, tp);
+      G.forEach((nn, q) => {
+        const l = nn[2] != null ? {c: nn[2], traste: nn[3], enForma: true} : lu[q];       // 📄 la partitura dice la cuerda exacta
+        if(!l && nn[2] == null || !AcordesJAT.sonaParte(acAj.partes, l, nn[1] + tp)) return;   // 🖐 practicar por partes
+        g.nota(nn[1] + tp, cuando(ev), nn[5] != null ? 0.8 + 1.6 * nn[5] : 2.2, l.c);
+      });
     }
   }
   if(!acAj.mudoRas && p) for(let i = acBuscar(p.T, acSchedUlt); i < p.E.length && p.T[i] <= hasta; i++){
     const [ev, dir, f, ret, k] = p.E[i]; if(ev < t - 0.06) continue;                       // llegó tarde: no se amontona
-    if(p.dedos && !acAj.mudoPun && acCerca(Ln, ev, 0.45)) continue;                          // canción de dedos: ya suenan sus notas reales
+    if(p.dedos && !p.real && !acAj.mudoPun && acCerca(Ln, ev, 0.45)) continue;                          // canción de dedos: ya suenan sus notas reales
     g.rasguear(acNom(a, a.seg[k][1]), dir, cuando(ev), f, cej, false, ret / 1000);
   }
   acSchedUlt = hasta;
@@ -3772,6 +3895,12 @@ function acOido(){ if(acPr ? acPr.pausa : audio.paused) return acTiempo(); retur
 /* ---- ↓↑ Flechas de la mano: el compás que suena, con el golpe encendido ---- */
 var acFl = {p: undefined, b: -1, ev: -1, cel: -1, tx: ''};
 const acSigno = d => Array.isArray(d) ? d.map(i => i === 0 ? 'p' : 'pima'[Math.min(3, i - 1)] || 'a').filter((x, i, A) => A.indexOf(x) === i).join('') : d === 'U' ? '↑' : d === 'M' ? '✕' : d === 'T' ? '✊' : d[0] === 'P' ? 'i' : '↓';
+// 🖐 con dedos: en cada casilla, la cuerda que se toca (naranja = pulgar, azul = dedos)
+function acFlDedos(p, b){
+  const N = acAutoNotas(acCanc.acordes).N, D = Array(p.comp * 4).fill(null); let hay = 0;
+  for(let i = acAutoBuscar(N, b.t0 - 0.08); i < N.length && N[i][0] < b.t1 - 0.05; i++){ const k = Math.round((p.pos(N[i][0]) - p.fase - b.m * p.comp) * 4); if(k < 0 || k >= D.length) continue; hay++; if(!D[k] || N[i][4]) D[k] = {c: 6 - N[i][2], p: N[i][4]}; }
+  return hay ? D : null;
+}
 function acFlechasPintar(){
   const p = acPlan(), F = acFl, fila = $('acFlFila'), mano = $('acMano');
   if(!p){ if(F.p !== null){ F.p = null; fila.innerHTML = ''; mano.className = ''; $('acFlTx').textContent = acCanc ? 'Las flechas salen cuando estén los acordes' : 'Elige una canción'; F.tx = ''; } return; }
@@ -3779,10 +3908,14 @@ function acFlechasPintar(){
   const ib = Math.max(0, Math.min(p.B.length - 1, acBuscar(F.B0, t + 0.02) - 1)), b = p.B[ib];
   if(ib !== F.b){
     F.b = ib; F.ev = F.cel = -1;
-    const cabe = q => b.ev.every(e => Math.abs(e[0] * q - Math.round(e[0] * q)) < 0.2), q = F.q = cabe(2) ? 2 : cabe(3) ? 3 : 4, n = p.comp * q, C = Array(n).fill(null);
+    const cabe = q => b.ev.every(e => Math.abs(e[0] * q - Math.round(e[0] * q)) < (p.real ? 0.3 : 0.2)) && new Set(b.ev.map(e => Math.round(e[0] * q))).size === b.ev.length, q = F.q = cabe(2) ? 2 : cabe(3) ? 3 : 4, n = p.comp * q, C = Array(n).fill(null);
     b.ev.forEach((e, i) => { const k = Math.max(0, Math.min(n - 1, Math.round(e[0] * q))); if(!C[k]) C[k] = [e, i]; });
-    F.C = C; fila.className = n > 9 ? 'fina' : ''; fila.style.gridTemplateColumns = `repeat(${n},1fr)`;
-    fila.innerHTML = C.map((x, k) => `<i${k % q ? '' : ' class="t"'}><b class="${x && (AcordesJAT.esBajo(x[0][1]) || x[0][2] < 0.5) ? 's' : ''}">${x ? acSigno(x[0][1]) : '·'}</b><u>${k % q ? (q === 2 ? 'y' : '') : k / q + 1}</u></i>`).join('');
+    F.C = C; F.D = null;
+    if(p.real && !b.ev.length){ const D = acFlDedos(p, b); if(D){ F.D = D; F.q = 4; F.C = Array(p.comp * 4).fill(null); F.C.forEach((_, k) => F.C[k] = null);
+      fila.className = 'fina'; fila.style.gridTemplateColumns = `repeat(${p.comp * 4},1fr)`;
+      fila.innerHTML = D.map((x, k) => `<i class="${k % 4 ? '' : 't'}"><b style="color:${x ? (x.p ? '#f5b56b' : '#7cc4ff') : ''}">${x ? x.c : '·'}</b><u>${k % 4 ? '' : k / 4 + 1}</u></i>`).join(''); } }
+    if(!F.D){  fila.className = n > 9 ? 'fina' : ''; fila.style.gridTemplateColumns = `repeat(${n},1fr)`;
+    fila.innerHTML = C.map((x, k) => `<i class="${k % q ? '' : 't'}${x && x[0][3] < 0.5 ? ' du' : ''}"><b class="${x && (AcordesJAT.esBajo(x[0][1]) || x[0][2] < 0.5) ? 's' : ''}">${x ? acSigno(x[0][1]) : '·'}</b><u>${k % q ? (q === 2 ? 'y' : '') : k / q + 1}</u></i>`).join(''); }
   }
   const x = Math.max(0, p.pos(t) - p.fase - b.m * p.comp), cel = Math.max(0, Math.min(F.C.length - 1, Math.floor(x * F.q + 0.12)));
   if(cel !== F.cel){ if(fila.children[F.cel]) fila.children[F.cel].classList.remove('aq'); fila.children[cel].classList.add('aq'); F.cel = cel; }
@@ -3795,7 +3928,7 @@ function acFlechasPintar(){
   }
   const S = p.S[b.s], sig = p.S[b.s + 1], faltan = sig ? Math.max(1, Math.round((sig.t0 - b.t0) / Math.max(0.3, b.t1 - b.t0))) : 99;
   const rec = acPas.trabajando ? `⏳ Escuchando la guitarra… ${Math.round(acPas.p * 100)} %` : acIA.trabajando ? `🧠 Afinando las flechas… ${Math.round(acIA.p * 100)} %` : '';
-  const tx = `${acAj.mudoRas ? '🔇 ' : ''}${esc(S.n.split(' (')[0])}` + (faltan <= 4 ? ` <em>→ en ${faltan} ${faltan === 1 ? 'compás' : 'compases'}: ${esc(sig.n.split(' (')[0])}</em>` : rec ? ' · ' + rec : '');
+  const tx = `${acAj.mudoRas ? '🔇 ' : ''}${esc(S.n.split(' (')[0])}` + (F.D ? ' · el número es la cuerda' : '') + (faltan <= 4 ? ` <em>→ en ${faltan} ${faltan === 1 ? 'compás' : 'compases'}: ${esc(sig.n.split(' (')[0])}</em>` : rec ? ' · ' + rec : '');
   if(tx !== F.tx){ F.tx = tx; $('acFlTx').innerHTML = tx; }
   if(acTab === 'ras' && F.s !== b.s){ F.s = b.s; [...$('acPartesRas').children].forEach((z, j) => z.classList.toggle('va', j === b.s)); }
 }
@@ -4351,7 +4484,7 @@ function acTramos(a){
   const T = a && a.tecnica; if(!T) return SIN_TRAMOS;
   const g = a.rasgueoIA && a.rasgueoIA.g, m = acTramosMemo.get(T);
   if(m && m.g === g) return m.r;
-  const r = AcordesJAT.tramosConIA(T.tramos, g); acTramosMemo.set(T, {g, r}); return r;
+  const r = AcordesJAT.tramosReales(T.tramos, g); acTramosMemo.set(T, {g, r}); return r;
 }
 const acTiemposMemo = new WeakMap();
 // ¿hay algún evento [t, …] a menos de r segundos? (búsqueda binaria, los tiempos se guardan una vez)
@@ -4360,7 +4493,22 @@ function acCerca(L, t, r){
   const T = acTiempos(L), i = AcordesJAT.cercano(T, t); return i >= 0 && (Math.abs(T[i] - t) <= r || (i > 0 && Math.abs(T[i - 1] - t) <= r));
 }
 function acTiempos(L){ let T = acTiemposMemo.get(L); if(!T){ T = L.map(x => x[0]); acTiemposMemo.set(L, T); } return T; }
-function acGolpesTec(a){ return a && a.rasgueoIA && a.rasgueoIA.g && a.rasgueoIA.g.length ? a.rasgueoIA.g : (a && a.tecnica && a.tecnica.golpes) || null; }
+const acFixMemo = new WeakMap();
+// golpes de la canción + las flechas que corrigió Jorge (a.fixR: [[segundos, 'D'|'U'|'X'|'']…], se guardan con la canción y en el respaldo)
+function acGolpesTec(a){
+  const g = a && a.rasgueoIA && a.rasgueoIA.g && a.rasgueoIA.g.length ? a.rasgueoIA.g : (a && a.tecnica && a.tecnica.golpes) || null, F = a && a.fixR;
+  if(!g || !F || !F.length) return g;
+  let m = acFixMemo.get(g); if(!m || m.F !== F){ m = {F, r: AcordesJAT.corregirGolpes(g, F)}; acFixMemo.set(g, m); } return m.r;
+}
+$('acFlFila').onclick = ev => {
+  const i = ev.target.closest('i'), p = acPlan(), F = acFl, a = acCanc && acCanc.acordes; if(!i || !p || !a || !F.C) return; if(F.D) return toast('Aquí la guitarra va con dedos: el número es la cuerda');
+  if(!p.real) return toast(acAj.pat === 'auto' ? 'Todavía no termino de escuchar la guitarra de esta canción' : 'Para corregir flechas enciende «Rasgueo real de la canción» en ✨ Mejoras');
+  const k = [...$('acFlFila').children].indexOf(i), b = p.B[F.b], x = F.C[k], t = p.tiempo(b.m * p.comp + p.fase + (x ? x[0][0] : k / F.q));
+  if(acPr ? !acPr.pausa : !audio.paused) $('acPlay').click();
+  const pon = d => () => { cerrarHoja(); a.fixR = (a.fixR || []).filter(f => Math.abs(f[0] - t) > 0.05).concat([[Math.round(t * 1000) / 1000, d]]); acSchedUlt = null; guardarCancion(acCanc); guardarEstado(); acPintarRasgueo(); toast('✏️ Flecha corregida'); };
+  abrirHoja('✏️ ¿Qué va en este golpe?', acMinSeg(t) + (x ? ' · ahora: ' + acSigno(x[0][1]) : ' · ahora: silencio'), [{t: '↓  Hacia abajo', f: pon('D')}, {t: '↑  Hacia arriba', f: pon('U')}, {t: '✕  Cuerdas apagadas (mute)', f: pon('X')}, {t: '·  Silencio', f: pon('')},
+    ...(a.fixR && a.fixR.length ? [{t: '↩  Quitar mis correcciones', f: () => { cerrarHoja(); delete a.fixR; acSchedUlt = null; guardarCancion(acCanc); guardarEstado(); acPintarRasgueo(); }}] : [])]);
+};
 function acIAAsegurar(c){
   const a = c && c.acordes;
   if(!APP || !c || !c.mid || !a || !a.seg || acIA.trabajando || acPas.trabajando || acCanc !== c) return;
@@ -4404,10 +4552,11 @@ window.rasgueoAviso = async o => {
    Arpegio: solo notas que están en la forma dibujada (si no calza, no se muestra: mejor nada que enseñar mal).
    Punteo: en azul si cae en los trastes que se ven; siempre el texto «Cuerda N · traste T».
    Probado con guitarra real y pruebas duras: pruebas_notas/BITACORA_NOTAS.md */
-const acNotasMemo = new WeakMap();
+const acNotasMemo = new WeakMap(), SIN_NOTAS = [];
 function acNotasLista(a){
   if(a && a.partitura && a.partitura.notas) return a.partitura.notas;   // [segundos, midi, cuerda, traste, duración]
-  const P = a && a.pasajes; if(!P) return [];
+  const T = a && a.tecnica; if(T && typeof T.notas === 'string'){ let L = acNotasMemo.get(T); if(!L) acNotasMemo.set(T, L = AcordesJAT.abrirNotas(T.notas)); return L; }         // [segundos, midi, –, –, –, fuerza]: todas las notas, con su ritmo
+  const P = a && a.pasajes; if(!P) return SIN_NOTAS;               // siempre la misma lista vacía: si no, el plan se rehacía en cada cuadro
   let L = acNotasMemo.get(P);
   if(!L){ L = []; for(const p of P.lista) for(const n of p.notas) L.push([n[0], n[1]]); L.sort((x, y) => x[0] - y[0]); acNotasMemo.set(P, L); }
   return L;
@@ -4476,12 +4625,14 @@ function acNotaVivo(){
 const TEC = {rasgueo: {c: '#f59e0b', t: '🎸 Rasgueo'}, arpegio: {c: '#60a5fa', t: '🎶 Arpegio'}, punteo: {c: '#c084fc', t: '🎵 Punteo'}, fingerstyle: {c: '#34d399', t: '🖐 Fingerstyle'}, partitura: {c: '#22d3ee', t: '📄 Partitura'}};
 function acTecCalcular(c, on, nT, fuente){
   const r = AcordesJAT.tecnicas(on, nT, c.acordes.seg || []);
-  c.acordes.tecnica = {v: 2, fuente, tramos: r.tramos, golpes: r.golpes};
+  const g = c.acordes.rasgueoIA && c.acordes.rasgueoIA.g;
+  c.acordes.tecnica = {v: 3, ia: g ? 1 : 0, fuente, tramos: r.tramos, golpes: r.golpes, notas: AcordesJAT.empacarNotas(AcordesJAT.notasTocadas(on, nT, g))};
 }
 // canciones que se reconocieron antes de tener la técnica: se saca del archivo de notas que ya está en el celular
-const acTecEnCurso = new Set();
+const acTecEnCurso = new Set(), acTecHecho = new Set();
 async function acTecAsegurar(c){
-  const a = c && c.acordes; if(!APP || !a || !a.pasajes || (a.tecnica && a.tecnica.v >= 2) || acTecEnCurso.has(c.id)) return;   // v2 (dic 2026): se recalcula para reconocer el fingerstyle
+  const a = c && c.acordes; if(!APP || !a || !a.pasajes || (a.tecnica && a.tecnica.v >= 3 && (a.tecnica.ia || !a.rasgueoIA)) || acTecEnCurso.has(c.id)) return;   // v3 (21 dic 2026): todas las notas, a ritmo   // v2 (dic 2026): se recalcula para reconocer el fingerstyle
+  const ma = c.id + (a.rasgueoIA ? 'i' : ''); if(acTecHecho.has(ma)) return; acTecHecho.add(ma);
   acTecEnCurso.add(c.id);
   try{
     const r = await fetch('/notas/' + acVozClave(c)); if(!r.ok) return;
@@ -4521,7 +4672,7 @@ function acTecPintar(){
   const caja = $('acTec'), T = acCanc && acCanc.acordes && acCanc.acordes.tecnica;
   if(!caja) return;
   if(!T){ acTecEspera(); acTecAsegurar(acCanc); if(!acPas.trabajando && acCanc && acCanc.acordes && acCanc.acordes.pasajes) acIAAsegurar(acCanc); return; }
-  acIAAsegurar(acCanc);
+  acIAAsegurar(acCanc); acTecAsegurar(acCanc);
   caja.style.display = '';
   const dur = (audio.duration && isFinite(audio.duration) && acCanc === lista[actual]) ? audio.duration : (T.tramos.length ? T.tramos[T.tramos.length - 1][1] : 1);
   const fr = $('acTecFranja'); fr.innerHTML = '';
@@ -4549,11 +4700,11 @@ function acAutoNotas(a){
   // [t, duración, cuerda (0 = 6.ª), traste, bajo?] ordenadas por tiempo; A = momentos de ataque distintos [t, cuerda]
   const L = acNotasLista(a), cej = acCej(a), tp = a.tr || 0, clave = cej + '|' + tp + '|' + L.length;
   if(acAuto.clave === clave && acAuto.L === L && acAuto.seg === a.seg) return acAuto;
-  const N = [];
-  for(const n of L){
-    let l = null;
+  const N = []; let gr = -9, lu = null, q = 0;
+  for(let z = 0; z < L.length; z++){
+    const n = L[z]; let l = null;
     if(n[2] != null) l = {c: n[2], traste: n[3]};
-    else { const k = acIndice(a, n[0] + 0.03), dib = k >= 0 && a.seg[k][1] !== 'N' ? acNom(a, a.seg[k][1]) : null; l = AcordesJAT.lugarNota(n[1], dib, cej, tp); }
+    else { const k = acIndice(a, n[0] + 0.03), dib = k >= 0 && a.seg[k][1] !== 'N' ? acNom(a, a.seg[k][1]) : null; if(n[0] - gr > 0.004){ gr = n[0]; q = 0; const ms = []; for(let y = z; y < L.length && L[y][0] - gr <= 0.004; y++) ms.push(L[y][1]); lu = AcordesJAT.lugaresGrupo(ms, dib, cej, tp); } l = lu[q++]; }
     if(!l) continue;
     N.push([n[0], n[4] || 0, l.c, l.traste, AcordesJAT.parteDeNota(l, n[1]) === 'bajo']);
   }
@@ -4984,7 +5135,7 @@ function acCompArmar(){
     enM(q(a.seg[k][0]), (x, ce) => { if(ce === 0) x.ac = n; else if(n !== x.ac){ const u = x.cam[x.cam.length - 1]; if(u && u[0] === ce) u[1] = n; else x.cam.push([ce, n]); } });
   }
   // golpes: los mismos del plan (lo que suena y lo que marcan las flechas)
-  M.forEach((x, i) => { x.dedos = p.dedos || p.S[x.s].P.g.some(e => Array.isArray(e[1])); for(const [b, dir, f] of p.B[i].ev){ const ce = Math.max(0, Math.min(nC - 1, Math.round(b * 2))); if(!x.gol.some(g => g[0] === ce)) x.gol.push([ce, dir, (f || 0) >= 0.9]); } });
+  M.forEach((x, i) => { x.dedos = p.real ? p.S[x.s].k === 'dedos' : p.dedos || p.S[x.s].P.g.some(e => Array.isArray(e[1])); for(const [b, dir, f] of p.B[i].ev){ const ce = Math.max(0, Math.min(nC - 1, Math.round(b * 2))); if(!x.gol.some(g => g[0] === ce)) x.gol.push([ce, dir, (f || 0) >= 0.9]); } });
   // punteo: notas de la partitura/MIDI o las que escuchó la app, en su cuerda y traste
   if(acNotasLista(a).length){
     for(const n of acAutoNotas(a).N){ const s16 = Math.round((R.pos(n[0]) - R.fase) * 4), k = Math.floor(s16 / (comp * 4)) - m0; if(k < 0 || k >= M.length) continue;   // a la semicorchea más cercana

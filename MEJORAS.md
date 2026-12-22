@@ -89,7 +89,17 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] 🗂 MIDI, pistas, muestras y repetidas en su pestaña; 🛡 análisis dañados se arreglan solos.
 - [x] ⚡ Fuera Mixer/Mesa DJ y trabajos de fondo que Acordes no usa.
 
+## Hechas (21 dic 2026 — rasgueo y punteo reales, diseño nuevo)
+- [x] 🎯 «Rasgueo real»: suenan los golpes ↓ ↑ ✕ que toca la guitarra, en su momento, con sus silencios. Lo que suena coincide con la guitarra: sola 77 → 96 %; dentro de una canción 44 → 88 %.
+- [x] 🎵 Punteo: todas las notas, juntas las que van juntas, cada una en su cuerda y con su fuerza. Ritmo en canción 85 → 94 %; nota correcta a tiempo 72 → 81 %.
+- [x] 🖐 En canciones con dedos ya no se rasguea encima; la fila de flechas muestra la cuerda que se toca.
+- [x] ✏️ Tocar una flecha para corregirla (↓ ↑ ✕ silencio); se guarda con la canción y en el respaldo.
+- [x] 📱 Barra de abajo: Letra, Mástil, Bucles A-B, Mosaico y ✨ Mejoras (todo reunido, con buscador). Colores verde menta y naranja.
+- Regla: cada mejora nueva se agrega también a la lista MEJORAS de index.html.
+
 ## Pendientes
+- [ ] ✕ Mutes: el detector los tiene, pero no hay grabaciones anotadas para medirlo; en las dos canciones de prueba no encontró ninguno.
+- [ ] 🎯 Escuchar en el Redmi «No te vayas nunca» y «El Mareo» y ajustar si algo no convence.
 - [ ] 🔁 Probar «Automático» en el Redmi con canciones reales y ajustar (CAMBIO en formasPorCompas).
 - [ ] Quitar también las demás pantallas del reproductor que no se ven (Explorar, Artistas, Décadas, carátulas).
 - [ ] Probar arpegio/punteo en el Redmi con canciones reales de Jorge.

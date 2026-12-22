@@ -174,3 +174,13 @@
 - Pruebas: pruebas_continuo/prueba_plan.js y prueba_app.py (Android simulado con audio de verdad, 393 px); prueba_compases.py y prueba_cuenta.py actualizadas; las demás siguen bien.
 - OJO: la detección de cambios se probó con golpes inventados (con errores a propósito), no con canciones reales en el Redmi. Falta esa prueba.
 - Respaldo: ajustes y clasificación van en el respaldo de Descargas/AcordesJAT.
+
+## 21 dic 2026 — Rasgueo y punteo reales + diseño nuevo
+- Jorge: en canciones de ritmo medio el rasgueo va demasiado rápido; quiere el rasgueo exacto (↓ ↑, silencios, mutes); el punteo suena a notas al azar y sin ritmo. Mandó «No te vayas nunca» (Perales) y «El Mareo» (Bajofondo). El audio no se sube (derechos de autor); en pruebas_real/dat.json solo van números.
+- Causa del rasgueo: la IA oía bien los golpes, pero la app los cambiaba por la forma de la lista más parecida y rellenaba los silencios. El Mareo: 2,5 golpes/s reales contra 4,3 de la app. Perales va con dedos y salía con sanjuanito. (Se sospechó del pulso doble: no era eso.)
+- Causa del punteo: se guardaba una nota por ataque y solo en algunas frases (733 de 5877 ataques oídos en Perales), todas con la misma fuerza.
+- Arreglo (acordes.js): rasgueoReal, tramosReales (rasgueo si la seguridad de la IA alrededor ≥ 0,66), notasTocadas (Basic Pitch + momentos de la IA), lugaresGrupo, corregirGolpes; el pulso se corre si los ↓ caen siempre fuera de él.
+- Examen: 27 grabaciones reales anotadas de Klangio (solas) y 10 mezcladas con voz y batería y vueltas a separar; 6 piezas de dedos con las muestras de nylon. Batería y voz de la mezcla son de prueba, así que una canción real puede salir algo peor.
+- En solos sigue la base (decisión anterior de Jorge); si la guitarra calla, silencio.
+- Respaldo: notas (en poco espacio) y flechas corregidas (fixR) van con la canción a Descargas/AcordesJAT.
+- Las canciones ya analizadas se actualizan solas al abrirlas (técnica v3).
