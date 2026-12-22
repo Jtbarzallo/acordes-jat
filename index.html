@@ -3606,6 +3606,7 @@ document.querySelectorAll('.acVolver').forEach(b => b.onclick = () => acIrTab('m
 const acVe = (t, id) => () => { acIrTab(t); const e = id && $(id); if(e){ if(e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({block: 'start'}); } };
 const MEJORAS = [
   ['🎯 Rasgueo', '🎯', 'Rasgueo real de la canción', 'Los ↓ ↑ ✕ y silencios que toca la guitarra', {si: () => acAj.pat === 'auto', f: () => { acAj.pat = acAj.pat === 'auto' ? (acCanc && acCanc.acordes && acCanc.acordes.sug) || 'balada' : 'auto'; acGuardarAj(); acSchedUlt = null; acPintarRasgueo(); }}],
+  ['', '👂', '¿Rasgueo, punteo o los dos?', 'Dile a la app lo que oyes en esta canción', () => acModoRas()],
   ['', '✏️', 'Corregir una flecha', 'Toca la flecha arriba y elige ↓ ↑ ✕ o silencio', () => { const x = $('acFlFila').querySelector('i'); if(x) x.click(); else toast('Primero elige una canción'); }],
   ['', '🎸', 'Partes de la canción', 'Dónde rasguea, puntea o toca con dedos', acVe('ras')],
   ['', '📚', 'Elegir otra forma', 'Pasillo, bolero, cumbia, rock y más', acVe('ras', 'acPatSec')],
@@ -3658,6 +3659,9 @@ function acNeckPintar(){
   $('acNeck').innerHTML = h + '</svg>';
   $('acNeckTx').textContent = nom ? nom + ' · el número es el dedo' : 'Sin acorde';
 }
+// notas del punteo puestas en el pulso (una vez por plan)
+const acPulsoM = new WeakMap();
+function acNotasPulso(a, L, p){ if(!p || (a.partitura && a.partitura.notas)) return L; let r = acPulsoM.get(p); if(!r || r.L !== L) acPulsoM.set(p, r = {L, N: AcordesJAT.notasAlPulso(L, p)}); return r.N; }
 const enNotas = (a, t) => AcordesJAT.enTramoNotas(acTramos(a), t);
 /* ---- 🔁 Bucle A-B ---- */
 function acABPoner(k, t){
@@ -3847,9 +3851,10 @@ var acPlanV = 0, acPlanM = null;
 function acPlan(){
   const c = acCanc, a = c && c.acordes; if(!a || !a.seg) return null;
   const TG = acGolpesTec(a), TR = acTramos(a), Ln = acNotasLista(a), d = c === lista[actual] && isFinite(audio.duration) && audio.duration || a.dur || 0;
-  const k = [a, a.seg, a.golpes, TG, TR, Ln, acAj.pat, a.ajg || 0, acBpm(), Math.round(d), acPlanV];
+  const pt = a.modoRas === 'flam' ? 'chacatan' : acAj.pat;
+  const k = [a, a.seg, a.golpes, TG, TR, Ln, a.fixR, pt, a.ajg || 0, acBpm(), Math.round(d), acPlanV];
   if(acPlanM && acPlanM.k.every((x, i) => x === k[i])) return acPlanM.p;
-  let p = null; try{ p = AcordesJAT.planRasgueo(a, {pat: acAj.pat, dur: d, bpm: acBpm(), golpes: TG, tramos: TR, notas: Ln}); }catch(e){ console.warn('plan', e); }
+  let p = null; try{ p = AcordesJAT.planRasgueo(a, {pat: pt, dur: d, bpm: acBpm(), golpes: pt === 'auto' && a.rasgueoIA && a.rasgueoIA.g && a.rasgueoIA.g.length ? a.rasgueoIA.g : TG, tramos: TR, notas: Ln, fix: a.fixR}); }catch(e){ console.warn('plan', e); }
   acPlanM = {k, p}; if(p) p.T = p.E.map(x => x[0]);
   return p;
 }
@@ -3869,7 +3874,7 @@ function acProgramar(){
   const cuando = ev => acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, cej = acCej(a), p = acPlan(), Ln = acNotasLista(a);
   // 🎵 punteo, arpegio, partitura: nota por nota, por su propio canal. El rasgueo de abajo NO se detiene ni cambia.
   if(!acAj.mudoPun && Ln.length){
-    const tp = a.tr || 0, NN = AcordesJAT.notasParaSonar(Ln, acTramos(a), acSchedUlt, hasta);
+    const tp = a.tr || 0, NN = AcordesJAT.notasParaSonar(acNotasPulso(a, Ln, p), acTramos(a), acSchedUlt, hasta);
     for(let i = 0, j; i < NN.length; i = j){                                   // las que van juntas, juntas y cada una en su cuerda
       const ev = NN[i][0]; for(j = i + 1; j < NN.length && NN[j][0] - ev < 0.004;) j++;
       if(ev < t - 0.06) continue;
@@ -4483,8 +4488,16 @@ function acTramos(a){
   }
   const T = a && a.tecnica; if(!T) return SIN_TRAMOS;
   const g = a.rasgueoIA && a.rasgueoIA.g, m = acTramosMemo.get(T);
-  if(m && m.g === g) return m.r;
-  const r = AcordesJAT.tramosReales(T.tramos, g); acTramosMemo.set(T, {g, r}); return r;
+  if(m && m.g === g && m.k === a.modoRas) return m.r;
+  const r = AcordesJAT.tramosReales(T.tramos, g, 0, a.modoRas); acTramosMemo.set(T, {g, r, k: a.modoRas}); return r;
+}
+// ¿Cómo va la guitarra en esta canción? La app adivina; Jorge puede decirlo (se guarda con la canción y en el respaldo)
+const MODO_RAS = [['', '✨  Automático (la app decide)'], ['ras', '🎸  Rasgueo'], ['dedos', '🖐  Con dedos (punteo)'], ['dos', '🎸🎵  Rasgueo y punteo a la vez'], ['flam', '💃  Flamenco «tan tan, cha-ca-tán» con punteo']];
+function acModoRas(){
+  const a = acCanc && acCanc.acordes; if(!a || !a.seg) return toast('Primero abre una canción');
+  if(!(a.rasgueoIA && a.rasgueoIA.g && a.rasgueoIA.g.length > 3)) return toast('Todavía no termino de escuchar la guitarra de esta canción');
+  abrirHoja('🎸 ¿Cómo suena la guitarra?', 'Tu oído manda: elige lo que escuchas en esta canción', MODO_RAS.map(([k, t]) => ({t: ((a.modoRas || '') === k ? '✔ ' : '') + t, f: () => { cerrarHoja();
+    if(k) a.modoRas = k; else delete a.modoRas; if(k === 'ras' || k === 'dos') acAj.pat = 'auto'; acGuardarAj(); acSchedUlt = null; guardarCancion(acCanc); guardarEstado(); acPintarRasgueo(); toast(t.slice(t.indexOf('  ') + 2)); }})));
 }
 const acTiemposMemo = new WeakMap();
 // ¿hay algún evento [t, …] a menos de r segundos? (búsqueda binaria, los tiempos se guardan una vez)
@@ -4677,7 +4690,7 @@ function acTecPintar(){
   const dur = (audio.duration && isFinite(audio.duration) && acCanc === lista[actual]) ? audio.duration : (T.tramos.length ? T.tramos[T.tramos.length - 1][1] : 1);
   const fr = $('acTecFranja'); fr.innerHTML = '';
   for(const [t0, t1, tipo] of acTramos(acCanc.acordes)){
-    const i = document.createElement('i'); i.style.left = (100 * t0 / dur) + '%'; i.style.width = (100 * (t1 - t0) / dur) + '%'; i.style.background = (TEC[tipo] || {}).c || '#334155';
+    const i = document.createElement('i'); i.style.left = (100 * t0 / dur) + '%'; i.style.width = (100 * (t1 - t0) / dur) + '%'; i.style.background = (TEC[tipo] || (tipo === 'mixto' && TEC.rasgueo) || {}).c || '#334155';
     fr.append(i);
   }
   fr.append(document.createElement('b'));
@@ -4827,14 +4840,14 @@ function acTecVivo(forzar){
   const TR = acTramos(acCanc.acordes), tr = TR.find(x => t >= x[0] && t < x[1]);
   let html;
   if(!tr) html = '<span style="color:#64748b">— la guitarra no suena aquí —</span>';
-  else if(tr[2] === 'rasgueo'){
+  else if(tr[2] === 'rasgueo' || tr[2] === 'mixto'){
     // los últimos golpes y los que vienen: ↓ abajo, ↑ arriba (el que acaba de sonar, en amarillo)
     const G = acGolpesTec(acCanc.acordes) || T.golpes; let k = 0; while(k < G.length && G[k][0] <= t + 0.05) k++;
     const vis = G.slice(Math.max(0, k - 4), k + 4).filter(g => g[0] >= tr[0] - 0.2 && g[0] <= tr[1] + 0.2);
     const fl = vis.map(g => `<span class="fl${g[0] <= t + 0.05 ? ' ya' : ''}">${g[1] === 'U' ? '↑' : g[1] === 'X' ? '✕' : '↓'}</span>`).join('');
     html = TEC.rasgueo.t + (acCanc.acordes.rasgueoIA ? ' 🧠' : '') + `<small>${fl || ''}</small>`;
   } else html = TEC[tr[2]].t + `<small>${a0.pasajes ? 'mira la cuerda encendida en el acorde 👆' : tr[2] === 'arpegio' ? 'nota por nota, del acorde' : 'melodía nota por nota'}</small>`;
-  const sig = TR.find(x => x[0] > t + 0.1);
+  const sig = TR.find(x => x[0] > t + 0.1 && TEC[x[2]]);
   if(sig && (!tr || sig[0] - t < 6)) html += `<small>Luego: ${TEC[sig[2]].t} en ${Math.max(1, Math.round(sig[0] - t))} s</small>`;
   if(acIA.trabajando && acIA.clave === acVozClave(acCanc))
     html += `<small style="color:#60a5fa">🧠 ${acIA.etapa === 'bajando' ? 'Bajando el detector de rasgueo (una sola vez, 28 MB)' : acIA.etapa === 'escuchando' ? 'La IA escucha los golpes ↓↑' : 'Preparando la IA'}… ${Math.round(acIA.p * 100)} %</small>`;

@@ -184,3 +184,11 @@
 - En solos sigue la base (decisión anterior de Jorge); si la guitarra calla, silencio.
 - Respaldo: notas (en poco espacio) y flechas corregidas (fixR) van con la canción a Descargas/AcordesJAT.
 - Las canciones ya analizadas se actualizan solas al abrirlas (técnica v3).
+
+## 22 dic 2026 — Rasgueo con ritmo parejo y flamenco
+- Jorge: todavía suena mezclado y sin ritmo; algunas canciones quedan sin rasgueo; en Perales el rasgueo es flamenco («tan tan chacatán chacatán chacatán») y se mezcla con piano.
+- Corrección a lo de ayer: Perales no va «solo con dedos». La seguridad de la IA (umbral 0,66) no distingue rasgueo flamenco suave de punteo rápido; se probó también con notas por golpe y tampoco. Ahora, ante la duda, tramo «mixto» (rasgueo + melodía) y Jorge puede elegir por canción (acordes.modoRas, va en el respaldo).
+- Medido en los lados del estéreo: 3 semicorcheas seguidas por pulso, entrando un cuarto de pulso después (95 compases). El inicio del «tan tan» no se pudo ubicar.
+- patronParejo: cada compás toma lo que hacen los compases parecidos (se usa si el parecido es ≥ 0,7); si no hay patrón y el tramo es dudoso, base sencilla. Examen igual que ayer: sola 96 %, en canción 88 %.
+- Las flechas corregidas a mano (fixR) mandan sobre todo.
+- El separador dejó piano dentro de la guitarra entre 0:25 y 1:48: el reporte de sangrado de ayer se quedó corto.

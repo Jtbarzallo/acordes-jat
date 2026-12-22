@@ -97,7 +97,17 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [x] 📱 Barra de abajo: Letra, Mástil, Bucles A-B, Mosaico y ✨ Mejoras (todo reunido, con buscador). Colores verde menta y naranja.
 - Regla: cada mejora nueva se agrega también a la lista MEJORAS de index.html.
 
+## Hechas (22 dic 2026 — rasgueo con ritmo parejo)
+- [x] 🥁 El rasgueo sigue el patrón que se repite en la canción, sobre el pulso; ya no copia golpes sueltos con errores.
+- [x] 🎸 Ante la duda, rasguea: donde no se oye claro toca una base sencilla con la melodía encima (antes quedaban canciones sin rasgueo).
+- [x] 🎵 Las notas del punteo caen en el pulso; sobre el rasgueo suena solo la melodía.
+- [x] 👂 «¿Rasgueo, punteo o los dos?»: Jorge elige por canción (automático, rasgueo, con dedos, los dos, flamenco).
+- [x] 💃 Ritmo flamenco «tan tan, cha-ca-tán ×3», cantado por Jorge.
+
 ## Pendientes
+- [ ] 🎻 Separar por instrumentos en la app: guardar y oír voz, guitarra, piano, bajo, batería y otros (el modelo ya calcula las 6; hoy se guardan 2).
+- [ ] 🎻→🎸 A futuro: tocar en guitarra lo que hace otro instrumento (violín, piano, tambor…).
+- [ ] 🎹 En Perales el piano se queda dentro de la pista de guitarra: probar un separador mejor.
 - [ ] ✕ Mutes: el detector los tiene, pero no hay grabaciones anotadas para medirlo; en las dos canciones de prueba no encontró ninguno.
 - [ ] 🎯 Escuchar en el Redmi «No te vayas nunca» y «El Mareo» y ajustar si algo no convence.
 - [ ] 🔁 Probar «Automático» en el Redmi con canciones reales y ajustar (CAMBIO en formasPorCompas).

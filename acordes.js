@@ -469,6 +469,8 @@ const PATRONES = {
   // golpes especiales: M = apagado seco (mano sobre las cuerdas), T = golpe en la tapa,
   // F = abajo con los dedos (cascada), A = abanico (pulgar arriba + dedos abajo)
   rockap:  {n: 'Rock con apagado (↓ ✕ ↓↑ ↓ ✕ ↓↑)', comp: 4, sinSug: true, g: [[0,'D',.95],[.5,'M',.65],[1,'D',.9],[1.5,'U',.72],[2,'D',.92],[2.5,'M',.65],[3,'D',.88],[3.5,'U',.75]]},
+  // cantado por Jorge (22 dic 2026) y encontrado en «No te vayas nunca». giro: busca solo en qué parte del pulso entra cada canción
+  chacatan:{n: 'Flamenco «tan tan, cha-ca-tán ×3» (↓ ↓ ↓↑↓ ↓↑↓ ↓↑↓)', comp: 4, sinSug: true, giro: true, g: [[0,'D',.95],[.5,'D',.8],[1,'D',.7],[1.25,'U',.55],[1.5,'D',.95],[2,'D',.7],[2.25,'U',.55],[2.5,'D',.95],[3,'D',.7],[3.25,'U',.55],[3.5,'D',.95]]},
   rumba:   {n: 'Rumba flamenca (↓ tapa ↑ ↓ ✕ ↑ abanico)', comp: 4, sinSug: true, g: [[0,'F',.95],[.5,'T',.85],[1,'U',.68],[1.5,'F',.82],[2,'M',.75],[2.5,'U',.66],[3,'A',.92]]},
   // fingerstyle (punteo con los dedos): dir = lista de cuerdas (0 = la más grave, 5 = la más aguda) que suenan juntas;
   // el 4.º valor es el retraso en ms entre cuerdas (cada una cae un poco después, como con los dedos)
@@ -761,7 +763,13 @@ function corregirGolpes(g, F){
   for(const [t, d] of F) if(d) r.push([t, d, 0, 1]); return r.sort((a, b) => a[0] - b[0]);
 }
 // ¿Rasgueo o dedos? Lo dice la seguridad de la IA alrededor (±3 s). Medido: rasgueo real 0,67–0,85; guitarra con dedos 0,47–0,62.
-function tramosReales(tramos, H, umbral){
+// modo (lo elige Jorge por canción, su oído manda): 'ras' todo rasgueo · 'dedos' nada · 'dos' rasgueo y punteo a la vez
+function tramosReales(tramos, H, umbral, modo){
+  if(modo && H && H.length > 3){
+    if(modo === 'dedos') return (tramos || []).map(x => [x[0], x[1], x[2] === 'rasgueo' ? 'fingerstyle' : x[2]]);
+    const o = []; for(const h of H){ if(h[3] != null && h[3] < 0.35) continue; const u = o[o.length - 1]; if(u && h[0] - u[1] < 3.2) u[1] = h[0] + 0.3; else o.push([Math.max(0, h[0] - 0.05), h[0] + 0.3, modo !== 'ras' ? 'mixto' : 'rasgueo']); }
+    return o;
+  }
   if(!H || H.length < 4 || H[0][3] == null) return tramos || [];
   umbral = umbral || 0.66; const R = [];
   let a = 0, b = 0;
@@ -770,7 +778,11 @@ function tramosReales(tramos, H, umbral){
     const c = H.slice(a, b).map(x => x[3]).sort((x, y) => x - y); if(c.length < 3 || c[c.length >> 1] < umbral) continue;
     const u = R[R.length - 1]; if(u && h[0] - u[1] < 3.2){ u[1] = h[0]; u[3]++; } else R.push([h[0], h[0], 'rasgueo', 1]);
   }
-  const S = R.filter(x => x[3] >= 4 && x[1] - x[0] >= 4).map(x => [Math.max(0, x[0] - 0.05), x[1] + 0.3, 'rasgueo']), o = S.slice();
+  const S = R.filter(x => x[3] >= 4 && x[1] - x[0] >= 4).map(x => [Math.max(0, x[0] - 0.05), x[1] + 0.3, 'rasgueo']);
+  // Donde duda pero hay golpes seguidos (≥ 1 por segundo, 6 s o más): rasgueo con la melodía encima. Mejor eso que una canción sin rasgueo (Jorge, 22 dic 2026)
+  const D = []; for(const h of H){ if(h[3] < 0.4 || S.some(x => h[0] >= x[0] && h[0] <= x[1])) continue; const u = D[D.length - 1]; if(u && h[0] - u[1] < 2.5 && !S.some(x => x[0] > u[1] && x[0] < h[0])){ u[1] = h[0]; u[3]++; } else D.push([h[0], h[0], 'mixto', 1]); }
+  for(const x of D) if(x[1] - x[0] >= 6 && x[3] >= x[1] - x[0]) S.push([Math.max(0, x[0] - 0.05), x[1] + 0.2, 'mixto']);
+  S.sort((x, y) => x[0] - y[0]); const o = S.slice();
   for(const [p, q, k] of tramos || []){                       // lo demás: dedos
     let t = p; for(const s of S){ if(s[1] <= t || s[0] >= q) continue; if(s[0] > t + 0.05) o.push([t, s[0], k === 'rasgueo' ? 'fingerstyle' : k]); t = Math.max(t, s[1]); }
     if(q > t + 0.05) o.push([t, q, k === 'rasgueo' ? 'fingerstyle' : k]);
@@ -782,18 +794,32 @@ function tramosReales(tramos, H, umbral){
 // Devuelve {c: cuerda 0–5 (0 = 6.ª, la más grave), traste (relativo a la cejilla), enForma, dentro (se ve en el dibujo), dedo}
 // ---------- 🔊 Notas sueltas que suenan (arpegio y punteo) ----------
 // L: [[t, midi], …] ordenadas; tramos: [[t0, t1, 'rasgueo'|'arpegio'|'punteo'], …].
-const TEC_NOTAS = {arpegio: 1, punteo: 1, fingerstyle: 1, partitura: 1};
+const esRas = k => k === 'rasgueo' || k === 'mixto';
+const TEC_NOTAS = {mixto: 1, arpegio: 1, punteo: 1, fingerstyle: 1, partitura: 1};
 function enTramoNotas(tramos, t, margen){
   const m = margen == null ? 0.2 : margen;
   for(const x of tramos || []) if(TEC_NOTAS[x[2]] && t >= x[0] - m && t <= x[1] + m) return true;
   return false;
 }
 // las notas con desde < t <= hasta que caen en un tramo de arpegio o punteo (cada una sale una sola vez)
+// Las notas del punteo caen en el pulso (cuartos de tiempo, o tercios si ahí calzan mejor): se corren como mucho 60 ms
+function notasAlPulso(L, plan){
+  if(!L || !L.length || !plan || !plan.medidos) return L;
+  const P = L.map(n => plan.pos(n[0])), er = k => { let e = 0; for(const p of P) e += Math.abs(p * k - Math.round(p * k)) / k; return e / P.length; }, k = er(3) < er(4) * 0.8 ? 3 : 4;
+  const R = L.map((n, i) => { const t = plan.tiempo(Math.round(P[i] * k) / k); if(Math.abs(t - n[0]) > 0.06) return n; const c = n.slice(); c[0] = Math.max(0, t); return c; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return R.filter((n, i) => !(i && Math.abs(R[i - 1][0] - n[0]) < 0.004 && R[i - 1][1] === n[1]));
+}
 function notasParaSonar(L, tramos, desde, hasta){
   const r = []; if(!L || !L.length) return r;
   let lo = 0, hi = L.length;
   while(lo < hi){ const md = (lo + hi) >> 1; if(L[md][0] <= desde) lo = md + 1; else hi = md; }
-  for(let i = lo; i < L.length && L[i][0] <= hasta; i++) if(enTramoNotas(tramos, L[i][0])) r.push(L[i]);
+  for(let i = lo; i < L.length && L[i][0] <= hasta; i++) {
+    if(!enTramoNotas(tramos, L[i][0])) continue;
+    if(tramos.length && tramos.some(x => x[2] === 'mixto' && L[i][0] >= x[0] && L[i][0] <= x[1])){          // encima del rasgueo, solo la melodía: la nota más aguda y clara
+      if(L[i][1] < 57 || (L[i][5] || 1) < 0.75 || (L[i + 1] && L[i + 1][0] - L[i][0] < 0.004)) continue;
+    }
+    r.push(L[i]);
+  }
   return r;
 }
 
@@ -1436,9 +1462,30 @@ function formasPorCompas(H, info, comp, base){
   const r = new Array(H.length); for(let i = H.length - 1; i >= 0; i--){ r[i] = E[s]; s = atras[i][s]; }
   return r;
 }
+// 🥁 Un guitarrista repite un patrón: cada compás se compara con todos y toma lo que hacen la mayoría de los que se le parecen.
+// Así se van los golpes falsos, vuelven los que no se oyeron y todo cae parejo en el pulso (con el balance propio de la canción).
+function patronParejo(C, tipo, comp, cuando){
+  const claro = new Uint8Array(C.length), Q = comp * 4, n = C.length, V = [], ds = Array.from({length: Q}, () => []);
+  for(let i = 0; i < n; i++){ const v = new Array(Q).fill(null); if(tipo[i]) for(const x of C[i]){ let q = Math.round(x[3] * 4); if(q < 0 || q >= Q) continue; ds[q].push(x[3] - q / 4); if(!v[q] || x[4] > v[q][4]) v[q] = x; } V.push(v); }
+  const corr = ds.map(L => { if(L.length < 4) return 0; L.sort((a, b) => a - b); const m = L[L.length >> 1]; return Math.abs(m) <= 0.1 ? m : 0; });
+  const par = (a, b) => { let y = 0, o = 0; for(let q = 0; q < Q; q++){ if(a[q] && b[q]) y++; if(a[q] || b[q]) o++; } return o ? y / o : 0; };
+  for(let i = 0; i < n; i++){
+    if(tipo[i] !== 'r' || C[i].length < 2) continue;
+    const L = []; for(let j = 0; j < n; j++){ if(tipo[j] !== 'r') continue; const p = j === i ? 1 : par(V[i], V[j]); L.push([p * p * (Math.abs(i - j) <= 4 ? 1.5 : 1), j]); }
+    L.sort((a, b) => b[0] - a[0]); const K = L.slice(0, 13); if(K.length < 4 || K.reduce((s, x) => s + Math.sqrt(x[0] / (Math.abs(i - x[1]) <= 4 ? 1.5 : 1)), 0) / K.length < 0.7) continue;   // sin patrón claro: no se inventa
+    let W = 0; for(const x of K) W += x[0]; const R = [];
+    for(let q = 0; q < Q; q++){
+      let w = 0, f = 0, c = 0; const d = {D: 0, U: 0, M: 0}; for(const [p, j] of K){ const x = V[j][q]; if(!x) continue; w += p; f += p * x[2]; c += p * x[4]; d[x[1]] += p * x[4]; }
+      if(w < W * 0.5) continue; const m = d.M > d.D + d.U ? 'M' : d.D >= d.U ? 'D' : 'U', b = q / 4 + corr[q];
+      R.push([Math.max(0, cuando(i, b)), m, f / w, b, c / w]);
+    }
+    if(R.length){ C[i].splice(0, C[i].length, ...R); claro[i] = 1; }
+  }
+  return claro;
+}
 // Golpes reales por compás. Devuelve {C: [[t, ↓↑✕, fuerza]…] por compás, f: forma que se muestra, dedos}
-function rasgueoReal(TG, TR, notas, pos, tiempo, fase, comp, m0, n, dur){
-  const ras = TR.filter(x => x[2] === 'rasgueo'), L = notas || [], C = Array.from({length: n}, () => []), tipo = new Array(n).fill('');
+function rasgueoReal(TG, TR, notas, pos, tiempo, fase, comp, m0, n, dur, sug, fix){
+  const ras = TR.filter(x => esRas(x[2])), L = notas || [], C = Array.from({length: n}, () => []), tipo = new Array(n).fill('');
   let suma = 0; for(const x of ras) suma += x[1] - x[0];
   let tocada = 0; for(const x of TR) tocada += x[1] - x[0];
   const dedos = suma < Math.max(8, tocada * 0.15); if(dedos) for(let i = ras.length - 1; i >= 0; i--) if(ras[i][1] - ras[i][0] < 7) ras.splice(i, 1);   // un ratito suelto en una canción de dedos no es rasgueo
@@ -1453,6 +1500,10 @@ function rasgueoReal(TG, TR, notas, pos, tiempo, fase, comp, m0, n, dur){
   const lugar = t => { const p = pos(t) - fase, m = Math.floor((p + 0.12) / comp); return [m - m0, p - m * comp]; };
   for(const g of G){ const [i, p] = lugar(g[0]); if(i < 0 || i >= n) continue; const d = g[1] === 'X' ? 'M' : g[1];
     C[i].push([g[0], d, d === 'M' ? 0.6 : (d === 'U' ? 0.6 : 0.8) + (Math.abs(p - Math.round(p)) < 0.12 && Math.round(p) % 2 === 0 ? 0.15 : 0), p, g[3]]); tipo[i] = 'r'; }
+  const claro = patronParejo(C, tipo, comp, (i, b) => tiempo((i + m0) * comp + fase + b));
+  // donde duda y no hay un patrón claro: una base sencilla y pareja, mejor que golpes sueltos sin ritmo
+  const mx = TR.filter(x => x[2] === 'mixto'), B0 = (PATRONES[sug] && PATRONES[sug].comp === comp ? PATRONES[sug] : comp === 3 ? PATRONES.vals : PATRONES.balada).g;
+  for(let i = 0; i < n; i++) if(tipo[i] && !claro[i]){ const t = tiempo((i + m0 + 0.5) * comp + fase); if(mx.some(x => t >= x[0] && t <= x[1])){ C[i] = B0.map(g => [tiempo((i + m0) * comp + fase + g[0]), g[1], g[2] * 0.85, g[0], 1]); tipo[i] = 'b'; } }
   // 2) compases sin rasgueo: ¿punteo/solo (sigue la base) o silencio?
   const hay = new Uint8Array(n); for(const x of L){ const [i] = lugar(x[0]); if(i >= 0 && i < n && hay[i] < 9) hay[i]++; }
   const enRas = t => ras.some(x => t >= x[0] && t <= x[1]);
@@ -1462,8 +1513,10 @@ function rasgueoReal(TG, TR, notas, pos, tiempo, fase, comp, m0, n, dur){
     const t = tiempo((i + m0 + 0.5) * comp + fase); if(!baseG || hay[i] < 3 || enRas(t)) continue;      // la guitarra calla: silencio
     tipo[i] = 's'; for(const x of baseG) C[i].push([tiempo((i + m0) * comp + fase + x[3]), x[1], x[2], x[3]]);
   }
+  // lo que Jorge corrigió a mano manda sobre todo lo demás
+  for(const [t, d] of fix || []){ const [i, p] = lugar(t); if(i < 0 || i >= n) continue; C[i] = C[i].filter(x => Math.abs(x[0] - t) > 0.08); if(d){ C[i].push([t, d === 'X' ? 'M' : d, 0.85, p, 1]); if(!tipo[i]) tipo[i] = 'r'; } }
   const forma = (k, nom) => ({k, P: {n: nom, comp, g: [[0, 'D', 1]], real: true}});
-  const F = {r: forma('real', '🎯 Rasgueo de la canción'), s: forma('sigue', '🎵 Punteo: sigue la base'), d: forma('dedos', '🖐 Con dedos'), '': forma('silencio', '🤫 Silencio')};
+  const F = {r: forma('real', '🎯 Rasgueo de la canción'), b: forma('base', '🥁 Base sencilla (aquí el rasgueo no se oye claro)'), s: forma('sigue', '🎵 Punteo: sigue la base'), d: forma('dedos', '🖐 Con dedos'), '': forma('silencio', '🤫 Silencio')};
   const f = tipo.map((t, i) => F[t || (hay[i] >= 2 ? 'd' : '')]);
   // un compás suelto distinto no parte la lista
   for(let i = 1; i + 1 < n; i++) if(f[i] !== f[i - 1] && f[i - 1] === f[i + 1]) f[i] = f[i - 1];
@@ -1486,9 +1539,9 @@ function planRasgueo(a, o){
   let comp = auto ? 4 : fijo.comp;
   // ¿el pulso quedó corrido? Los ↓ casi siempre caen en el pulso y los ↑ en medio: si calza mucho mejor corrido, se corre todo el compás
   if(auto && TG.length > 15 && TG[0][3] != null && R.medidos){
-    const P = TG.filter(g => TR.some(x => x[2] === 'rasgueo' && g[0] >= x[0] && g[0] <= x[1])).map(g => [pos(g[0]), g[1] === 'U' ? 0.5 : 0, g[1] === 'U' ? 0.6 : 1]);
+    const P = TG.filter(g => TR.some(x => esRas(x[2]) && g[0] >= x[0] && g[0] <= x[1])).map(g => [pos(g[0]), g[1] === 'U' ? 0.5 : 0, g[1] === 'U' ? 0.6 : 1]);
     const nota = d => { let s = 0; for(const [q, c, w] of P){ let z = q - d - c; z -= Math.round(z); s += w * Math.exp(-z * z / 0.02); } return s; };
-    if(P.length > 15){ let m = 0, v = nota(0) * 1.25; for(let d = -0.5; d < 0.5; d += 0.05){ const x = nota(d); if(x > v){ v = x; m = d; } }
+    if(P.length > 15 && P.length < 2.6 * (P[P.length - 1][0] - P[0][0])){ let m = 0, v = nota(0) * 1.25; for(let d = -0.5; d < 0.5; d += 0.05){ const x = nota(d); if(x > v){ v = x; m = d; } }
       if(m){ const G2 = G.map((_, i) => tiempo(i + m)); G2.forEach((x, i) => { G[i] = x; }); Object.assign(rel, relojRejilla(G)); } }
   }
   const c3 = cuenta(3), c4 = cuenta(4);
@@ -1508,7 +1561,10 @@ function planRasgueo(a, o){
   const base = uno(!auto ? o.pat : dedos ? 'fingerstyle_balada' : sug);
   // 🎯 Rasgueo real (21 dic 2026): en «Automático» suenan los golpes que la guitarra toca (↓ ↑ ✕) en su momento; donde calla, silencio.
   // En punteos y solos sigue la última base; si la canción es de dedos, no se rasguea encima.
-  const RL = auto && !(fijo && fijo.cancion) && TG.length > 7 && TG[0][3] != null ? rasgueoReal(TG, TR, o.notas, pos, tiempo, fase, comp, m0, n, dur) : null;
+  const RL = auto && !(fijo && fijo.cancion) && TG.length > 7 && TG[0][3] != null ? rasgueoReal(TG, TR, o.notas, pos, tiempo, fase, comp, m0, n, dur, sug, o.fix) : null;
+  // patrón con giro: ¿entra en el pulso o un cuarto, medio o tres cuartos después? donde haya más golpes de la guitarra
+  let gi = 0; const enR = TR.filter(x => esRas(x[2]));
+  if(!auto && fijo.giro && TG.length > 15){ const v = [0, 0, 0, 0]; for(const g of TG){ const q = Math.round((pos(g[0]) - fase) * 4) & 3; for(let d = 0; d < 4; d++) if(((q - d) & 3) < 3) v[d]++; } gi = v.indexOf(Math.max(...v)) / 4; }
   const E = [], B = [], S = [];
   for(let i = 0; i < n; i++){
     const m = i + m0, f = RL ? RL.f[i] : F ? F[i] : base, t0 = tiempo(m * comp + fase), t1 = tiempo((m + 1) * comp + fase);
@@ -1518,12 +1574,12 @@ function planRasgueo(a, o){
     const ev = extender(f.P, comp);
     if(fijo && fijo.cancion && H[i].length >= Math.max(1, Math.ceil(ev.length / 2)))       // ⭐ los golpes exactos que se escucharon
       for(const h of H[i]) E.push([h[2], h[1] === 'X' ? 'M' : h[1], h[1] === 'U' ? 0.65 : 0.9, 0, 0, i]);
-    else for(let c = 0; c < comp; c += f.P.comp) for(const [b, d, fu, ret] of f.P.g) if(b + c < comp) E.push([tiempo(m * comp + fase + c + b), d, fu, ret || 0, 0, i]);
+    else for(let c = 0; c < comp; c += f.P.comp) for(const [b0, d, fu, ret] of f.P.g){ const b = (b0 + gi) % f.P.comp, z = f.P.giro && enR.length ? tiempo(m * comp + fase + c + b) : 0; if(b + c < comp && (!f.P.giro || !enR.length || enR.some(x => z >= x[0] - 0.15 && z <= x[1]))) E.push([tiempo(m * comp + fase + c + b), d, fu, ret || 0, 0, i]); }
   }
   // si un acorde nuevo entra y la forma no golpea pronto, un golpe lo marca (nunca queda sonando el acorde viejo)
   E.sort((x, y) => x[0] - y[0]);
   const extra = []; let e = 0, ant = null;
-  if(!RL) for(let i = 0; i < seg.length; i++){
+  if(!RL && !(fijo && fijo.giro && enR.length)) for(let i = 0; i < seg.length; i++){
     if(seg[i][1] === 'N' || seg[i][1] === ant) continue; ant = seg[i][1]; const t = seg[i][0];
     while(e < E.length && E[e][0] < t - 0.12) e++;
     if(t < dur - 0.3 && (e >= E.length || E[e][0] > t + R.per * 1.1)) extra.push([t, dedos ? 'B' : 'D', 0.8, 0, 0, Math.max(0, Math.min(n - 1, Math.floor((pos(t) - fase + 0.12) / comp) - m0))]);
@@ -1585,6 +1641,6 @@ function escribirMIDI(notas, bpm){
   return new Uint8Array([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, T >> 8, T & 255, 77, 84, 114, 107, ...n32(d.length), ...d]);
 }
 
-raiz.AcordesJAT = {empacarNotas, abrirNotas, corregirGolpes, notasTocadas, lugaresGrupo, tramosReales, planRasgueo, sanearAcordes, tipoArchivo, nombreBase, flechasDe, esBajo, escribirMIDI, tramosConIA, lugarNota, ataquesNotas, leerMusicXML, leerMIDI, anclasMIDI, sonarMIDI, wavDe, alinearPartitura, negrasASeg, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {notasAlPulso, empacarNotas, abrirNotas, corregirGolpes, notasTocadas, lugaresGrupo, tramosReales, planRasgueo, sanearAcordes, tipoArchivo, nombreBase, flechasDe, esBajo, escribirMIDI, tramosConIA, lugarNota, ataquesNotas, leerMusicXML, leerMIDI, anclasMIDI, sonarMIDI, wavDe, alinearPartitura, negrasASeg, parteDeNota, sonaParte, pedazoRepetir, enTramoNotas, notasParaSonar, golpesIA, ACORDES_IA, pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);
