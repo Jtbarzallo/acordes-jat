@@ -1,5 +1,8 @@
 # Bitácora — Acordes JAT
 
+> 📌 **Regla fija de Jorge (24 dic 2026), para todas las aplicaciones:** estar siempre a la vanguardia.
+> En cada cambio: hacer lluvia de ideas, buscar mejoras en cualquier aspecto (no solo las que pide Jorge), avisarle y proponerle innovaciones. Lo propuesto se anota en la lista de mejoras y lo hecho, aquí.
+
 ## 6 dic 2026 — v1.0: Acordes JAT, app aparte
 - Se crea la app a partir de la última versión del Reproductor JAT que tenía Acordes (commit b8f23c8 de reproductor-de-m-sica-claude), antes de que el Reproductor volviera a ser solo reproductor + Mixer DJ.
 - Nombre "Acordes JAT", ícono de acordes, paquete ec.jat.acordes (se instala junto al Reproductor sin reemplazarlo).

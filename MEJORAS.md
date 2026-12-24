@@ -135,3 +135,4 @@ Revisar esta lista antes de cada cambio y agregar aquí cada mejora nueva.
 - [ ] 📜 Compases: partes (Intro, Estrofa, Coro) como pestañas; repetir un compás; sonar el golpe al tocar una flecha. Probar en el Redmi con canciones reales.
 - [ ] 🎼 Compases: pentagrama opcional (hoy tablatura).
 - [ ] 🖐 Elegir patrón de dedos por canción (travis, p-i-m-a) con sugerencia automática; modo lento con dedo resaltado; practicar solo pulgar o solo i-m-a.
+- [ ] (24 dic) 🤖 Usar las 6 pistas que separa JAT 8D (Descargas/JAT8D/Grabaciones separadas): pulso desde la batería, acordes con guitarra + teclado + bajo sin voz, letra con la voz sola. Primero probar con una canción, antes y después
